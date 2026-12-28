@@ -1,0 +1,814 @@
+$C = "../Common.ui";
+
+Group {
+  Anchor: (Width: 860, Height: 640);
+  Background: #121822(0.95);
+  LayoutMode: Top;
+  Padding: (Full: 20);
+
+  Group #HeaderRow {
+    Anchor: (Height: 56);
+    LayoutMode: Left;
+
+    Group #HeaderTitles {
+      Anchor: (Width: 556, Height: 56);
+      LayoutMode: Top;
+
+      Label #InspectorTitle {
+        Text: "Nome do Colono";
+        Anchor: (Height: 30);
+        Style: (FontSize: 21, TextColor: #f5d07a, RenderBold: true);
+      }
+
+      Label #InspectorSubtitle {
+        Text: "Funcao | Colonia | Nivel Geral";
+        Anchor: (Height: 22);
+        Style: (FontSize: 13, TextColor: #c8d6e5);
+      }
+    }
+
+    $C.@TextButton #BtnTick1 {
+      @Text = "+1 Dia";
+      Anchor: (Width: 120, Height: 38);
+    }
+
+    Group { Anchor: (Width: 10); }
+
+    $C.@TextButton #BtnBack {
+      @Text = "Voltar";
+      Anchor: (Width: 120, Height: 38);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #HeaderXpTrack {
+    Anchor: (Width: 820, Height: 14);
+    Background: "HyColoniesBarBg.png";
+    ProgressBar #HeaderXpBar {
+      Anchor: (Width: 820, Height: 14);
+      BarTexturePath: "HyColoniesBarFill.png";
+      EffectTexturePath: "HyColoniesBarEffect.png";
+      Value: 0.0;
+    }
+  }
+
+  Label #HeaderXpText {
+    Text: "Skill Principal: 0 / 6 XP";
+    Anchor: (Height: 20);
+    Style: (FontSize: 11, TextColor: #8fd3fe);
+  }
+
+  Group { Anchor: (Height: 12); }
+
+  Group #BodyRow {
+    Anchor: (Width: 820, Height: 484);
+    LayoutMode: Left;
+
+    Group #Sidebar {
+      Anchor: (Width: 162, Height: 484);
+      Background: #161e2b(0.92);
+      LayoutMode: Top;
+      Padding: (Full: 10);
+
+      Label #SidebarHeader {
+        Text: "Abas";
+        Anchor: (Height: 22);
+        Style: (FontSize: 12, TextColor: #8fd3fe, RenderBold: true, HorizontalAlignment: Center);
+      }
+
+      Group { Anchor: (Height: 8); }
+
+      $C.@TextButton #TabGeneralSelected {
+        @Text = "> Geral";
+        Anchor: (Width: 142, Height: 40);
+        Visible: true;
+      }
+
+      $C.@TextButton #TabGeneral {
+        @Text = "Geral";
+        Anchor: (Width: 142, Height: 40);
+        Visible: false;
+      }
+
+      Group { Anchor: (Height: 8); }
+
+      $C.@TextButton #TabSkillsSelected {
+        @Text = "> Skills (11)";
+        Anchor: (Width: 142, Height: 40);
+        Visible: false;
+      }
+
+      $C.@TextButton #TabSkills {
+        @Text = "Skills (11)";
+        Anchor: (Width: 142, Height: 40);
+        Visible: true;
+      }
+
+      Group { Anchor: (Height: 8); }
+
+      $C.@TextButton #TabWorkSelected {
+        @Text = "> Trabalho";
+        Anchor: (Width: 142, Height: 40);
+        Visible: false;
+      }
+
+      $C.@TextButton #TabWork {
+        @Text = "Trabalho";
+        Anchor: (Width: 142, Height: 40);
+        Visible: true;
+      }
+    }
+
+    Group { Anchor: (Width: 14); }
+
+    Group #ContentArea {
+      Anchor: (Width: 644, Height: 484);
+      LayoutMode: Top;
+
+      Group #PanelGeneral {
+        Anchor: (Width: 644, Height: 484);
+        LayoutMode: Top;
+        Visible: true;
+
+        Group #CardIdentity {
+          Anchor: (Height: 92);
+          Background: #1b2432(0.90);
+          LayoutMode: Top;
+          Padding: (Full: 12);
+
+          Label #GenIdentityTitle {
+            Text: "Identidade";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #8fd3fe, RenderBold: true);
+          }
+
+          Label #GenIdentityLine1 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #eef2f7);
+          }
+
+          Label #GenIdentityLine2 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #c8d6e5);
+          }
+        }
+
+        Group { Anchor: (Height: 10); }
+
+        Group #CardLevels {
+          Anchor: (Height: 96);
+          Background: #1b2432(0.90);
+          LayoutMode: Top;
+          Padding: (Full: 12);
+
+          Label #GenLevelsTitle {
+            Text: "Progressao & Moradia";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #f5d07a, RenderBold: true);
+          }
+
+          Label #GenLevelsLine1 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #eef2f7);
+          }
+
+          Label #GenLevelsLine2 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #c8d6e5);
+          }
+        }
+
+        Group { Anchor: (Height: 10); }
+
+        Group #CardNeeds {
+          Anchor: (Height: 96);
+          Background: #1b2432(0.90);
+          LayoutMode: Top;
+          Padding: (Full: 12);
+
+          Label #GenNeedsTitle {
+            Text: "Bem-estar";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #8ce99a, RenderBold: true);
+          }
+
+          Label #GenNeedsLine1 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #eef2f7);
+          }
+
+          Label #GenNeedsLine2 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #c8d6e5);
+          }
+        }
+
+        Group { Anchor: (Height: 10); }
+
+        Group #CardWorld {
+          Anchor: (Height: 86);
+          Background: #1b2432(0.90);
+          LayoutMode: Top;
+          Padding: (Full: 12);
+
+          Label #GenWorldTitle {
+            Text: "Estado no Mundo";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #c8d6e5, RenderBold: true);
+          }
+
+          Label #GenWorldLine1 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #eef2f7);
+          }
+        }
+      }
+
+      Group #PanelSkills {
+        Anchor: (Width: 644, Height: 484);
+        LayoutMode: Top;
+        Visible: false;
+
+        Label #SkillsLegend {
+          Text: "[PRIM] 100% XP | [SEC] 50% XP | [+] +10%/+5% | [-] -10%/-5% | INT acelera tudo";
+          Anchor: (Height: 22);
+          Style: (FontSize: 11, TextColor: #8fd3fe);
+        }
+
+        Group { Anchor: (Height: 6); }
+
+        Group #SkillsScroll {
+          Anchor: (Width: 644, Height: 452);
+          LayoutMode: TopScrolling;
+
+      Group #SkillRow0 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName0 {
+          Text: "Skill 0";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel0 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar0 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp0 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow1 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName1 {
+          Text: "Skill 1";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel1 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar1 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp1 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow2 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName2 {
+          Text: "Skill 2";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel2 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar2 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp2 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow3 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName3 {
+          Text: "Skill 3";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel3 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar3 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp3 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow4 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName4 {
+          Text: "Skill 4";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel4 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar4 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp4 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow5 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName5 {
+          Text: "Skill 5";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel5 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar5 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp5 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow6 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName6 {
+          Text: "Skill 6";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel6 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar6 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp6 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow7 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName7 {
+          Text: "Skill 7";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel7 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar7 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp7 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow8 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName8 {
+          Text: "Skill 8";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel8 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar8 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp8 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow9 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName9 {
+          Text: "Skill 9";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel9 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar9 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp9 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Group #SkillRow10 {
+        Anchor: (Height: 34);
+        Background: #18212f(0.90);
+        LayoutMode: Left;
+        Padding: (Horizontal: 10, Vertical: 6);
+
+        Label #SkillName10 {
+          Text: "Skill 10";
+          Anchor: (Width: 204, Height: 22);
+          Style: (FontSize: 12, TextColor: #eef2f7, RenderBold: true);
+        }
+
+        Label #SkillLevel10 {
+          Text: "Nv 1/10";
+          Anchor: (Width: 82, Height: 22);
+          Style: (FontSize: 12, TextColor: #f5d07a);
+        }
+
+        Group {
+          Anchor: (Width: 200, Height: 12);
+          Background: "HyColoniesBarBg.png";
+          ProgressBar #SkillBar10 {
+            Anchor: (Width: 200, Height: 12);
+            BarTexturePath: "HyColoniesBarFill.png";
+            EffectTexturePath: "HyColoniesBarEffect.png";
+            Value: 0.0;
+          }
+        }
+
+        Group { Anchor: (Width: 10); }
+
+        Label #SkillXp10 {
+          Text: "0 / 6 XP";
+          Anchor: (Width: 120, Height: 22);
+          Style: (FontSize: 11, TextColor: #a9bcd0);
+        }
+      }
+
+      Group { Anchor: (Height: 4); }
+
+        }
+      }
+
+      Group #PanelWork {
+        Anchor: (Width: 644, Height: 484);
+        LayoutMode: Top;
+        Visible: false;
+
+        Group #CardWorkRole {
+          Anchor: (Height: 92);
+          Background: #1b2432(0.90);
+          LayoutMode: Top;
+          Padding: (Full: 12);
+
+          Label #WorkRoleTitle {
+            Text: "Profissao Atual";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #f5d07a, RenderBold: true);
+          }
+
+          Label #WorkRoleLine1 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #eef2f7);
+          }
+
+          Label #WorkRoleLine2 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #c8d6e5);
+          }
+        }
+
+        Group { Anchor: (Height: 10); }
+
+        Group #CardWorkPrimary {
+          Anchor: (Height: 92);
+          Background: #1b2432(0.90);
+          LayoutMode: Top;
+          Padding: (Full: 12);
+
+          Label #WorkPrimaryTitle {
+            Text: "Skill Primaria (100% XP)";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #8ce99a, RenderBold: true);
+          }
+
+          Label #WorkPrimaryLine1 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #eef2f7);
+          }
+
+          Label #WorkPrimaryLine2 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 12, TextColor: #a9bcd0);
+          }
+        }
+
+        Group { Anchor: (Height: 10); }
+
+        Group #CardWorkSecondary {
+          Anchor: (Height: 92);
+          Background: #1b2432(0.90);
+          LayoutMode: Top;
+          Padding: (Full: 12);
+
+          Label #WorkSecondaryTitle {
+            Text: "Skill Secundaria (50% XP)";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #8fd3fe, RenderBold: true);
+          }
+
+          Label #WorkSecondaryLine1 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #eef2f7);
+          }
+
+          Label #WorkSecondaryLine2 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 12, TextColor: #a9bcd0);
+          }
+        }
+
+        Group { Anchor: (Height: 10); }
+
+        Group #CardWorkMultipliers {
+          Anchor: (Height: 108);
+          Background: #1b2432(0.90);
+          LayoutMode: Top;
+          Padding: (Full: 12);
+
+          Label #WorkMultTitle {
+            Text: "Multiplicadores de XP";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #f5d07a, RenderBold: true);
+          }
+
+          Label #WorkMultLine1 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 13, TextColor: #eef2f7);
+          }
+
+          Label #WorkMultLine2 {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: (FontSize: 12, TextColor: #c8d6e5);
+          }
+
+          Label #WorkMultLine3 {
+            Text: "Skills sobem automaticamente ao trabalhar enquanto o colono estiver alimentado.";
+            Anchor: (Height: 20);
+            Style: (FontSize: 11, TextColor: #9aa8b8);
+          }
+        }
+      }
+    }
+  }
+}

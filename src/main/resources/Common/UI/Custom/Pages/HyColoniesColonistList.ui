@@ -1,0 +1,67 @@
+$C = "../Common.ui";
+
+Group {
+  Anchor: (Width: 800, Height: 620);
+  Background: #121822(0.95);
+  LayoutMode: Top;
+  Padding: (Full: 20);
+
+  Label #ListTitle {
+    Text: "Colonos da Colonia";
+    Anchor: (Height: 34);
+    Style: (FontSize: 21, TextColor: #f5d07a, HorizontalAlignment: Center, RenderBold: true);
+  }
+
+  Label #ListSummary {
+    Text: "Dia 0 | Colonos: 0 | Teto de Skill: Nv 10";
+    Anchor: (Height: 26);
+    Style: (FontSize: 13, TextColor: #c8d6e5, HorizontalAlignment: Center);
+  }
+
+  Group { Anchor: (Height: 10); }
+
+  Group #ListActionBar {
+    Anchor: (Height: 42);
+    LayoutMode: Left;
+
+    $C.@TextButton #BtnBack {
+      @Text = "Voltar";
+      Anchor: (Width: 130, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnTick1 {
+      @Text = "+1 Dia";
+      Anchor: (Width: 130, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnTick5 {
+      @Text = "+5 Dias";
+      Anchor: (Width: 130, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnRefresh {
+      @Text = "Atualizar";
+      Anchor: (Width: 130, Height: 36);
+    }
+  }
+
+  Group { Anchor: (Height: 12); }
+
+  Label #EmptyLabel {
+    Text: "Nenhum colono registrado nesta colonia ainda.";
+    Anchor: (Height: 26);
+    Style: (FontSize: 13, TextColor: #9aa8b8, HorizontalAlignment: Center);
+    Visible: false;
+  }
+
+  Group #ColonistRows {
+    Anchor: (Width: 760, Height: 430);
+    LayoutMode: TopScrolling;
+  }
+}

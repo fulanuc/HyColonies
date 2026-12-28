@@ -1,0 +1,43 @@
+{
+  "TranslationProperties": {
+    "Name": "hycolonies.items.HyColonies_City_Cane_T3.name",
+    "Description": "hycolonies.items.HyColonies_City_Cane_T3.description"
+  },
+  "Categories": [
+    "Items.Tools"
+  ],
+  "Quality": "Rare",
+  "ItemLevel": 30,
+  "MaxStack": 1,
+  "Icon": "Icons/ItemsGenerated/Weapon_Staff_Wood.png",
+  "Model": "Items/Weapons/Staff/Wood.blockymodel",
+  "Texture": "Items/Weapons/Staff/Wood_default.png",
+  "PlayerAnimationsId": "Staff",
+  "Recipe": {
+    "TimeSeconds": 4,
+    "KnowledgeRequired": false,
+    "Input": [
+      {
+        "ItemId": "HyColonies_City_Cane_T2",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Rock_Gem_Sapphire",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "Ingredient_Fibre",
+        "Quantity": 6
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tools"
+        ]
+      }
+    ]
+  }
+}

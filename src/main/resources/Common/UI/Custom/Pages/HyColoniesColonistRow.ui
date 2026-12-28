@@ -1,0 +1,37 @@
+$C = "../Common.ui";
+
+Group {
+  Anchor: (Height: 62);
+  LayoutMode: Top;
+
+  Group #Card {
+    Anchor: (Height: 56);
+    Background: #1b2432(0.90);
+    LayoutMode: Left;
+    Padding: (Horizontal: 12, Vertical: 6);
+
+    Group #Info {
+      Anchor: (Width: 586, Height: 44);
+      LayoutMode: Top;
+
+      Label #RowNameRole {
+        Text: "Colono";
+        Anchor: (Height: 22);
+        Style: (FontSize: 14, TextColor: #f2f5f9, RenderBold: true);
+      }
+
+      Label #RowStats {
+        Text: "Nv 1 | Media: 1.0 | Fel: 6.5 | Sac: 14/20";
+        Anchor: (Height: 20);
+        Style: (FontSize: 12, TextColor: #a9bcd0);
+      }
+    }
+
+    $C.@TextButton #BtnInspect {
+      @Text = "Inspecionar";
+      Anchor: (Width: 136, Height: 36);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+}

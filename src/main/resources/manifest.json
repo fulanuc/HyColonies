@@ -1,0 +1,14 @@
+{
+  "Group": "HyColonies",
+  "Name": "HyColonies",
+  "Version": "0.1.0-alpha",
+  "Description": "Clean-room standalone living-world colonies, physical settlements, live NPCs, native UI panel, caravans, diplomacy, and dynamic threats for Hytale 0.8.x.",
+  "Authors": [
+    {
+      "Name": "Romulo Crispi"
+    }
+  ],
+  "ServerVersion": ">=0.8.0 <0.9.0",
+  "Main": "com.hycolonies.hytale.HyColoniesPlugin",
+  "IncludesAssetPack": true
+}

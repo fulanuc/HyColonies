@@ -1,0 +1,226 @@
+$C = "../Common.ui";
+
+Group {
+  Anchor: (Width: 780, Height: 608);
+  Background: #121822(0.95);
+  LayoutMode: Top;
+  Padding: (Full: 20);
+
+  Label #Title {
+    Text: "HyColonies — Mundo Vivo de Colonias";
+    Anchor: (Height: 36);
+    Style: (FontSize: 22, TextColor: #f5d07a, HorizontalAlignment: Center, RenderBold: true);
+  }
+
+  Label #Summary {
+    Text: "Dia 0 | Colonias: 0 | Caravanas: 0 | Tesouro Total: 0 HyCoins";
+    Anchor: (Height: 28);
+    Style: (FontSize: 14, TextColor: #c8d6e5, HorizontalAlignment: Center);
+  }
+
+  Group {
+    Anchor: (Height: 12);
+  }
+
+  Group #ActionBar {
+    Anchor: (Height: 44);
+    LayoutMode: Left;
+
+    $C.@TextButton #BtnTick1 {
+      @Text = "+1 Dia";
+      Anchor: (Width: 145, Height: 38);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnTick5 {
+      @Text = "+5 Dias";
+      Anchor: (Width: 145, Height: 38);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnFoundHere {
+      @Text = "Fundar Aqui";
+      Anchor: (Width: 170, Height: 38);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnRefresh {
+      @Text = "Atualizar";
+      Anchor: (Width: 145, Height: 38);
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #BirdEyeBar {
+    Anchor: (Height: 40);
+    LayoutMode: Left;
+
+    $C.@TextButton #BtnBirdEyePlace {
+      @Text = "Visao Aerea: Fundar Colonia";
+      Anchor: (Width: 320, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    Label #BirdEyeHint {
+      Text: "Clique esquerdo no chao funda; clique direito cancela.";
+      Anchor: (Width: 400, Height: 36);
+      Style: (FontSize: 12, TextColor: #9aa8b8);
+    }
+  }
+
+  Group {
+    Anchor: (Height: 14);
+  }
+
+  Label #SectionHeader {
+    Text: "Assentamentos Registrados";
+    Anchor: (Height: 24);
+    Style: (FontSize: 15, TextColor: #8fd3fe, RenderBold: true);
+  }
+
+  Group #ColonyRow0 {
+    Anchor: (Height: 54);
+    Background: #1b2432(0.88);
+    LayoutMode: Left;
+    Padding: (Horizontal: 12, Vertical: 8);
+
+    Label #Row0Text {
+      Text: "Nenhuma colonia registrada ainda.";
+      Anchor: (Width: 494, Height: 36);
+      Style: (FontSize: 13, TextColor: #eef2f7);
+    }
+
+    $C.@TextButton #BtnColonists0 {
+      @Text = "Colonos";
+      Anchor: (Width: 108, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $C.@TextButton #BtnTp0 {
+      @Text = "Ir";
+      Anchor: (Width: 92, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #ColonyRow1 {
+    Anchor: (Height: 54);
+    Background: #1b2432(0.88);
+    LayoutMode: Left;
+    Padding: (Horizontal: 12, Vertical: 8);
+
+    Label #Row1Text {
+      Text: "";
+      Anchor: (Width: 494, Height: 36);
+      Style: (FontSize: 13, TextColor: #eef2f7);
+    }
+
+    $C.@TextButton #BtnColonists1 {
+      @Text = "Colonos";
+      Anchor: (Width: 108, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $C.@TextButton #BtnTp1 {
+      @Text = "Ir";
+      Anchor: (Width: 92, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #ColonyRow2 {
+    Anchor: (Height: 54);
+    Background: #1b2432(0.88);
+    LayoutMode: Left;
+    Padding: (Horizontal: 12, Vertical: 8);
+
+    Label #Row2Text {
+      Text: "";
+      Anchor: (Width: 494, Height: 36);
+      Style: (FontSize: 13, TextColor: #eef2f7);
+    }
+
+    $C.@TextButton #BtnColonists2 {
+      @Text = "Colonos";
+      Anchor: (Width: 108, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $C.@TextButton #BtnTp2 {
+      @Text = "Ir";
+      Anchor: (Width: 92, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #ColonyRow3 {
+    Anchor: (Height: 54);
+    Background: #1b2432(0.88);
+    LayoutMode: Left;
+    Padding: (Horizontal: 12, Vertical: 8);
+
+    Label #Row3Text {
+      Text: "";
+      Anchor: (Width: 494, Height: 36);
+      Style: (FontSize: 13, TextColor: #eef2f7);
+    }
+
+    $C.@TextButton #BtnColonists3 {
+      @Text = "Colonos";
+      Anchor: (Width: 108, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $C.@TextButton #BtnTp3 {
+      @Text = "Ir";
+      Anchor: (Width: 92, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #ColonyRow4 {
+    Anchor: (Height: 54);
+    Background: #1b2432(0.88);
+    LayoutMode: Left;
+    Padding: (Horizontal: 12, Vertical: 8);
+
+    Label #Row4Text {
+      Text: "";
+      Anchor: (Width: 494, Height: 36);
+      Style: (FontSize: 13, TextColor: #eef2f7);
+    }
+
+    $C.@TextButton #BtnColonists4 {
+      @Text = "Colonos";
+      Anchor: (Width: 108, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $C.@TextButton #BtnTp4 {
+      @Text = "Ir";
+      Anchor: (Width: 92, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 10); }
+
+  Label #StatusFooter {
+    Text: "Dica: use /hycolonies tp <id> ou clique em 'Ir' para visitar qualquer colonia.";
+    Anchor: (Height: 24);
+    Style: (FontSize: 12, TextColor: #9aa8b8, HorizontalAlignment: Center);
+  }
+}

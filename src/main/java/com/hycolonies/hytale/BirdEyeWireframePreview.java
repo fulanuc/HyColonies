@@ -1,0 +1,205 @@
+package com.hycolonies.hytale;
+
+import com.hypixel.hytale.math.matrix.Matrix4dUtil;
+import com.hypixel.hytale.protocol.DebugShape;
+import com.hypixel.hytale.protocol.packets.player.ClearDebugShapes;
+import com.hypixel.hytale.protocol.packets.player.DisplayDebug;
+import com.hypixel.hytale.server.core.modules.debug.DebugUtils;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import org.joml.Matrix4d;
+import org.joml.Vector3fc;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Renders a live ground wireframe preview of the colony footprint using Hytale 0.8.3's
+ * {@link DisplayDebug} and {@link ClearDebugShapes} packets (green when valid, red when invalid).
+ */
+public final class BirdEyeWireframePreview {
+
+    /** Outer settlement boundary half-extent in blocks (15x15 footprint: -7..+7). */
+    public static final int OUTER_HALF_EXTENT = 7;
+    /** Inner Pioneers Camp half-extent in blocks (7x7 footprint: -3..+3). */
+    public static final int CAMP_HALF_EXTENT = 3;
+    /** Height of the four outer corner markers so the boundary stays readable over uneven ground. */
+    public static final double CORNER_POST_HEIGHT = 2.5;
+    /** Cylinder diameter in blocks for wireframe segments. */
+    public static final double EDGE_THICKNESS = 0.08;
+    /** Slight vertical lift above block top to prevent z-fighting with flat terrain. */
+    public static final double GROUND_LIFT = 0.08;
+    /** Display duration in seconds; explicitly cleared on move, confirm, cancel, or shutdown. */
+    public static final float DISPLAY_DURATION_SECONDS = 3600.0f;
+    public static final float DISPLAY_OPACITY = 0.9f;
+    public static final byte DISPLAY_FLAGS = (byte) DebugUtils.FLAG_NO_WIREFRAME;
+
+    public record EdgeSegment(double x1, double y1, double z1, double x2, double y2, double z2) {
+        public double length() {
+            double dx = x2 - x1;
+            double dy = y2 - y1;
+            double dz = z2 - z1;
+            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        }
+    }
+
+    private BirdEyeWireframePreview() {
+    }
+
+    /** Clears all active debug wireframe shapes for this player. */
+    public static void clear(PlayerRef playerRef) {
+        if (playerRef == null || playerRef.getPacketHandler() == null) {
+            return;
+        }
+        playerRef.getPacketHandler().write(new ClearDebugShapes());
+    }
+
+    /** Clears any previous preview and sends the updated colony footprint outline. */
+    public static void send(PlayerRef playerRef, BirdEyePlacementSession session) {
+        if (playerRef == null || playerRef.getPacketHandler() == null || session == null) {
+            return;
+        }
+        clear(playerRef);
+        List<DisplayDebug> packets = buildPackets(
+                session.getAnchorX(),
+                session.getAnchorY(),
+                session.getAnchorZ(),
+                session.getRotationSteps(),
+                session.isValid()
+        );
+        for (DisplayDebug packet : packets) {
+            playerRef.getPacketHandler().write(packet);
+        }
+    }
+
+    /** Pure packet factory for unit tests and live sending. */
+    public static List<DisplayDebug> buildPackets(
+            int anchorX,
+            int anchorY,
+            int anchorZ,
+            int rotationSteps,
+            boolean valid
+    ) {
+        Vector3fc color = valid ? DebugUtils.COLOR_LIME : DebugUtils.COLOR_RED;
+        List<EdgeSegment> edges = buildFootprintEdges(anchorX, anchorY, anchorZ, rotationSteps);
+        List<DisplayDebug> packets = new ArrayList<>(edges.size());
+        for (EdgeSegment edge : edges) {
+            Matrix4d matrix = buildCylinderMatrix(edge, EDGE_THICKNESS);
+            if (matrix == null) {
+                continue;
+            }
+            packets.add(new DisplayDebug(
+                    DebugShape.Cylinder,
+                    Matrix4dUtil.asFloatData(matrix),
+                    color,
+                    DISPLAY_DURATION_SECONDS,
+                    DISPLAY_FLAGS,
+                    null,
+                    DISPLAY_OPACITY,
+                    null
+            ));
+        }
+        return packets;
+    }
+
+    /**
+     * Builds the ground outline segments for the colony:
+     * 4 outer 15x15 edges + 4 corner vertical posts + 4 inner 7x7 Pioneers Camp edges
+     * + 1 front-facing orientation bar aligned with {@code rotationSteps}.
+     */
+    public static List<EdgeSegment> buildFootprintEdges(
+            int anchorX,
+            int anchorY,
+            int anchorZ,
+            int rotationSteps
+    ) {
+        List<EdgeSegment> edges = new ArrayList<>(13);
+        double y = anchorY + 1.0 + GROUND_LIFT;
+
+        // Outer settlement footprint (15x15)
+        double oMinX = anchorX - OUTER_HALF_EXTENT;
+        double oMaxX = anchorX + OUTER_HALF_EXTENT + 1.0;
+        double oMinZ = anchorZ - OUTER_HALF_EXTENT;
+        double oMaxZ = anchorZ + OUTER_HALF_EXTENT + 1.0;
+        addRectangle(edges, oMinX, oMaxX, oMinZ, oMaxZ, y);
+
+        // Four corner vertical posts
+        double postTop = y + CORNER_POST_HEIGHT;
+        edges.add(new EdgeSegment(oMinX, y, oMinZ, oMinX, postTop, oMinZ));
+        edges.add(new EdgeSegment(oMaxX, y, oMinZ, oMaxX, postTop, oMinZ));
+        edges.add(new EdgeSegment(oMinX, y, oMaxZ, oMinX, postTop, oMaxZ));
+        edges.add(new EdgeSegment(oMaxX, y, oMaxZ, oMaxX, postTop, oMaxZ));
+
+        // Inner Pioneers Camp core (7x7)
+        double cMinX = anchorX - CAMP_HALF_EXTENT;
+        double cMaxX = anchorX + CAMP_HALF_EXTENT + 1.0;
+        double cMinZ = anchorZ - CAMP_HALF_EXTENT;
+        double cMaxZ = anchorZ + CAMP_HALF_EXTENT + 1.0;
+        addRectangle(edges, cMinX, cMaxX, cMinZ, cMaxZ, y);
+
+        // Front-facing orientation bar outside the rotated front edge
+        int normRot = Math.floorMod(rotationSteps, 4);
+        double centerX = anchorX + 0.5;
+        double centerZ = anchorZ + 0.5;
+        double markerHalf = 2.0;
+        double markerGap = 1.0;
+        switch (normRot) {
+            case 0 -> edges.add(new EdgeSegment(
+                    centerX - markerHalf, y, oMinZ - markerGap,
+                    centerX + markerHalf, y, oMinZ - markerGap
+            )); // North (-Z)
+            case 1 -> edges.add(new EdgeSegment(
+                    oMaxX + markerGap, y, centerZ - markerHalf,
+                    oMaxX + markerGap, y, centerZ + markerHalf
+            )); // East (+X)
+            case 2 -> edges.add(new EdgeSegment(
+                    centerX - markerHalf, y, oMaxZ + markerGap,
+                    centerX + markerHalf, y, oMaxZ + markerGap
+            )); // South (+Z)
+            default -> edges.add(new EdgeSegment(
+                    oMinX - markerGap, y, centerZ - markerHalf,
+                    oMinX - markerGap, y, centerZ + markerHalf
+            )); // West (-X)
+        }
+
+        return edges;
+    }
+
+    private static void addRectangle(
+            List<EdgeSegment> out,
+            double minX,
+            double maxX,
+            double minZ,
+            double maxZ,
+            double y
+    ) {
+        out.add(new EdgeSegment(minX, y, minZ, maxX, y, minZ));
+        out.add(new EdgeSegment(maxX, y, minZ, maxX, y, maxZ));
+        out.add(new EdgeSegment(maxX, y, maxZ, minX, y, maxZ));
+        out.add(new EdgeSegment(minX, y, maxZ, minX, y, minZ));
+    }
+
+    /**
+     * Builds the transform matrix that stretches Hytale's unit Y-axis cylinder between the two endpoints.
+     */
+    public static Matrix4d buildCylinderMatrix(EdgeSegment segment, double thickness) {
+        double dx = segment.x2() - segment.x1();
+        double dy = segment.y2() - segment.y1();
+        double dz = segment.z2() - segment.z1();
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-6) {
+            return null;
+        }
+        double mx = (segment.x1() + segment.x2()) * 0.5;
+        double my = (segment.y1() + segment.y2()) * 0.5;
+        double mz = (segment.z1() + segment.z2()) * 0.5;
+
+        Matrix4d m = new Matrix4d().translation(mx, my, mz);
+        if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= Math.abs(dz)) {
+            m.rotateZ(Math.PI / 2.0);
+        } else if (Math.abs(dz) >= Math.abs(dy) && Math.abs(dz) >= Math.abs(dx)) {
+            m.rotateX(Math.PI / 2.0);
+        }
+        m.scale(thickness, len, thickness);
+        return m;
+    }
+}

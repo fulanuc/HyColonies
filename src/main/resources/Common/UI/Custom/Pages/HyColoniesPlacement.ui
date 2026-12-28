@@ -1,0 +1,144 @@
+$C = "../Common.ui";
+
+Group #HyColoniesPlacementPanel {
+  Anchor: (Left: 20, Top: 24, Width: 300, Height: 472);
+  Background: #101620(0.90);
+  LayoutMode: Top;
+  Padding: (Full: 14);
+
+  Label #Title {
+    Text: "Posicionar Colonia";
+    Anchor: (Height: 28);
+    Style: (FontSize: 18, TextColor: #f2c96d, RenderBold: true, HorizontalAlignment: Center);
+  }
+
+  Label #ColonyNameLabel {
+    Text: "Colonia";
+    Anchor: (Height: 22);
+    Style: (FontSize: 13, TextColor: #eef2f7, HorizontalAlignment: Center);
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #InfoCard {
+    Anchor: (Height: 74);
+    Background: #1b2432(0.88);
+    LayoutMode: Top;
+    Padding: (Horizontal: 10, Vertical: 8);
+
+    Label #CoordsLabel {
+      Text: "Posicao: 0, 64, 0";
+      Anchor: (Height: 20);
+      Style: (FontSize: 13, TextColor: #d6e4ff, RenderBold: true);
+    }
+
+    Label #MetaLabel {
+      Text: "Rotacao: 0 deg  |  Passo: 1 bloco";
+      Anchor: (Height: 18);
+      Style: (FontSize: 12, TextColor: #b8c7d9);
+    }
+
+    Label #StatusLabel {
+      Text: "Local valido";
+      Anchor: (Height: 20);
+      Style: (FontSize: 12, TextColor: #8ce99a);
+    }
+  }
+
+  Group { Anchor: (Height: 12); }
+
+  Label #MoveHeader {
+    Text: "Mover Ancora";
+    Anchor: (Height: 18);
+    Style: (FontSize: 12, TextColor: #9aa8b8, HorizontalAlignment: Center);
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #RowNorth {
+    Anchor: (Height: 38);
+    LayoutMode: Center;
+
+    $C.@TextButton #BtnNorth {
+      @Text = "Norte";
+      Anchor: (Width: 120, Height: 36);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #RowWestEast {
+    Anchor: (Height: 38);
+    LayoutMode: Left;
+
+    $C.@TextButton #BtnWest {
+      @Text = "Oeste";
+      Anchor: (Width: 130, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnEast {
+      @Text = "Leste";
+      Anchor: (Width: 130, Height: 36);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #RowSouth {
+    Anchor: (Height: 38);
+    LayoutMode: Center;
+
+    $C.@TextButton #BtnSouth {
+      @Text = "Sul";
+      Anchor: (Width: 120, Height: 36);
+    }
+  }
+
+  Group { Anchor: (Height: 12); }
+
+  Group #RowTools {
+    Anchor: (Height: 38);
+    LayoutMode: Left;
+
+    $C.@TextButton #BtnStep {
+      @Text = "Passo: 1";
+      Anchor: (Width: 130, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnRotate {
+      @Text = "Girar 90";
+      Anchor: (Width: 130, Height: 36);
+    }
+  }
+
+  Group { Anchor: (Height: 14); }
+
+  Group #RowActions {
+    Anchor: (Height: 40);
+    LayoutMode: Left;
+
+    $C.@TextButton #BtnConfirm {
+      @Text = "Confirmar";
+      Anchor: (Width: 130, Height: 38);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $C.@TextButton #BtnCancel {
+      @Text = "Cancelar";
+      Anchor: (Width: 130, Height: 38);
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Label #FooterHint {
+    Text: "Verde = valido | Vermelho = invalido";
+    Anchor: (Height: 18);
+    Style: (FontSize: 11, TextColor: #9aa8b8, HorizontalAlignment: Center);
+  }
+}

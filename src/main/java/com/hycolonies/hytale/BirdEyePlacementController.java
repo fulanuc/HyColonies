@@ -1,0 +1,588 @@
+package com.hycolonies.hytale;
+
+import com.hycolonies.core.ColonySite;
+import com.hycolonies.core.ColonySpecialization;
+import com.hycolonies.core.ColonyWorldRegistry;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.packets.interface_.Page;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * Coordinates grid-anchor bird's-eye colony placement:
+ * City Cane held-item gating, combat tag & activation cooldown anti-exploit guards,
+ * underground-friendly ceiling-clamped overhead camera, live green/red ground wireframe preview,
+ * compact placement UI controls, and clean teardown on confirm, cancel, damage, item swap, dismiss, disconnect, or shutdown.
+ */
+public final class BirdEyePlacementController {
+
+    /** Pure validation result for entering bird's-eye placement based on server config and held main-hand item. */
+    public record PlacementAccess(
+            boolean allowed,
+            CityCaneTier tier,
+            int maxRadius,
+            int maxCameraHeight,
+            String denialMessage
+    ) {
+    }
+
+    private final HyColoniesPlugin plugin;
+    private final BirdEyeSessionRegistry sessions;
+    private final CombatGuardTracker combatGuard;
+
+    public BirdEyePlacementController(HyColoniesPlugin plugin) {
+        this.plugin = plugin;
+        this.sessions = new BirdEyeSessionRegistry();
+        this.combatGuard = new CombatGuardTracker();
+    }
+
+    public BirdEyeSessionRegistry getSessions() {
+        return sessions;
+    }
+
+    public CombatGuardTracker getCombatGuard() {
+        return combatGuard;
+    }
+
+    /**
+     * Pure held-item gating rule: verifies whether bird's-eye placement is enabled and whether
+     * the player is holding a valid City Cane when {@code requireCityCane} is active.
+     */
+    public static PlacementAccess resolvePlacementAccess(
+            boolean allowBirdEyePlacement,
+            boolean requireCityCane,
+            String heldItemId
+    ) {
+        if (!allowBirdEyePlacement) {
+            return new PlacementAccess(
+                    false,
+                    null,
+                    0,
+                    0,
+                    "A visao aerea esta desativada neste servidor (allowBirdEyePlacement=false)."
+            );
+        }
+        Optional<CityCaneTier> heldTier = CityCaneTier.fromItemId(heldItemId);
+        if (requireCityCane) {
+            if (heldTier.isEmpty()) {
+                return new PlacementAccess(
+                        false,
+                        null,
+                        0,
+                        0,
+                        "Segure uma City Cane na mao principal para usar a visao aerea (crafte na Bancada/Fieldcraft ou use /hycolonies cane [1-4])."
+                );
+            }
+            CityCaneTier tier = heldTier.get();
+            return new PlacementAccess(true, tier, tier.getMaxRadius(), tier.getMaxCameraHeight(), null);
+        }
+        if (heldTier.isPresent()) {
+            CityCaneTier tier = heldTier.get();
+            return new PlacementAccess(true, tier, tier.getMaxRadius(), tier.getMaxCameraHeight(), null);
+        }
+        return new PlacementAccess(
+                true,
+                null,
+                (int) PlacementGroundRules.MAX_PLACEMENT_DISTANCE,
+                (int) BirdEyeCameraRig.OVERHEAD_DISTANCE,
+                null
+        );
+    }
+
+    /**
+     * Enters bird's-eye placement for the player after checking server flags, City Cane in hand,
+     * combat tag, and activation cooldown.
+     */
+    public void begin(
+            PlayerRef playerRef,
+            Ref<EntityStore> ref,
+            Store<EntityStore> store,
+            World world,
+            String colonyName,
+            String specializationRaw
+    ) {
+        if (playerRef == null || ref == null || store == null || world == null) {
+            return;
+        }
+        String cleanName = colonyName != null ? colonyName.trim() : "";
+        if (cleanName.isBlank()) {
+            playerRef.sendMessage(Message.raw("[HyColonies] Informe um nome para a colonia."));
+            return;
+        }
+
+        HyColoniesConfig cfg = plugin.getConfig();
+        String heldItemId = readHeldItemId(store, ref);
+        PlacementAccess access = resolvePlacementAccess(cfg.allowBirdEyePlacement, cfg.requireCityCane, heldItemId);
+        if (!access.allowed()) {
+            playerRef.sendMessage(Message.raw("[HyColonies] " + access.denialMessage()));
+            return;
+        }
+
+        long combatRemaining = combatGuard.remainingCombatCooldownSeconds(
+                playerRef.getUuid(),
+                cfg.birdEyeCombatCooldownSeconds
+        );
+        if (combatRemaining > 0L) {
+            playerRef.sendMessage(Message.raw(
+                    "[HyColonies] Voce esta em combate! Aguarde " + combatRemaining
+                            + "s para usar a visao aerea."
+            ));
+            return;
+        }
+
+        long activationRemaining = combatGuard.remainingActivationCooldownSeconds(
+                playerRef.getUuid(),
+                cfg.birdEyeActivationCooldownSeconds
+        );
+        if (activationRemaining > 0L) {
+            playerRef.sendMessage(Message.raw(
+                    "[HyColonies] Aguarde " + activationRemaining
+                            + "s de cooldown antes de abrir a visao aerea novamente."
+            ));
+            return;
+        }
+
+        ColonySpecialization spec = parseSpecialization(specializationRaw);
+        double[] playerPos = readPlayerPosition(ref, store);
+        int startX = (int) Math.floor(playerPos[0]);
+        int fallbackY = (int) Math.floor(playerPos[1]);
+        int startZ = (int) Math.floor(playerPos[2]);
+        int anchorY = resolveAnchorFloorY(world, startX, startZ, fallbackY);
+
+        BirdEyePlacementSession session = new BirdEyePlacementSession(
+                playerRef.getUuid(),
+                cleanName,
+                spec,
+                startX,
+                anchorY,
+                startZ,
+                access.tier(),
+                access.maxRadius(),
+                access.maxCameraHeight()
+        );
+        combatGuard.recordActivation(playerRef.getUuid());
+        sessions.begin(session);
+
+        revalidateSession(session, playerPos[0], playerPos[2]);
+        float camHeight = BirdEyeCameraRig.resolveCameraHeight(
+                world,
+                session.getAnchorX(),
+                session.getAnchorY(),
+                session.getAnchorZ(),
+                session.getMaxCameraHeight(),
+                cfg.birdEyeCeilingClearance
+        );
+        session.setCurrentCameraHeight(camHeight);
+
+        BirdEyeCameraRig.focusOnAnchor(
+                playerRef,
+                playerPos[0], playerPos[1], playerPos[2],
+                session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(),
+                camHeight
+        );
+        BirdEyeWireframePreview.send(playerRef, session);
+
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player != null) {
+            player.getPageManager().openCustomPage(ref, store, new BirdEyePlacementPage(playerRef, plugin, world));
+        }
+
+        String caneLabel = access.tier() != null
+                ? " [" + access.tier().getDisplayName() + ", raio " + session.getMaxRadius() + "m]"
+                : "";
+        playerRef.sendMessage(Message.raw(
+                "[HyColonies] Visao aerea ativada para '" + cleanName + "' (" + spec.name()
+                        + ")" + caneLabel + ". Use o painel para mover a ancora, girar e confirmar."
+        ));
+    }
+
+    /**
+     * Moves the session anchor N/S/E/W, resolves floor Y (underground-safe), revalidates,
+     * clamps camera height under any cavern ceiling, and updates camera + wireframe.
+     *
+     * @return {@code true} if the session remains active; {@code false} if canceled (e.g. City Cane unequipped).
+     */
+    public boolean move(
+            PlayerRef playerRef,
+            Ref<EntityStore> ref,
+            Store<EntityStore> store,
+            World world,
+            BirdEyePlacementSession.Direction direction
+    ) {
+        if (playerRef == null || direction == null) {
+            return false;
+        }
+        if (!verifyStillHoldingCane(playerRef, ref, store)) {
+            return false;
+        }
+        Optional<BirdEyePlacementSession> opt = sessions.get(playerRef.getUuid());
+        if (opt.isEmpty()) {
+            return false;
+        }
+        BirdEyePlacementSession session = opt.get();
+        session.move(direction);
+
+        int resolvedY = resolveAnchorFloorY(
+                world,
+                session.getAnchorX(),
+                session.getAnchorZ(),
+                session.getAnchorY()
+        );
+        session.setAnchorY(resolvedY);
+
+        double[] playerPos = readPlayerPosition(ref, store);
+        revalidateSession(session, playerPos[0], playerPos[2]);
+
+        float camHeight = BirdEyeCameraRig.resolveCameraHeight(
+                world,
+                session.getAnchorX(),
+                session.getAnchorY(),
+                session.getAnchorZ(),
+                session.getMaxCameraHeight(),
+                plugin.getConfig().birdEyeCeilingClearance
+        );
+        session.setCurrentCameraHeight(camHeight);
+
+        BirdEyeCameraRig.focusOnAnchor(
+                playerRef,
+                playerPos[0], playerPos[1], playerPos[2],
+                session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(),
+                camHeight
+        );
+        BirdEyeWireframePreview.send(playerRef, session);
+        return true;
+    }
+
+    /** Toggles anchor movement step between 1 and 5 blocks. Returns {@code false} if canceled due to item swap. */
+    public boolean toggleStep(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (playerRef == null) {
+            return false;
+        }
+        if (!verifyStillHoldingCane(playerRef, ref, store)) {
+            return false;
+        }
+        sessions.get(playerRef.getUuid()).ifPresent(BirdEyePlacementSession::toggleStepSize);
+        return true;
+    }
+
+    /** Rotates colony orientation by +90 degrees and refreshes the wireframe orientation marker. */
+    public boolean rotate(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (playerRef == null) {
+            return false;
+        }
+        if (!verifyStillHoldingCane(playerRef, ref, store)) {
+            return false;
+        }
+        sessions.get(playerRef.getUuid()).ifPresent(session -> {
+            session.rotateClockwise();
+            BirdEyeWireframePreview.send(playerRef, session);
+        });
+        return true;
+    }
+
+    /**
+     * Confirms placement when the current anchor is valid.
+     * Clears wireframe, restores normal camera, founds and builds the colony, and sends chat confirmation.
+     *
+     * @return {@code true} if founded or session ended; {@code false} if invalid (session remains open).
+     */
+    public boolean confirm(
+            PlayerRef playerRef,
+            Ref<EntityStore> ref,
+            Store<EntityStore> store,
+            World world
+    ) {
+        if (playerRef == null || world == null) {
+            return false;
+        }
+        if (!verifyStillHoldingCane(playerRef, ref, store)) {
+            return true;
+        }
+        Optional<BirdEyePlacementSession> opt = sessions.get(playerRef.getUuid());
+        if (opt.isEmpty()) {
+            return true;
+        }
+        BirdEyePlacementSession session = opt.get();
+
+        int resolvedY = resolveAnchorFloorY(
+                world,
+                session.getAnchorX(),
+                session.getAnchorZ(),
+                session.getAnchorY()
+        );
+        session.setAnchorY(resolvedY);
+        double[] playerPos = readPlayerPosition(ref, store);
+        revalidateSession(session, playerPos[0], playerPos[2]);
+
+        if (!session.isValid()) {
+            BirdEyeWireframePreview.send(playerRef, session);
+            playerRef.sendMessage(Message.raw("[HyColonies] " + session.getValidationMessage()));
+            return false;
+        }
+
+        sessions.cancel(playerRef.getUuid());
+        BirdEyeWireframePreview.clear(playerRef);
+        BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
+
+        ColonySite created;
+        synchronized (plugin) {
+            ColonyWorldRegistry registry = plugin.getCoordinator().getRegistry();
+            String id = registry.generateSlugId(session.getColonyName());
+            created = registry.registerPlayerColony(
+                    id,
+                    session.getColonyName(),
+                    session.getAnchorX(),
+                    session.getAnchorY(),
+                    session.getAnchorZ(),
+                    session.getSpecialization()
+            );
+        }
+        plugin.materializeColonyNow(world, created, false);
+        plugin.saveRegistryQuietly();
+
+        playerRef.sendMessage(Message.raw(
+                "[HyColonies] Colonia '" + created.getName() + "' fundada em ("
+                        + session.getAnchorX() + ", " + session.getAnchorY() + ", " + session.getAnchorZ()
+                        + ") [rotacao " + session.getRotationDegrees() + " deg]!"
+        ));
+        return true;
+    }
+
+    /** Cancels placement (button or command), clearing wireframe and restoring normal camera. */
+    public String cancel(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (playerRef == null) {
+            return "[HyColonies] Jogador invalido.";
+        }
+        Optional<BirdEyePlacementSession> ended = sessions.cancel(playerRef.getUuid());
+        BirdEyeWireframePreview.clear(playerRef);
+        if (ended.isEmpty()) {
+            return "[HyColonies] Voce nao esta no modo de visao aerea.";
+        }
+        BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
+        closePlacementPageIfOpen(ref, store);
+        String msg = "[HyColonies] Colocacao de '" + ended.get().getColonyName()
+                + "' cancelada. Camera normal restaurada.";
+        playerRef.sendMessage(Message.raw(msg));
+        return msg;
+    }
+
+    /** Immediately aborts placement when the player takes damage while in bird's-eye mode. */
+    public void cancelOnDamage(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (playerRef == null) {
+            return;
+        }
+        Optional<BirdEyePlacementSession> ended = sessions.cancel(playerRef.getUuid());
+        BirdEyeWireframePreview.clear(playerRef);
+        if (ended.isPresent()) {
+            BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
+            closePlacementPageIfOpen(ref, store);
+            playerRef.sendMessage(Message.raw(
+                    "[HyColonies] Voce recebeu dano! Visao aerea cancelada e camera normal restaurada."
+            ));
+        }
+    }
+
+    /** Called when the player dismisses the placement page (e.g. pressing ESC). */
+    public void cancelOnDismiss(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (playerRef == null) {
+            return;
+        }
+        Optional<BirdEyePlacementSession> ended = sessions.cancel(playerRef.getUuid());
+        BirdEyeWireframePreview.clear(playerRef);
+        if (ended.isPresent()) {
+            BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
+            playerRef.sendMessage(Message.raw(
+                    "[HyColonies] Colocacao de '" + ended.get().getColonyName()
+                            + "' cancelada. Camera normal restaurada."
+            ));
+        }
+    }
+
+    /** Player disconnected: drop session (client is gone). */
+    public void onDisconnect(PlayerDisconnectEvent event) {
+        if (event == null || event.getPlayerRef() == null) {
+            return;
+        }
+        sessions.cancel(event.getPlayerRef().getUuid());
+    }
+
+    /** Server shutdown: clear wireframe and restore normal camera for all active sessions. */
+    public void shutdown() {
+        List<BirdEyePlacementSession> ended = sessions.cancelAll();
+        if (ended.isEmpty()) {
+            return;
+        }
+        Universe universe = Universe.get();
+        for (BirdEyePlacementSession session : ended) {
+            try {
+                PlayerRef playerRef = universe != null ? universe.getPlayer(session.getPlayerId()) : null;
+                if (playerRef != null && playerRef.isValid()) {
+                    BirdEyeWireframePreview.clear(playerRef);
+                    BirdEyeCameraRig.restoreNormal(playerRef, null, null);
+                }
+            } catch (RuntimeException ignored) {
+                // Best effort during shutdown.
+            }
+        }
+    }
+
+    public static String describeValidation(PlacementGroundRules.Check check) {
+        return describeValidation(check, (int) PlacementGroundRules.MAX_PLACEMENT_DISTANCE);
+    }
+
+    public static String describeValidation(PlacementGroundRules.Check check, int maxRadius) {
+        if (check == null || check.ok()) {
+            return null;
+        }
+        return switch (check.verdict()) {
+            case NO_TARGET -> "Posicao invalida.";
+            case OUT_OF_WORLD -> "Altura fora dos limites do mundo ("
+                    + PlacementGroundRules.MIN_WORLD_Y + ".." + PlacementGroundRules.MAX_WORLD_Y + ").";
+            case TOO_FAR -> "Muito longe do jogador (maximo " + maxRadius + " blocos).";
+            case TOO_CLOSE -> "Muito perto de '" + check.conflictName() + "' (minimo "
+                    + (int) PlacementGroundRules.MIN_SITE_SPACING + " blocos).";
+            case OK -> null;
+        };
+    }
+
+    /**
+     * Resolves floor Y at {@code (x, z)} while staying inside underground caverns when a ceiling is overhead.
+     */
+    private static int resolveAnchorFloorY(World world, int x, int z, int referenceY) {
+        if (world == null) {
+            return referenceY;
+        }
+        int outdoorSurfaceY = SettlementBuilder.resolveSurfaceY(world, x, z, referenceY);
+        if (outdoorSurfaceY > referenceY + 4 && hasOverheadCeiling(world, x, referenceY, z, outdoorSurfaceY)) {
+            // Underground / dwarven hall: find local floor near referenceY instead of snapping to mountain top.
+            for (int y = Math.min(referenceY + 4, outdoorSurfaceY - 2); y >= Math.max(PlacementGroundRules.MIN_WORLD_Y, referenceY - 8); y--) {
+                if (BirdEyeCameraRig.isSolidBlock(world, x, y, z) && !BirdEyeCameraRig.isSolidBlock(world, x, y + 1, z)) {
+                    return y + 1;
+                }
+            }
+            return referenceY;
+        }
+        return outdoorSurfaceY;
+    }
+
+    private static boolean hasOverheadCeiling(World world, int x, int referenceY, int z, int upToY) {
+        int scanEnd = Math.min(upToY, referenceY + 40);
+        for (int y = referenceY + 2; y <= scanEnd; y++) {
+            if (BirdEyeCameraRig.isSolidBlock(world, x, y, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean verifyStillHoldingCane(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
+        HyColoniesConfig cfg = plugin.getConfig();
+        if (!cfg.requireCityCane || store == null || ref == null || !ref.isValid()) {
+            return true;
+        }
+        String heldItemId = readHeldItemId(store, ref);
+        if (CityCaneTier.isCityCane(heldItemId)) {
+            return true;
+        }
+        Optional<BirdEyePlacementSession> ended = sessions.cancel(playerRef.getUuid());
+        BirdEyeWireframePreview.clear(playerRef);
+        if (ended.isPresent()) {
+            BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
+            closePlacementPageIfOpen(ref, store);
+            playerRef.sendMessage(Message.raw(
+                    "[HyColonies] Voce trocou de item na mao! Visao aerea cancelada."
+            ));
+        }
+        return false;
+    }
+
+    private static String readHeldItemId(Store<EntityStore> store, Ref<EntityStore> ref) {
+        if (store == null || ref == null || !ref.isValid()) {
+            return null;
+        }
+        try {
+            ItemStack inHand = InventoryComponent.getItemInHand(store, ref);
+            if (inHand == null || inHand.isEmpty()) {
+                return null;
+            }
+            return inHand.getItemId();
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private static void closePlacementPageIfOpen(Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (store == null || ref == null || !ref.isValid()) {
+            return;
+        }
+        try {
+            Player player = store.getComponent(ref, Player.getComponentType());
+            if (player != null && player.getPageManager().getCustomPage() instanceof BirdEyePlacementPage) {
+                player.getPageManager().setPage(ref, store, Page.None);
+            }
+        } catch (RuntimeException ignored) {
+            // Best effort page close.
+        }
+    }
+
+    private void revalidateSession(BirdEyePlacementSession session, double playerX, double playerZ) {
+        List<PlacementGroundRules.SitePoint> existingSites = snapshotExistingSites();
+        PlacementGroundRules.Check check = PlacementGroundRules.validate(
+                session.toGroundPoint(),
+                playerX,
+                playerZ,
+                session.getMaxRadius(),
+                existingSites
+        );
+        session.setValidationMessage(describeValidation(check, session.getMaxRadius()));
+    }
+
+    private double[] readPlayerPosition(Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (store != null && ref != null && ref.isValid()) {
+            TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+            if (tc != null) {
+                return new double[]{
+                        tc.getPosition().x(),
+                        tc.getPosition().y(),
+                        tc.getPosition().z()
+                };
+            }
+        }
+        return new double[]{0.0, 64.0, 0.0};
+    }
+
+    private List<PlacementGroundRules.SitePoint> snapshotExistingSites() {
+        List<PlacementGroundRules.SitePoint> out = new ArrayList<>();
+        synchronized (plugin) {
+            for (ColonySite site : plugin.getCoordinator().getRegistry().getSites()) {
+                out.add(new PlacementGroundRules.SitePoint(site.getName(), site.getX(), site.getZ()));
+            }
+        }
+        return out;
+    }
+
+    private static ColonySpecialization parseSpecialization(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return ColonySpecialization.MIXED;
+        }
+        try {
+            return ColonySpecialization.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ignored) {
+            return ColonySpecialization.MIXED;
+        }
+    }
+}
