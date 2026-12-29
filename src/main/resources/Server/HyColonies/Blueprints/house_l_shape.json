@@ -81,8 +81,8 @@
           "rows": [
             ".........",
             ".lslsll..",
-            ".s....l..",
-            ".l.l.ll..",
+            ".s...kl..",
+            ".lhl.ll..",
             ".l.l.....",
             ".l.l.t...",
             ".lll.....",
@@ -146,11 +146,11 @@
           "rows": [
             ".........",
             ".fffffff.",
-            ".fffffff.",
-            ".fffffff.",
-            ".fffffff.",
-            ".ffffpp..",
-            ".ffffpp..",
+            ".fwwwwwf.",
+            ".fwwwwwf.",
+            ".fwwffff.",
+            ".fwwfpp..",
+            ".fwwfpp..",
             ".ffffppp.",
             "........."
           ]
@@ -160,11 +160,11 @@
           "rows": [
             ".........",
             ".lsssssl.",
-            ".s.....s.",
-            ".s.....s.",
+            ".s..w.ks.",
+            ".sh....s.",
             ".s..ldll.",
-            ".s..s..e.",
-            ".s..s..b.",
+            ".s.ns..e.",
+            ".sc.s..b.",
             ".lsslnns.",
             "........."
           ]
@@ -224,12 +224,12 @@
           "y": 0,
           "rows": [
             "ffffffff.",
-            "ffffffff.",
-            "ffffffff.",
-            "ffffffff.",
-            "ffffffff.",
-            "fffffff..",
-            "fffffff.p",
+            "fwwwwwwf.",
+            "fwwwwwwf.",
+            "fwwwwwwf.",
+            "fwwwffff.",
+            "fwwwfff..",
+            "fwwwfff.p",
             "fffff.ffp",
             "........."
           ]
@@ -238,12 +238,12 @@
           "y": 1,
           "rows": [
             "lssssssl.",
-            "s......s.",
-            "s......sb",
+            "s..w..ks.",
+            "sh....csb",
             "s......s.",
             "s...ldll.",
             "s...sb.e.",
-            "s...s.cb.",
+            "sc.ns.cb.",
             "lsssle.s.",
             "..b......"
           ]
@@ -332,13 +332,13 @@
           "y": 0,
           "rows": [
             "fffffffff",
-            "fffffffff",
-            "fffffffff",
-            "fffffffff",
-            "fffffffff",
-            "ffffffff.",
-            "ffffffff.",
-            "fffffffff",
+            "fwwwwwwwf",
+            "fwwwwwwwf",
+            "fwwwwwwwf",
+            "fwwwfffff",
+            "fwwwffff.",
+            "fwwwffff.",
+            "fwwwfffff",
             "fffff..ff"
           ]
         },
@@ -346,13 +346,13 @@
           "y": 1,
           "rows": [
             "lsssssssl",
-            "s.......s",
-            "s.......s",
-            "s.......s",
+            "s..w...cs",
+            "sh.....ks",
+            "s.....c.s",
             "s...ldlsl",
-            "s...sb..e",
-            "s...s.c.e",
-            "s...s.t.n",
+            "sb..sb..e",
+            "s..ns.c.e",
+            "sc..s.t.n",
             "lsssleens"
           ]
         },

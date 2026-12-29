@@ -74,6 +74,12 @@ public final class ColonistDailyTick {
                 }
             }
 
+            if (!atePersonalFood && eatFromWarehouse(site)) {
+                // Real food produced by the Farm and stored in the Warehouse (chests / ledger).
+                colonist.setSaturation(colonist.getSaturation() + 6.0);
+                atePersonalFood = true;
+            }
+
             if (!atePersonalFood) {
                 if (foodStock > 5.0) {
                     colonist.setSaturation(colonist.getSaturation() + 1.5);
@@ -149,5 +155,24 @@ public final class ColonistDailyTick {
             case TRADE_HUB -> role == WorkerRole.MERCHANT || role == WorkerRole.COURIER;
             case MIXED -> false;
         };
+    }
+
+    /**
+     * Takes one real food item (Food_Bread first, then wheat) from the Warehouse ledger, which mirrors
+     * the real Warehouse chests. Returns false when the Warehouse has no food (old-save fallback:
+     * the abstract colony FOOD stock is then used by the caller).
+     */
+    public static boolean eatFromWarehouse(ColonySite site) {
+        if (site == null) {
+            return false;
+        }
+        for (String id : new String[]{DEFAULT_FOOD_ITEM_ID, com.hycolonies.core.farming.FarmerEngine.WHEAT_ITEM_ID}) {
+            if (com.hycolonies.core.building.WarehouseStorageService.countStoredItem(site, id) > 0
+                    && com.hycolonies.core.building.WarehouseStorageService.withdrawStoredItem(site, id, 1) > 0) {
+                site.getPendingFoodWithdrawals().merge(id, 1, Integer::sum);
+                return true;
+            }
+        }
+        return false;
     }
 }

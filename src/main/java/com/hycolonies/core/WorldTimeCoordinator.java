@@ -75,6 +75,13 @@ public class WorldTimeCoordinator {
             growthGovernor.enforceBuildingCap(registry, site);
             NativeVillageDevelopment.tickDaily(registry, site, growthGovernor);
             if (site.getStage().isActiveSettlement()) {
+                Long tended = com.hycolonies.core.farming.FarmerEngine.PHYSICALLY_TENDED_DAY.get(site.getId());
+                if (tended == null || tended < nextDay) {
+                    com.hycolonies.core.farming.FarmerEngine.tickDailyFallback(
+                            site, nextDay, com.hycolonies.core.request.WarehouseChestAccessor.SIMULATION);
+                }
+            }
+            if (site.getStage().isActiveSettlement()) {
                 WarehouseMinimumStockService.evaluateColony(site, nextDay, WarehouseChestAccessor.SIMULATION);
                 RequestManager.resolveAll(site, nextDay, WarehouseChestAccessor.SIMULATION);
                 CourierEngine.tickSimulationDay(site, nextDay, CourierEngine.DEFAULT_BASE_DELIVERIES_PER_DAY);
@@ -133,7 +140,11 @@ public class WorldTimeCoordinator {
         ColonySpecialization spec = site.getSpecialization();
         int pop = eco.getTotalPopulation();
 
-        double foodProduced = (2.8 * eco.getWorkerCount(WorkerRole.FARMER) + 3.0) * spec.multiplierFor(Commodity.FOOD);
+        // With a working Farm and farmer, food comes from real items (physical farmer or daily fallback).
+        boolean realFarm = com.hycolonies.core.farming.FarmerEngine.hasActiveFarm(site);
+        double foodProduced = realFarm
+                ? 0.0
+                : (2.8 * eco.getWorkerCount(WorkerRole.FARMER) + 3.0) * spec.multiplierFor(Commodity.FOOD);
         double foodConsumed = pop * 0.72;
         eco.addStock(Commodity.FOOD, foodProduced - foodConsumed, true);
 

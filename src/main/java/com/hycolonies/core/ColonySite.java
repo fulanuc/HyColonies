@@ -65,6 +65,10 @@ public class ColonySite {
     private List<ColonyRequest> requests = new ArrayList<>();
     private int nextRequestSequence = 1;
     private List<CourierTaskState> courierTasks = new ArrayList<>();
+    /** Farm plots tended by Farmers (physical food production, 0.1.3+). */
+    private List<com.hycolonies.core.farming.FarmPlotState> farmPlots = new ArrayList<>();
+    /** Food eaten from the Warehouse ledger while away; removed from real chests on the next visit. */
+    private java.util.Map<String, Integer> pendingFoodWithdrawals = new java.util.LinkedHashMap<>();
     private boolean requestDrivenBuilding = false;
     private com.hycolonies.core.permission.ColonyPermissions permissions;
     private com.hycolonies.core.eventlog.ColonyEventLog eventLog;
@@ -523,6 +527,29 @@ public class ColonySite {
     public String nextRequestId() {
         ensureBuildingsInitialized();
         return id + "-req-" + (nextRequestSequence++);
+    }
+
+    public java.util.Map<String, Integer> getPendingFoodWithdrawals() {
+        if (pendingFoodWithdrawals == null) {
+            pendingFoodWithdrawals = new java.util.LinkedHashMap<>();
+        }
+        return pendingFoodWithdrawals;
+    }
+
+    public void ensureFarmPlotsInitialized() {
+        if (farmPlots == null) {
+            farmPlots = new ArrayList<>();
+        }
+        for (com.hycolonies.core.farming.FarmPlotState p : farmPlots) {
+            if (p != null) {
+                p.ensureInitialized();
+            }
+        }
+    }
+
+    public List<com.hycolonies.core.farming.FarmPlotState> getFarmPlots() {
+        ensureFarmPlotsInitialized();
+        return farmPlots;
     }
 
     public List<CourierTaskState> getCourierTasks() {

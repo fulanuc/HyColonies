@@ -379,6 +379,15 @@ public class WorldProximityCoordinator {
 
                     // 3b. Phase 1 Logistics: sync live Warehouse chests, evaluate minimum stock, resolve requests, tick physical Couriers & bubbles
                     WarehouseChestAccessor liveChestAccessor = HytaleWarehouseChestBridge.createChestAccessor(world);
+                    // Apply food eaten from the ledger while the colony was unattended to the real chests first.
+                    if (!site.getPendingFoodWithdrawals().isEmpty()) {
+                        for (java.util.Map.Entry<String, Integer> fw : new java.util.ArrayList<>(site.getPendingFoodWithdrawals().entrySet())) {
+                            if (fw.getValue() != null && fw.getValue() > 0) {
+                                liveChestAccessor.withdraw(site, fw.getKey(), fw.getValue());
+                            }
+                        }
+                        site.getPendingFoodWithdrawals().clear();
+                    }
                     liveChestAccessor.syncToSite(site);
                     WarehouseMinimumStockService.evaluateColony(site, registry.getCurrentDay(), liveChestAccessor);
                     if (RequestManager.resolveAll(site, registry.getCurrentDay(), liveChestAccessor) > 0) {
@@ -394,6 +403,26 @@ public class WorldProximityCoordinator {
                     if (config.requestBubblesEnabled) {
                         ColonistBubbleService.refreshBubbles(site);
                         ColonistNameplateSync.syncColonyNameplates(world, site);
+                    }
+
+                    // 3c. Physical Farmer: tends real FARMLAND plots (plant, grow, harvest) and stores food.
+                    if (config.enablePhysicalBuilding) {
+                        com.hycolonies.core.farming.FarmerEngine.TickResult farmTick =
+                                com.hycolonies.core.farming.FarmerEngine.tickPhysical(
+                                        site,
+                                        registry.getCurrentDay(),
+                                        Math.max(2L, config.proximityPollIntervalSeconds),
+                                        new HytaleFarmerBridge(world, settlementBuilder, nativeWalkerFor(world)),
+                                        liveChestAccessor
+                                );
+                        if (farmTick.planted() > 0 || farmTick.harvested() > 0 || farmTick.deposited() > 0) {
+                            mutated = true;
+                        }
+                        activeWorkers.addAll(farmTick.busyFarmerIds());
+                        // Only a loaded farmer NPC tends the plots; otherwise the daily fallback still produces.
+                        if (farmTick.loadedFarmers() > 0) {
+                            com.hycolonies.core.farming.FarmerEngine.PHYSICALLY_TENDED_DAY.put(site.getId(), registry.getCurrentDay());
+                        }
                     }
 
                     nightGatheringController.setNativeWalker(nativeWalkerFor(world));

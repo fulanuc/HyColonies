@@ -9,6 +9,20 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.3-alpha] - 2026-12-29
+
+### Adicionado
+- Produção física de comida pela Fazenda. O Fazendeiro cuida dos canteiros `FARMLAND` que já existem na planta da Fazenda: ara, planta trigo (`Plant_Crop_Wheat_Block`), acompanha o crescimento (estados `Stage1` a `StageFinal`) e colhe. A colheita rende trigo (`Plant_Crop_Wheat_Item`) e pão (`Food_Bread`) reais, escalados pelo nível da Fazenda e pela Stamina do colono.
+- O Fazendeiro leva a produção até o Armazém e deposita nos baús, pelo mesmo acessor dos entregadores. O pão passa a atender os pedidos de comida.
+- Fallback diário: se nenhum Fazendeiro esteve carregado perto de um jogador no dia, metade da produção esperada entra no Armazém como itens reais.
+- A fome dos colonos consome `Food_Bread` (ou trigo) real do Armazém; a retirada é aplicada aos baús reais na visita seguinte. Sem comida no Armazém, continua valendo o estoque abstrato de FOOD dos saves antigos.
+- Estado dos canteiros (`farmPlots`) e retiradas pendentes de comida persistidos; saves antigos recebem os canteiros na próxima sincronização.
+- `FarmerProductionTest` (8 testes) e documentação em `docs/design/fazenda-producao-fisica.md`, com a convenção de canteiro para as plantas.
+- Inclui os interiores provisórios gravados pelo Arteiro nos 16 arquivos de `Blueprints/`.
+
+### Alterado
+- Com Fazenda pronta e Fazendeiro, a produção abstrata de comida da simulação diária deixa de somar estoque, para não duplicar a comida real.
+
 ## [0.1.2-alpha] - 2026-12-29
 
 ### Adicionado
