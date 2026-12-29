@@ -80,4 +80,37 @@ class MedievalMaterialsTest {
         }
         assertEquals(16, variants);
     }
+
+    @Test
+    void doorFaceLettersAreAccepted() {
+        // Palette FACE uses letters (N/E/S/W); 0..3 is only the native rotation index.
+        assertEquals(BlockFacing.SOUTH, BlueprintRegistry.parsePaletteEntry("DOOR:S", "d", "test").facing());
+        assertEquals(BlockFacing.EAST, BlueprintRegistry.parsePaletteEntry("DOOR:E", "d", "test").facing());
+        assertEquals(BlockFacing.NORTH, BlueprintRegistry.parsePaletteEntry("DOOR:N", "d", "test").facing());
+        assertEquals(BlockFacing.WEST, BlueprintRegistry.parsePaletteEntry("DOOR:w", "d", "test").facing());
+        assertEquals(0, BlockFacing.SOUTH.nativeRoofRotationIndex());
+        assertEquals(1, BlockFacing.EAST.nativeRoofRotationIndex());
+        assertEquals(2, BlockFacing.NORTH.nativeRoofRotationIndex());
+        assertEquals(3, BlockFacing.WEST.nativeRoofRotationIndex());
+        assertNull(BlueprintRegistry.parsePaletteEntry("DOOR", "d", "test").facing(), "plain DOOR keeps default (south)");
+    }
+
+    @Test
+    void shippedBlueprintsUsePlasterAndDoors() {
+        BlueprintRegistry registry = BlueprintRegistry.loadFromClasspath();
+        int plaster = 0;
+        int doors = 0;
+        for (com.hycolonies.core.building.BuildingType t : com.hycolonies.core.building.BuildingType.values()) {
+            for (com.hycolonies.core.building.BuildingBlueprint bp : registry.getVariants(t)) {
+                for (int lv = 1; lv <= 4; lv++) {
+                    for (com.hycolonies.core.building.BlueprintBlock b : bp.transformedBlocks(lv, 0, false)) {
+                        if (b.material() == BlueprintMaterial.PLASTER) plaster++;
+                        if (b.material() == BlueprintMaterial.DOOR) doors++;
+                    }
+                }
+            }
+        }
+        assertTrue(plaster > 0, "medieval blueprints use PLASTER");
+        assertTrue(doors > 0, "medieval blueprints use DOOR");
+    }
 }

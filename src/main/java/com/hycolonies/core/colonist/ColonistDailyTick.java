@@ -37,7 +37,7 @@ public final class ColonistDailyTick {
             return;
         }
         double xpScale = Math.max(0.0, Math.min(1.0, xpFactor));
-        ColonistFactory.syncRosterToPopulation(worldSeed, site, currentDay);
+        // Roster sync happens once per day in WorldTimeCoordinator (before this tick for active sites).
         if (site.getColonists().isEmpty()) {
             return;
         }

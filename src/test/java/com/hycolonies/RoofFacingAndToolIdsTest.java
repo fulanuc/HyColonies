@@ -77,8 +77,11 @@ class RoofFacingAndToolIdsTest {
                         if (b.facing() == null) {
                             continue;
                         }
-                        assertTrue(b.material().name().startsWith("ROOF"),
-                                bp.getVariantId() + " lv" + lv + " facing on non-roof " + b.material());
+                        // :FACE is allowed on roof pieces and on oriented props (DOOR, BANNER).
+                        assertTrue(b.material().name().startsWith("ROOF")
+                                        || b.material() == BlueprintMaterial.DOOR
+                                        || b.material() == BlueprintMaterial.BANNER,
+                                bp.getVariantId() + " lv" + lv + " facing on non-orientable " + b.material());
                         assertTrue(b.nativeRotationIndex() >= 0 && b.nativeRotationIndex() <= 3);
                         assertEquals(b.facing().nativeRoofRotationIndex(), b.nativeRotationIndex());
                         facedRoofBlocks++;

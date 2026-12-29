@@ -9,6 +9,27 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.2-alpha] - 2026-12-29
+
+### Adicionado
+- Fundação da colônia do jogador pelas plantas: `/hycolonies found`, a confirmação no modo Bird-Eye e o botão **Fundar Aqui** não usam mais o construtor procedural (`materializeColonyNow`). A Prefeitura e a Cabana do Construtor viram obras de nível 0, um colono vira Construtor e ergue primeiro a Prefeitura, depois a Cabana. Os NPCs continuam aparecendo na fundação.
+- Vilas nativas descobertas recebem a Prefeitura em obra assim que um jogador chega perto, antes do tick diário (`NativeVillageDevelopment.prepareOnDiscovery`).
+- `BlueprintFoundationTest` (6 testes): fundação sem blocos procedurais, vila descoberta com Prefeitura em obra, ruína dormente não semeada, migração de saves antigos e comandos sem o construtor procedural.
+- `UiAlignmentValidationTest`: varre todos os `.ui` e falha se `HorizontalAlignment` ou `VerticalAlignment` tiver valor fora de Start, Center e End.
+- Teste de que `DOOR:S`, `DOOR:E`, `DOOR:N` e `DOOR:W` são aceitos. O sufixo `:FACE` sempre usou letras; 0 a 3 é só o índice de rotação nativo.
+- `.gitignore` na raiz (`.gradle/`, `build/`, `out/`, `odyssey-*`, `*.log`, `.idea/`).
+
+### Alterado
+- `/hycolonies build <id>` passa pelo `DebugBuildService` (plantas), como `/hycolonies debugbuild <id> --all`, em vez de `materializeColonyNow(force=true)`.
+- O construtor procedural deixou de ser chamado pelo `WorldProximityCoordinator`. Ele não foi mantido para ruínas dormentes porque, nesse estágio, não colocava nenhum bloco (nível de construção 0). Também não foi mantido para ruínas em revitalização nos estágios iniciais, porque os blocos procedurais ficariam por baixo da Prefeitura de planta criada depois.
+- Saves antigos com estrutura procedural não são apagados; `migrateLegacySite` continua valendo.
+- A sincronização duplicada do quadro de colonos saiu de `ColonistDailyTick`; agora ela acontece uma vez por dia em `WorldTimeCoordinator`, antes do tick diário.
+- `RoofFacingAndToolIdsTest.shippedBlueprintsLoadWithValidRoofFacings` passa a aceitar `:FACE` em `DOOR` e `BANNER`, além das peças de telhado.
+- Blueprints do Arteiro com reboco e portas: 466 blocos `PLASTER` e 30 `DOOR` sem `:FACE`, todas viradas para o sul (rotação padrão 0).
+- README atualizado no fluxo de fundação.
+
+### Corrigido
+- Os `.ui` `Pages/HyColoniesMaterialRow.ui` (linha 14) e `Pages/HyColoniesWarehouseStockRow.ui` (linha 28) usavam `HorizontalAlignment: Right`, que não existe no LabelAlignment do 0.8.3, e o cliente caía com "Failed to load CustomUI documents". O Arteiro trocou `Right` por `End` nos dois arquivos. O erro já existia no JAR 0.1.0 (`f9e461cd`).
 ## [0.1.1-alpha] - 2026-12-29
 
 Instalada no Odyssey em 29/12/2026 às 10:25 (horário de Brasília). JAR de 1.275.327 bytes, SHA256 `86da9fe7…6737`, 147 testes passando. O JAR anterior (0.1.0-alpha, `f9e461cd…a95c`) foi guardado em `D:\Hytale\HyColonies-backups\hycolonies-0.1.0-alpha-pre-medieval-20261229-102529.jar`.

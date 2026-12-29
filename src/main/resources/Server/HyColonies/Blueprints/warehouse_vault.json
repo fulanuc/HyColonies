@@ -50,7 +50,8 @@
     "R": "ROOF_SLATE_SHALLOW:E",
     "U": "ROOF_SLATE_SHALLOW:W",
     "F": "ROOF_FLAT",
-    "X": "ROOF_SLATE_FLAT"
+    "X": "ROOF_SLATE_FLAT",
+    "d": "DOOR"
   },
   "levels": [
     {
@@ -421,7 +422,7 @@
             ".o..o...oks",
             ".kkk..kkk..",
             "..c....cc..",
-            ".skkl.lkks.",
+            ".skkldlkks.",
             "..........."
           ]
         },

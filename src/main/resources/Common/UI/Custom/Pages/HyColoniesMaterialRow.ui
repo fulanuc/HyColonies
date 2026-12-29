@@ -11,6 +11,6 @@ Group {
   Label #MatQty {
     Text: "";
     Anchor: (Width: 110, Height: 20);
-    Style: (FontSize: 12, TextColor: #8e9fb3, HorizontalAlignment: Right, VerticalAlignment: Center);
+    Style: (FontSize: 12, TextColor: #8e9fb3, HorizontalAlignment: End, VerticalAlignment: Center);
   }
 }

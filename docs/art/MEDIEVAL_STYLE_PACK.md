@@ -3,7 +3,13 @@
 Autor: Arteiro · Data: 29/12/2026 (horário de Brasília)
 Pedido do Rômulo: “Quero nova versão nas artes das casas”, usando como referência os mods da busca “Medieval house” do CurseForge, mantendo um padrão.
 
-Pranchas e renders: `/workspace/hycolonies-renders/v5_medieval/`
+Atualização 29/12/2026 (reboco e portas): renders em `/workspace/hycolonies-renders/v6_reboco/`
+- `contact_sheet.png` — todos os prédios no nível 4: antes (tábuas) e depois (reboco + porta)
+- `antes_depois_casa_chale.png` — Chalé Clássico, 4 níveis, antes x depois
+- `destaque_casas_prefeituras.png` — casas e prefeituras no nível 4, lado a lado
+- `destaque_portas.png` — portas de perto em 4 prédios
+
+Pranchas e renders da versão anterior: `/workspace/hycolonies-renders/v5_medieval/`
 - `style_pack.png` — prancha do guia (paleta, regras, variantes, exemplo)
 - `contact_sheet.png` — todos os prédios no nível 4: antes, depois (no mod) e rascunho com reboco
 - `antes_depois_<predio>.png` — cada variante, 4 níveis, três linhas (antes / depois / rascunho com reboco)
@@ -54,12 +60,12 @@ O Aetherhaven (`/workspace/aetherhaven-ref`) não foi usado nesta entrega.
 | Elemento | Regra | Material |
 |---|---|---|
 | Fundação | Primeira fiada de parede (y=1) em pedra, 1 bloco de altura; cantos e ombreiras da porta em tronco | `STONE_WALL`, `WOOD_LOG` |
-| Parede (enxaimel) | Montantes e cantos em tronco; preenchimento em tábua clara. No rascunho com reboco, o preenchimento é `PLASTER` | `WOOD_LOG` + `WOOD_PLANK` (ou `PLASTER`) |
+| Parede (enxaimel) | Montantes e cantos em tronco; preenchimento em reboco branco (`PLASTER`). Tábuas de piso (y=0) continuam `WOOD_PLANK` | `WOOD_LOG` + `PLASTER` |
 | Montantes | Um montante de tronco a cada 3 blocos ao longo da parede, além dos cantos | `WOOD_LOG` |
 | Cintas | Frechal de tronco logo abaixo do beiral (não na empena) e baldrame de tronco sobre a fundação ou sobre o térreo de pedra | `WOOD_LOG` |
 | Cantos | Todo encontro de duas paredes é pilar de tronco | `WOOD_LOG` |
 | Janelas | `GLASS` sempre com 1 bloco de largura, nunca duas coladas; moldura de tronco dos lados e peitoril embaixo | `GLASS` + `WOOD_LOG` |
-| Portas | Vão de 1×2; ombreiras e verga em tronco | `WOOD_LOG` |
+| Portas | Vão de 1×2; ombreiras e verga em tronco; um bloco `DOOR` em y=1, y=2 fica vazio porque a porta já tem 2 blocos de altura | `DOOR` (+ `WOOD_LOG`) |
 | Variante pedra | Sobrado de Pedra, Prefeitura Fortificada, Galpão de Pedra: paredes de pedra com cantoneiras, molduras de janela e pilares de tronco | `STONE_WALL` + `WOOD_LOG` |
 | Telhado | Sem alteração: regras de `ROOFS.md` (inclinação por prédio, FACE, cumeeira, empenas, espaço extra de Steep/Shallow) | `ROOF*`, `ROOF_SLATE*` |
 | Chaminé | Sempre pedra, até acima da cumeeira | `STONE_WALL` |
@@ -75,17 +81,18 @@ Pisos elevados de `STONE_FLOOR` (passarela da Prefeitura Fortificada, y=4) não 
 | `STONE_FLOOR` | `Rock_Stone_Cobble` | piso | sim |
 | `STONE_WALL` | `Rock_Stone_Brick` | fundação, paredes de pedra, chaminé | sim |
 | `WOOD_LOG` | `Wood_Oak_Trunk` | vigas, montantes, cantos, molduras | sim |
-| `WOOD_PLANK` | `Wood_Softwood_Planks` | preenchimento do enxaimel (versão atual) | sim |
+| `WOOD_PLANK` | `Wood_Softwood_Planks` | pisos de tábua e detalhes; era o preenchimento do enxaimel antes do reboco | sim |
 | `ROOF`, `ROOF_STEEP`, `ROOF_SHALLOW`, `ROOF_FLAT` | `Wood_Softwood_Roof*` | telhado de madeira | sim |
 | `ROOF_SLATE*` | `Rock_Slate_Brick_Roof*` | telhado de ardósia | sim |
 | `GLASS` | `Furniture_Village_Window` | janela | sim |
 | `LANTERN` | `Deco_Lantern` | lanterna | sim |
 | `FLOWER_BED` | `Plant_Flower_Bushy_Yellow` | floreira | sim |
-| **`PLASTER` (novo, sugerido)** | **`Soil_Clay_Smooth_White`** | reboco claro do enxaimel | **não** |
+| `PLASTER` | `Soil_Clay_Smooth_White` | reboco claro do enxaimel (aplicado) | sim |
+| `DOOR` | `Furniture_Tavern_Door` | porta nos vãos de 1×2 (aplicado) | sim |
 
 Alternativas conferidas no catálogo, se o bot principal preferir: `Soil_Clay_Smooth_Yellow` (reboco bege) e `Wood_Village_Wall_White_Full` (parede de vila branca que já traz a moldura de madeira na textura; nesse caso os montantes de tronco poderiam ser reduzidos).
 
-Porta: hoje o vão fica aberto. Se quisermos porta de verdade, sugestão `DOOR` = `Furniture_Tavern_Door` (ou `Furniture_Lumberjack_Door`), com orientação. Não é necessário para o pack.
+Porta: ver seção 10.
 
 ## 5. Variantes de estilo de cidade (mesmo padrão)
 
@@ -115,7 +122,8 @@ Todos os 16 blueprints receberam o mesmo tratamento. Telhados, pisos, hortas, ce
 
 - Backup antes da mudança: `/workspace/hycolonies-renders/blueprints_backup_pre_medieval/`
 - Rascunho compatível (só materiais do enum): `/workspace/hycolonies-renders/medieval_draft/` — **copiado para os blueprints oficiais**
-- Rascunho com reboco (usa `PLASTER`, ainda não suportado): `/workspace/hycolonies-renders/medieval_draft_reboco/` — **não** vai para o mod até o material existir
+- Rascunho com reboco: `/workspace/hycolonies-renders/medieval_draft_reboco/` — base da versão aplicada (seção 10)
+- Backup antes do reboco: `/workspace/hycolonies-renders/blueprints_backup_pre_reboco/`
 - Gerador: `/workspace/hycolonies-renders/medieval_draft/build_medieval.py` (terceiro argumento `plaster` gera a versão com reboco)
 - Validador: `/workspace/hycolonies-renders/medieval_draft/validate_medieval.py` (cópia do `validate_roofs.py`, comparando com o backup)
 
@@ -130,3 +138,44 @@ Todos os 16 blueprints receberam o mesmo tratamento. Telhados, pisos, hortas, ce
 1. Adicionar ao `BlueprintMaterial` e ao `NativeBlockPalette` o material **`PLASTER` = `Soil_Clay_Smooth_White`** (fallback `Soil_Clay_Smooth_Yellow`). Com ele eu troco os blueprints oficiais pela versão `medieval_draft_reboco`, que é a que mais se parece com as referências.
 2. Opcional: `DOOR` = `Furniture_Tavern_Door`.
 3. Reinstalar o JAR no Odyssey quando for conveniente, para eu tirar prints no jogo dos prédios com o pack.
+
+## 10. Reboco e portas (aplicado nos 16 oficiais)
+
+### Reboco
+- O preenchimento do enxaimel passou de `WOOD_PLANK` para `PLASTER` (`Soil_Clay_Smooth_White`): 466 blocos nos 4 níveis dos 16 prédios.
+- Troncos, cintas, fundação de pedra, molduras, floreiras, pisos de tábua (y=0) e telhados ficaram como estavam.
+- Variantes de pedra (Sobrado de Pedra, Prefeitura Fortificada, Galpão de Pedra) continuam com parede de pedra em todos os andares. Não há andar de cima em enxaimel nelas, e trocar pedra por reboco tiraria a identidade da variante. Elas ganham só a porta.
+
+### Portas — decisão
+- **Um bloco `DOOR` por vão, em y=1; y=2 fica vazio.** No catálogo 0.8.3, a `Furniture_Tavern_Door` tem hitbox `Door` de Y 0 a 2 e modelo de 64 unidades de altura (2 blocos). Dois blocos `DOOR` empilhados criariam duas portas, a de cima indo até y=4.
+- **Orientação:** todos os 30 vãos escolhidos ficam em paredes norte-sul e abrem para o sul (+Z). `DOOR` sem `:FACE` usa a rotação nativa 0, que é justamente o sul (S=0). Por isso as portas foram gravadas como `DOOR` simples.
+- Motivo de não usar `DOOR:S`: o teste `RoofFacingAndToolIdsTest.shippedBlueprintsLoadWithValidRoofFacings` falha com qualquer `:FACE` fora de peça de telhado (“facing on non-roof DOOR”). Como o Java não pode ser alterado por mim, ficou `DOOR` sem sufixo, com o mesmo resultado visual. Se um dia houver porta virada para N/E/W, o Codeiro precisa liberar `:FACE` em `DOOR` nesse teste.
+- `DOOR` não conta como parede na detecção de entradas, então o vão continua sendo reconhecido como porta.
+
+### Onde entraram portas (30)
+| Blueprint | Níveis e posição (x, z) |
+|---|---|
+| `town_hall_classic` | L1 (6,7), L2 (6,9). L3/L4 têm entrada larga (3 blocos), sem porta |
+| `town_hall_courtyard` | L1 (6,5), L2 (6,4). Demais aberturas são passagens largas ou do pátio |
+| `town_hall_fortified` | L1 (6,8), L2 (6,9). L3/L4 têm portão largo |
+| `house_cottage` | L1–L4 (4,6). A abertura do alpendre (L3) ficou aberta |
+| `house_l_shape` | L2–L4 (5,4). L1 tem vãos irregulares, sem porta |
+| `house_manor` | L1–L4 (4,6) |
+| `builder_hut_workshop` | L2 (3,4), L3 (3,5). L4 (3,5) tem cerca em y=2, não é porta |
+| `builder_hut_depot` | L2 (4,3) |
+| `farm_homestead` | L1 (5,3), L2 (5,4) |
+| `lumber_camp_timberyard` | L1 (4,5), L2–L4 (3,5) |
+| `warehouse_depot` | L3 (5,8), L4 (5,9), porta do alpendre |
+| `warehouse_vault` | L4 (5,9), porta do alpendre |
+| `courier_hut_post` | L1 (4,5) |
+| `farm_orchard`, `lumber_camp_sawmill`, `courier_hut_stables` | sem porta: só cercas, portões de cerca ou galpões abertos |
+
+Ficaram abertos: entradas largas (2+ blocos), portões de cerca, pilhas de toras e passagens de galpão.
+
+### Validação
+- `v6_reboco/validate_reboco.py` (base do `validate_roofs.py`): 16/16 OK. Só mudaram `WOOD_PLANK`→`PLASTER` (466) e `AIR`→`DOOR` (30). Telhados idênticos célula a célula, footprint, altura e custos iguais, progressão de blocos e baús OK, toda porta com ombreiras e com y=2 livre. 46 avisos de rampa apontando para parede, os mesmos de antes.
+- Gradle `cleanTest test --rerun-tasks`: 155 testes, 0 falhas (a suíte cresceu desde os 147).
+
+### Arquivos desta etapa
+- Gerador: `/workspace/hycolonies-renders/v6_reboco/apply_reboco.py`
+- Renders: `/workspace/hycolonies-renders/v6_reboco/make_renders.py` (usa `render_lib.py` com desenho de porta)

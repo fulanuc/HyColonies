@@ -289,9 +289,13 @@ public class WorldProximityCoordinator {
                         }
                     }
 
-                    if (config.enablePhysicalBuilding && site.getBuildings().isEmpty()) {
-                        int builtBlocks = settlementBuilder.materializeIncremental(world, site, false);
-                        if (builtBlocks > 0) {
+                    // Blueprint path: a discovered NPC village gets its Town Hall as a level-0
+                    // construction site right away (before the daily tick), so the Builder raises it
+                    // from the blueprint. The old procedural builder is no longer used here: dormant
+                    // ruins never produced blocks (build tier 0), and reviving ruins in early stages
+                    // would get procedural blocks that the blueprint Town Hall later overlaps.
+                    if (config.enablePhysicalBuilding) {
+                        if (com.hycolonies.core.building.NativeVillageDevelopment.prepareOnDiscovery(site, registry.getCurrentDay())) {
                             mutated = true;
                         }
                     }

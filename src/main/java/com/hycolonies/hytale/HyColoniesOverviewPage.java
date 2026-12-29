@@ -101,10 +101,10 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 ColonySite created = reg.registerPlayerColony(id, name, px, py, pz, ColonySpecialization.MIXED);
                 created.setRequestDrivenBuilding(plugin.getConfig().builderUsesRequestSystem);
                 com.hycolonies.hytale.permission.GovernanceCommandSupport.recordFounder(created.getName(), playerRef);
-                plugin.materializeColonyNow(world, created, false);
+                String foundation = plugin.foundColonyByBlueprints(world, created);
                 plugin.saveRegistryQuietly();
                 playerRef.sendMessage(Message.raw(
-                        "[HyColonies] Colonia '" + created.getName() + "' fundada em (" + px + ", " + py + ", " + pz + ")!"
+                        "[HyColonies] Colonia '" + created.getName() + "' fundada em (" + px + ", " + py + ", " + pz + ")! " + foundation
                 ));
                 refreshPage();
             }

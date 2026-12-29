@@ -317,7 +317,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         private final OptionalArg<String> specArg;
 
         FoundSubCommand(HyColoniesPlugin plugin, HyColoniesCommandHandler handler) {
-            super("found", "Found a new player colony at your current coordinates and build it immediately.");
+            super("found", "Found a new player colony at your current coordinates; the Builder raises the Town Hall and Builder's Hut from blueprints.");
             this.plugin = plugin;
             this.handler = handler;
             this.nameArg = withRequiredArg("name", "Name of the new colony", ArgTypes.STRING);
@@ -343,8 +343,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
             com.hycolonies.hytale.permission.GovernanceCommandSupport.recordFounder(name, playerRef);
             Optional<ColonySite> created = plugin.getCoordinator().getRegistry().findSite(name);
             if (created.isPresent()) {
-                int blocks = plugin.materializeColonyNow(world, created.get(), false);
-                msg += " Construindo " + blocks + " blocos e populando NPCs...";
+                msg += " " + plugin.foundColonyByBlueprints(world, created.get());
             }
             context.sendMessage(Message.raw(msg));
         }
@@ -439,12 +438,27 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                 return;
             }
             ColonySite site = opt.get();
-            int blocks = plugin.materializeColonyNow(world, site, true);
-            plugin.saveRegistryQuietly();
-            context.sendMessage(Message.raw(
-                    "[HyColonies] Construcao fisica disparada para " + site.getName()
-                            + " (" + site.getStage() + ", " + blocks + " blocos)."
-            ));
+            // Blueprint path: same as /hycolonies debugbuild <id> --all (no procedural blocks).
+            var reg = plugin.getCoordinator().getRegistry();
+            var res = com.hycolonies.core.building.DebugBuildService.execute(
+                    reg, site.getId(), null, true, null, reg.getCurrentDay());
+            if (!res.success()) {
+                context.sendMessage(Message.raw(res.message()));
+                return;
+            }
+            world.execute(() -> {
+                int totalBlocks = 0;
+                for (var entry : res.built()) {
+                    totalBlocks += plugin.getSettlementBuilder().materializeBuildingOnWorldThread(
+                            world, entry.building(), entry.blueprint(), entry.targetLevel());
+                }
+                var banners = com.hycolonies.hytale.map.ColonyIdentityRuntime.banners();
+                if (banners != null) {
+                    banners.update(world, res.site());
+                }
+                plugin.saveRegistryQuietly();
+                context.sendMessage(Message.raw(res.message() + " [" + totalBlocks + " blocos colocados]"));
+            });
         }
     }
 

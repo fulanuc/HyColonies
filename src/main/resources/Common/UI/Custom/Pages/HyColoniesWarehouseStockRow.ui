@@ -25,7 +25,7 @@ Group {
     Label #StockQty {
       Text: "";
       Anchor: (Width: 80, Height: 26);
-      Style: (FontSize: 13, TextColor: #f5d07a, RenderBold: true, HorizontalAlignment: Right, VerticalAlignment: Center);
+      Style: (FontSize: 13, TextColor: #f5d07a, RenderBold: true, HorizontalAlignment: End, VerticalAlignment: Center);
     }
   }
 

@@ -42,10 +42,12 @@ O JAR final sai em `build/libs/hycolonies-0.1.0-alpha.jar`.
    `[HyColonies] Setup complete` e `[HyColonies] Living-world coordinator started`.
 3. **Veja uma colônia nascer na sua frente:**
    - Vá para um terreno plano e rode `/hycolonies found Oakvale FARMING` (ou `/hyc found Ironcrag MINING`).
-   - O plugin usa suas coordenadas reais `(x, y, z)`, ergue imediatamente o **Town Hall**, a **oficina da especialização**, o **Armazém**, as **casas** e **torres de vigia**, e popula o assentamento com **NPCs nativos**.
+   - O plugin usa suas coordenadas reais `(x, y, z)` e marca a **Prefeitura** e a **Cabana do Construtor** como obras de nível 0, pelas plantas (o mesmo vale para a confirmação no modo Bird-Eye e para o botão **Fundar Aqui**). Um colono vira Construtor e ergue primeiro a Prefeitura, depois a Cabana do Construtor, bloco a bloco. Os colonos aparecem como NPCs nativos. Nenhum bloco procedural é colocado.
+   - Vilas nativas descobertas recebem a Prefeitura em obra assim que um jogador chega perto, antes do tick diário.
+   - `/hycolonies build <id>` conclui ou melhora os prédios da colônia pelas plantas, como `/hycolonies debugbuild <id> --all`.
 4. **Abra o painel visual nativo:**
    - Rode `/hycolonies ui` (ou `/hyc ui`).
    - Teste os botões **+1 Dia**, **+5 Dias**, **Fundar Aqui**, **Atualizar** e **Ir** (teleporte imediato para qualquer colônia).
 5. **Explore o mapa para descoberta automática:**
    - Caminhe/voe mais de `240` blocos para longe de qualquer assentamento existente — o `WorldProximityCoordinator` descobre novas ruínas (`30%` selecionadas para revitalização em estágios) e vilas nativas automaticamente e avisa no chat.
-   - Use `/hycolonies tp <id>` para visitar qualquer local descoberto e `/hycolonies build <id>` para forçar a materialização física.
+   - Use `/hycolonies tp <id>` para visitar qualquer local descoberto e `/hycolonies build <id>` para concluir os prédios pelas plantas.

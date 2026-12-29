@@ -234,12 +234,25 @@ public class HyColoniesPlugin extends JavaPlugin {
         return entityManager;
     }
 
-    public int materializeColonyNow(World world, ColonySite site, boolean forceRebuild) {
-        int planned = settlementBuilder.materializeIncremental(world, site, forceRebuild);
+    /**
+     * Founds a player colony through blueprints: Town Hall and Builder's Hut become level-0
+     * construction sites and a colonist becomes the Builder (no procedural blocks are placed).
+     * Live NPCs are spawned right away when enabled, as the old {@code materializeColonyNow} did.
+     */
+    public String foundColonyByBlueprints(World world, ColonySite site) {
+        if (site == null) {
+            return "";
+        }
+        if (site.getOriginType() == com.hycolonies.core.SiteOriginType.PLAYER_COLONY) {
+            site.setRequestDrivenBuilding(config.builderUsesRequestSystem);
+        }
+        long day = registry != null ? registry.getCurrentDay() : 0L;
+        com.hycolonies.core.building.NativeVillageDevelopment.seedPlayerColonyFoundation(site, day);
         if (config.enableLiveNpcs && world != null) {
             entityManager.applyProximityAction(world, site, NpcProximityHysteresis.Action.SPAWN, config.maxVisibleNpcsPerColony);
         }
-        return planned;
+        saveRegistryQuietly();
+        return "Prefeitura e Cabana do Construtor marcadas como obra: o Construtor vai ergue-las pelas plantas.";
     }
 
     public synchronized HyColoniesOverviewSnapshot buildOverviewSnapshot() {

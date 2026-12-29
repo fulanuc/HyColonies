@@ -67,6 +67,7 @@ public class WorldTimeCoordinator {
                 simulateDailyEconomy(site, allowPopulation);
                 growthGovernor.settleEconomy(registry, site, before);
                 double xpFactor = growthGovernor.skillXpFactor(registry, site);
+                ColonistFactory.syncRosterToPopulation(registry.getWorldSeed(), site, nextDay);
                 ColonistDailyTick.tickSite(registry.getWorldSeed(), site, nextDay, xpFactor);
             } else if (site.getEconomy().getTotalPopulation() > 0) {
                 ColonistFactory.syncRosterToPopulation(registry.getWorldSeed(), site, nextDay);

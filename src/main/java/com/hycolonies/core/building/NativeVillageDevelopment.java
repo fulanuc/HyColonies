@@ -158,6 +158,59 @@ public final class NativeVillageDevelopment {
         return r.success();
     }
 
+    /**
+     * Foundation of a player colony using blueprints (replaces the old procedural
+     * {@code SettlementBuilder.materializeColonyNow}): the Town Hall is created as a level-0
+     * construction site, like {@link #seedTownHall} does for NPC villages, plus the Builder's Hut as a
+     * second construction site, and one colonist becomes the Builder. The Builder does not need a
+     * finished hut: {@code PhysicalBuilderEngine} only uses a finished Builder's Hut as its safe spot
+     * and otherwise falls back to the Town Hall site, and the daily simulation advances orders without
+     * any hut. The Town Hall (priority 100) is raised first, then the Builder's Hut (priority 90).
+     * Idempotent: existing Town Hall / Builder's Hut are kept.
+     */
+    public static boolean seedPlayerColonyFoundation(ColonySite site, long currentDay) {
+        if (site == null || site.getOriginType() != SiteOriginType.PLAYER_COLONY) {
+            return false;
+        }
+        site.ensureBuildingsInitialized();
+        boolean changed = false;
+        ensureBuilder(site);
+        if (site.findTownHall().isEmpty()) {
+            BuildingBlueprint thBp = BlueprintRegistry.getInstance().getDefault(BuildingType.TOWN_HALL);
+            int[] anchor = findAnchor(site, thBp, site.getX(), site.getZ());
+            BuildingManager.ActionResult r = BuildingManager.placeBuilding(
+                    site, BuildingType.TOWN_HALL, thBp.getVariantId(),
+                    anchor[0], site.getY(), anchor[1], 0, false, currentDay);
+            changed |= r.success();
+        }
+        if (!hasType(site, BuildingType.BUILDER_HUT)) {
+            BuildingBlueprint hutBp = BlueprintRegistry.getInstance().getDefault(BuildingType.BUILDER_HUT);
+            int[] slot = slotFor(site, BuildingType.BUILDER_HUT, 1);
+            int[] anchor = findAnchor(site, hutBp, slot[0], slot[1]);
+            BuildingManager.ActionResult r = BuildingManager.placeBuilding(
+                    site, BuildingType.BUILDER_HUT, hutBp.getVariantId(),
+                    anchor[0], site.getY(), anchor[1], 0, false, currentDay);
+            changed |= r.success();
+        }
+        return changed;
+    }
+
+    /**
+     * Called by the proximity coordinator when a player is near a site, before any daily tick:
+     * an NPC settlement without buildings gets its Town Hall as a level-0 construction site.
+     * Never places procedural blocks. Returns true if the Town Hall was seeded.
+     */
+    public static boolean prepareOnDiscovery(ColonySite site, long currentDay) {
+        if (!isNpcSettlement(site)) {
+            return false;
+        }
+        site.ensureBuildingsInitialized();
+        if (!site.getBuildings().isEmpty()) {
+            return false;
+        }
+        return seedTownHall(site, currentDay);
+    }
+
     /** Seeds all NPC settlements in the registry (used on load and after bootstrap). */
     public static int seedAll(ColonyWorldRegistry registry) {
         if (registry == null) {

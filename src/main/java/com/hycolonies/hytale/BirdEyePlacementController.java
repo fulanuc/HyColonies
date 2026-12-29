@@ -370,13 +370,13 @@ public final class BirdEyePlacementController {
             );
         }
         com.hycolonies.hytale.permission.GovernanceCommandSupport.recordFounder(created.getName(), playerRef);
-        plugin.materializeColonyNow(world, created, false);
+        String foundation = plugin.foundColonyByBlueprints(world, created);
         plugin.saveRegistryQuietly();
 
         playerRef.sendMessage(Message.raw(
                 "[HyColonies] Colonia '" + created.getName() + "' fundada em ("
                         + session.getAnchorX() + ", " + session.getAnchorY() + ", " + session.getAnchorZ()
-                        + ") [rotacao " + session.getRotationDegrees() + " deg]!"
+                        + ") [rotacao " + session.getRotationDegrees() + " deg]! " + foundation
         ));
         return true;
     }
