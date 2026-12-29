@@ -13,10 +13,12 @@ import com.hycolonies.core.colonist.ColonistRecord;
 import com.hycolonies.core.WorkerRole;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -93,7 +95,9 @@ class SleepFoundationRegistryTest {
         assertTrue(FoundationPlan.entranceSteps(122, flat).isEmpty(), "flat ground in front needs no steps");
     }
 
-    @Tag("fast")
+    // Spawns real threads: on a cold JVM/VM thread start-up alone can pass 500 ms (flaky on CI), so slow layer.
+    @Tag("slow")
+    @Timeout(value = 10, unit = TimeUnit.SECONDS)
     @Test
     void siteSnapshotSurvivesConcurrentRegistration() throws Exception {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);

@@ -239,7 +239,7 @@ public final class DisplayDebugBuildingPreviewRenderer implements BuildingPrevie
                 HOLOGRAM_OPACITY,
                 COLOR_WARN_BORDER,
                 COLOR_WARN_BORDER,
-                "Area reservada: " + building.getType().getDisplayName() + " (Nv 4)",
+                "Área reservada: " + building.getType().getDisplayName() + " (Nv 4)",
                 MAX_PACKETS_PER_PLAYER
         );
         return out;

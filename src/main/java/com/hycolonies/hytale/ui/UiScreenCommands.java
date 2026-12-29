@@ -50,7 +50,7 @@ public final class UiScreenCommands {
             }
             String id = site.map(s -> s.getId()).orElse(null);
             if (id == null && screen != Screen.CANE) {
-                context.sendMessage(Message.raw("[HyColonies] Colonia nao encontrada: " + colony));
+                context.sendMessage(Message.raw("[HyColonies] Colônia não encontrada: " + colony));
                 return;
             }
             if (id != null) {
@@ -60,9 +60,14 @@ public final class UiScreenCommands {
                     return;
                 }
             }
+            if (screen == Screen.CANE
+                    && com.hycolonies.hytale.preview.CityCanePlanningTracker.readHeldCityCane(ref, store).isEmpty()) {
+                context.sendMessage(Message.raw("[HyColonies] Segure o City Cane para abrir o menu."));
+                return;
+            }
             Player player = store.getComponent(ref, Player.getComponentType());
             if (player == null) {
-                context.sendMessage(Message.raw("[HyColonies] Nao foi possivel abrir a tela."));
+                context.sendMessage(Message.raw("[HyColonies] Não foi possivel abrir a tela."));
                 return;
             }
             CustomUIPage page = switch (screen) {

@@ -270,7 +270,7 @@ public class HyColoniesPlugin extends JavaPlugin {
             try {
                 m = Double.parseDouble(cleaned);
             } catch (NumberFormatException e) {
-                return "[HyColonies] Multiplicador invalido: " + raw;
+                return "[HyColonies] Multiplicador inválido: " + raw;
             }
             if (m <= 0.0) {
                 return "[HyColonies] O multiplicador precisa ser maior que zero.";
@@ -283,7 +283,7 @@ public class HyColoniesPlugin extends JavaPlugin {
                 // keep runtime value even if config cannot be saved
             }
         }
-        return "[HyColonies] Velocidade de construcao debug x"
+        return "[HyColonies] Velocidade de construção debug x"
                 + String.format(java.util.Locale.US, "%.2f", com.hycolonies.core.building.BuilderPace.getDebugMultiplier())
                 + " | " + com.hycolonies.core.building.BuilderPace.describe(null);
     }

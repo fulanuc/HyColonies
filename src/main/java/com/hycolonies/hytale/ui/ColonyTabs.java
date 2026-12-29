@@ -63,10 +63,10 @@ public final class ColonyTabs {
 
     private static String label(Tab t) {
         return switch (t) {
-            case OVERVIEW -> "Visao Geral";
-            case BUILDINGS -> "Predios";
+            case OVERVIEW -> "Visão Geral";
+            case BUILDINGS -> "Prédios";
             case COLONISTS -> "Colonos";
-            case WAREHOUSE -> "Armazem";
+            case WAREHOUSE -> "Armazém";
             case PLAN -> "Planta";
             case FLAG -> "Bandeira";
             case LOG -> "Log";

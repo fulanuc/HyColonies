@@ -21,7 +21,7 @@ Group {
       }
 
       Label #InspectorSubtitle {
-        Text: "Funcao | Colonia | Nivel Geral";
+        Text: "Funcao | Colônia | Nível Geral";
         Anchor: (Height: 22);
         Style: (FontSize: 13, TextColor: #c8d6e5);
       }

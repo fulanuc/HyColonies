@@ -54,12 +54,12 @@ public final class BlueprintRegistry {
         }
         IndexDto index = readJson(RESOURCE_ROOT + "index.json", IndexDto.class);
         if (index == null || index.files == null || index.files.isEmpty()) {
-            throw new IllegalStateException("Missing or empty blueprint index at " + RESOURCE_ROOT + "index.json");
+            throw new IllegalStateException("Missing or empty diagrama index at " + RESOURCE_ROOT + "index.json");
         }
         for (String fileName : index.files) {
             BlueprintDto dto = readJson(RESOURCE_ROOT + fileName, BlueprintDto.class);
             if (dto == null) {
-                throw new IllegalStateException("Failed to load blueprint resource: " + fileName);
+                throw new IllegalStateException("Failed to load diagrama resource: " + fileName);
             }
             BuildingBlueprint bp = parseBlueprint(dto, fileName);
             map.get(bp.getBuildingType()).add(bp);
@@ -100,7 +100,7 @@ public final class BlueprintRegistry {
     public BuildingBlueprint getDefault(BuildingType type) {
         List<BuildingBlueprint> variants = getVariants(type);
         if (variants.isEmpty()) {
-            throw new IllegalStateException("No blueprints registered for " + type);
+            throw new IllegalStateException("No diagramas registered for " + type);
         }
         return variants.get(0);
     }
@@ -129,7 +129,7 @@ public final class BlueprintRegistry {
                 for (int lv = BuildingType.MIN_LEVEL; lv <= BuildingType.MAX_LEVEL; lv++) {
                     BuildingBlueprint.LevelBlueprint lb = bp.getLevel(lv);
                     if (lb == null || lb.localBlocks().isEmpty()) {
-                        throw new IllegalStateException("Blueprint " + type + "/" + bp.getVariantId()
+                        throw new IllegalStateException("Diagrama " + type + "/" + bp.getVariantId()
                                 + " missing blocks for level " + lv);
                     }
                     for (BlueprintBlock block : lb.localBlocks()) {
@@ -248,7 +248,7 @@ public final class BlueprintRegistry {
                 return GSON.fromJson(reader, clazz);
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Error reading blueprint resource " + resourcePath, e);
+            throw new IllegalStateException("Error reading diagrama resource " + resourcePath, e);
         }
     }
 

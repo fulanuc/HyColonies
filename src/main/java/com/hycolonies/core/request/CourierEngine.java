@@ -165,7 +165,7 @@ public final class CourierEngine {
                 activeReq.setAssignedCourierId(courier.getId());
                 activeReq.setState(RequestState.IN_PROGRESS);
                 activeReq.setUpdatedDay(currentDay);
-                activeReq.setNote("Entregador " + courier.getName() + " indo ao Armazem");
+                activeReq.setNote("Entregador " + courier.getName() + " indo ao Armazém");
                 task.setRequestId(activeReq.getId());
                 task.setPhase(CourierTaskState.Phase.WALKING_TO_WAREHOUSE);
                 task.setCarryingItemId(null);
@@ -176,7 +176,7 @@ public final class CourierEngine {
 
             if (task.getPhase() == CourierTaskState.Phase.WALKING_TO_WAREHOUSE) {
                 if (warehouseOpt.isEmpty()) {
-                    releaseRequestBackToWarehouse(activeReq, task, currentDay, "Sem Armazem disponivel");
+                    releaseRequestBackToWarehouse(activeReq, task, currentDay, "Sem Armazém disponível");
                     continue;
                 }
                 int[] whPoint = BuildingEntrances.entranceOutside(warehouseOpt.get());

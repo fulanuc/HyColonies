@@ -103,7 +103,7 @@ public final class MapFlagCommands {
     public String map(String colonyQuery, World world) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         AsciiColonyMap.RoadSampler roads = snapshotRoads(world, site);
@@ -162,7 +162,7 @@ public final class MapFlagCommands {
     public String markers(String colonyQuery, PermissionService.Actor actor) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         ColonyWorldMapMarkerProvider p = ColonyWorldMapMarkerProvider.get();
@@ -172,10 +172,10 @@ public final class MapFlagCommands {
                 .append(": ").append(specs.size());
         java.util.UUID viewer = actor != null ? actor.uuid() : null;
         boolean visible = actor == null || actor.console() || ColonyMapMarkers.canView(site, viewer);
-        sb.append(" | visiveis para voce: ").append(visible ? "sim" : "nao");
+        sb.append(" | visiveis para você: ").append(visible ? "sim" : "não");
         World w = defaultWorld();
         if (p != null && w != null) {
-            sb.append(" | provedor registrado: ").append(p.isRegistered(w) ? "sim" : "nao");
+            sb.append(" | provedor registrado: ").append(p.isRegistered(w) ? "sim" : "não");
         }
         for (ColonyMapMarkers.MarkerSpec m : specs) {
             sb.append("\n - ").append(m.kind()).append(" | ").append(m.label()).append(" | ")
@@ -188,7 +188,7 @@ public final class MapFlagCommands {
     public String flagShow(String colonyQuery) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         StringBuilder sb = new StringBuilder(com.hycolonies.core.flag.FlagService.describe(site));
@@ -205,7 +205,7 @@ public final class MapFlagCommands {
     public String flagColor(PermissionService.Actor actor, String colonyQuery, String color) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         Optional<String> denied = com.hycolonies.core.flag.FlagService.denyManage(opt.get(), actor);
         if (denied.isPresent()) {
@@ -223,7 +223,7 @@ public final class MapFlagCommands {
     public String flagEmblem(PermissionService.Actor actor, String colonyQuery, String pattern, String primary, String secondary) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         Optional<String> denied = com.hycolonies.core.flag.FlagService.denyManage(opt.get(), actor);
         if (denied.isPresent()) {

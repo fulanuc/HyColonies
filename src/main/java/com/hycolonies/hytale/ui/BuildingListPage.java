@@ -131,7 +131,7 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
                             rotationSteps, mirrored, valid, site.getBuildings()
                     );
                 }
-                lastStatus = valid ? "Preview Nv4 valido" : "Sobrepoe area reservada!";
+                lastStatus = valid ? "Preview Nv4 válido" : "Sobrepoe área reservada!";
                 refresh();
             }
             case "clear_preview" -> {
@@ -142,6 +142,13 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
                 refresh();
             }
             case "place_here" -> {
+                BuildingBlueprint chosen = selectedBlueprint();
+                plugin.getBirdEyePlacement().beginBuilding(
+                        playerRef, ref, store, world, colonyId,
+                        chosen.getBuildingType(), chosen.getVariantId(), rotationSteps, mirrored);
+                return;
+            }
+            case "place_here_legacy" -> {
                 int[] pos = readPlayerBlockPos(ref, store, site);
                 BuildingBlueprint bp = selectedBlueprint();
                 BuildingManager.ActionResult res = BuildingManager.placeBuilding(
@@ -205,13 +212,13 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
     private void populate(UICommandBuilder commands, UIEventBuilder events) {
         Optional<ColonySite> opt = plugin.getCoordinator().getRegistry().findSite(colonyId);
         if (opt.isEmpty()) {
-            commands.set("#ListTitle.Text", "Colonia nao encontrada");
+            commands.set("#ListTitle.Text", "Colônia não encontrada");
             return;
         }
         ColonySite site = opt.get();
         BuildingBlueprint bp = selectedBlueprint();
 
-        commands.set("#ListTitle.Text", "Predios — " + site.getName());
+        commands.set("#ListTitle.Text", "Prédios — " + site.getName());
         commands.set("#ListSummary.Text", String.format(
                 Locale.US,
                 "Prefeitura Nv %d/4 | Predios: %d | Ordens ativas: %d",
@@ -251,9 +258,9 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
                     ? "Moradores: " + b.getResidentColonistIds().size() + "/" + b.getHousingCapacity()
                     : (b.getType().isWorkBuilding()
                             ? "Trabalhadores: " + b.getWorkerColonistIds().size() + "/" + b.getWorkerCapacity()
-                            : "Centro da Colonia");
+                            : "Centro da Colônia");
             commands.set(rowSel + " #RowDetails.Text", String.format(
-                    Locale.US, "%s | Area %dx%d | (%d, %d) | %s",
+                    Locale.US, "%s | Área %dx%d | (%d, %d) | %s",
                     b.getState().name(), b.getFootprintWidth(), b.getFootprintDepth(),
                     b.getAnchorX(), b.getAnchorZ(), occ
             ));
@@ -299,7 +306,7 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
         commands.append("#BuildingRows", ROW_TEMPLATE_PATH);
         String hs = "#BuildingRows[" + housingRow + "]";
         commands.set(hs + " #RowTitle.Text", "Sem casa: " + homeless.size());
-        commands.set(hs + " #RowDetails.Text", homeless.isEmpty() ? "ninguem" : String.join(", ", homeless));
+        commands.set(hs + " #RowDetails.Text", homeless.isEmpty() ? "ninguém" : String.join(", ", homeless));
         commands.set(hs + " #BtnInspect.Text", "");
     }
 

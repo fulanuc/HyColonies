@@ -42,12 +42,12 @@ public class CityCaneMenuPage extends InteractiveCustomUIPage<CityCaneMenuPage.C
 
     private static final Shortcut[] SHORTCUTS = {
             new Shortcut("overview", "Prefeitura", "Resumo e KPIs", "Icons/Building_TownHall.png", ColonyAction.ACCESS_UI),
-            new Shortcut("buildings", "Construir Predio", "Escolher blueprint", "Icons/Icon_Upgrade.png", ColonyAction.ACCESS_UI),
+            new Shortcut("buildings", "Construir Prédio", "Escolher diagrama", "Icons/Icon_Upgrade.png", ColonyAction.ACCESS_UI),
             new Shortcut("plan", "Planta da Cidade", "Mapa com a regiao", "Markers/marker_colony_center_32.png", ColonyAction.ACCESS_UI),
-            new Shortcut("warehouse", "Armazem", "Estoque e pedidos", "Icons/Building_Warehouse.png", ColonyAction.ACCESS_UI),
-            new Shortcut("colonists", "Colonos", "Moradores e funcoes", "Icons/Icon_Colonist.png", ColonyAction.ACCESS_UI),
+            new Shortcut("warehouse", "Armazém", "Estoque e pedidos", "Icons/Building_Warehouse.png", ColonyAction.ACCESS_UI),
+            new Shortcut("colonists", "Colonos", "Moradores e funções", "Icons/Icon_Colonist.png", ColonyAction.ACCESS_UI),
             new Shortcut("flag", "Bandeira", "Emblema e cores", "Icons/Event_Milestone.png", ColonyAction.ACCESS_UI),
-            new Shortcut("log", "Log de Eventos", "Registro da colonia", "Icons/Event_Alert.png", ColonyAction.ACCESS_UI),
+            new Shortcut("log", "Log de Eventos", "Registro da colônia", "Icons/Event_Alert.png", ColonyAction.ACCESS_UI),
             new Shortcut("refresh", "Atualizar", "Recarregar o menu", "Icons/Icon_Filter.png", null),
     };
 
@@ -93,8 +93,12 @@ public class CityCaneMenuPage extends InteractiveCustomUIPage<CityCaneMenuPage.C
             return;
         }
         if (a.equals("bird_eye")) {
+            if (CityCanePlanningTracker.readHeldCityCane(ref, store).isEmpty()) {
+                playerRef.sendMessage(com.hypixel.hytale.server.core.Message.raw("[HyColonies] Segure o City Cane para abrir o menu."));
+                return;
+            }
             var reg = plugin.getCoordinator().getRegistry();
-            String name = "Colonia-" + (reg.getSites().size() + 1);
+            String name = "Colônia-" + (reg.getSites().size() + 1);
             plugin.getBirdEyePlacement().begin(playerRef, ref, store, world, name, null);
             return;
         }
@@ -107,14 +111,14 @@ public class CityCaneMenuPage extends InteractiveCustomUIPage<CityCaneMenuPage.C
         }
         Optional<ColonySite> opt = site();
         if (!a.equals("overview") && opt.isEmpty()) {
-            status = "Nenhuma colonia ativa.";
+            status = "Nenhuma colônia ativa.";
             refresh(ref, store);
             return;
         }
         if (opt.isPresent()) {
             for (Shortcut s : SHORTCUTS) {
                 if (s.action().equals(a) && !allowed(opt.get(), s.permission())) {
-                    status = "Seu cargo nao permite abrir: " + s.title() + ".";
+                    status = "Seu cargo não permite abrir: " + s.title() + ".";
                     refresh(ref, store);
                     return;
                 }
@@ -141,24 +145,28 @@ public class CityCaneMenuPage extends InteractiveCustomUIPage<CityCaneMenuPage.C
 
     private void populate(UICommandBuilder commands, UIEventBuilder events, Ref<EntityStore> ref, Store<EntityStore> store) {
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnClose", EventData.of("Action", "close"), false);
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnBirdEye", EventData.of("Action", "bird_eye"), false);
+        boolean caneHeld = CityCanePlanningTracker.readHeldCityCane(ref, store).isPresent();
+        commands.set("#BtnBirdEye.Disabled", !caneHeld);
+        if (caneHeld) {
+            events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnBirdEye", EventData.of("Action", "bird_eye"), false);
+        }
         commands.clear("#CaneGrid");
         int tier = CityCanePlanningTracker.readHeldCityCane(ref, store).map(t -> t.getTier()).orElse(0);
         ColonySite site = site().orElse(null);
         commands.set("#CaneSummary.Text", (tier > 0 ? "City Cane T" + tier + " equipado" : "Nenhum City Cane equipado")
-                + " | Colonia: " + (site == null ? "nenhuma" : site.getName()));
+                + " | Colônia: " + (site == null ? "nenhuma" : site.getName()));
         if (site != null) {
             ColonyFlag f = FlagService.flagOf(site);
             commands.set("#CaneFlagSwatch.Background", f.getPrimary().hex());
             commands.set("#CaneFlagMask.Background", ColonyUiData.emblemMaskFromPages(f.getPattern()));
             commands.set("#CaneColonyName.Text", site.getName() + " - Prefeitura Nv " + site.getTownHallLevel());
             String rank = site.getPermissions().rankLabel(site.getPermissions().rankIdOf(playerRef.getUuid()));
-            commands.set("#CaneColonyInfo.Text", "Colonos: " + site.getColonists().size() + " | Predios: "
+            commands.set("#CaneColonyInfo.Text", "Colonos: " + site.getColonists().size() + " | Prédios: "
                     + site.getBuildings().size() + " | Pedidos: " + RequestManager.getOpenRequests(site).size()
                     + (PermissionService.isEnforced(site) ? " | Seu cargo: " + rank : ""));
         } else {
-            commands.set("#CaneColonyName.Text", "Nenhuma colonia ativa");
-            commands.set("#CaneColonyInfo.Text", "Funde uma colonia com a visao aerea.");
+            commands.set("#CaneColonyName.Text", "Nenhuma colônia ativa");
+            commands.set("#CaneColonyInfo.Text", "Funde uma colônia com a visão aérea.");
         }
 
         commands.appendInline("#CaneGrid",

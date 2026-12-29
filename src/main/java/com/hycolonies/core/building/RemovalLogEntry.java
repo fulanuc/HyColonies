@@ -93,10 +93,10 @@ public class RemovalLogEntry {
 
     public String formatSummary() {
         String dest = queuedInPendingCount > 0 && storedInWarehouseCount > 0
-                ? storedInWarehouseCount + " no Armazem, " + queuedInPendingCount + " pendente(s)"
+                ? storedInWarehouseCount + " no Armazém, " + queuedInPendingCount + " pendente(s)"
                 : (queuedInPendingCount > 0
                 ? queuedInPendingCount + " no estoque pendente"
-                : storedInWarehouseCount + " no Armazem");
+                : storedInWarehouseCount + " no Armazém");
         String extra = extractedItems != null && !extractedItems.isEmpty()
                 ? " (+" + extractedItems.size() + " pilha(s) internas)"
                 : "";

@@ -39,7 +39,7 @@ Group {
     Group { Anchor: (Width: 8); }
 
     $T.@ButtonGold #BtnBuildings {
-      @Text = "Predios";
+      @Text = "Prédios";
       Anchor: (Width: 110, Height: 32);
     }
 
@@ -53,7 +53,7 @@ Group {
     Group { Anchor: (Width: 12); }
 
     Label #PlanStatus {
-      Text: "Clique em um predio na planta para gerenciar.";
+      Text: "Clique em um prédio na planta para gerenciar.";
       Anchor: (Width: 560, Height: 32);
       Style: (FontSize: 12, TextColor: #8fcb6b, VerticalAlignment: Center);
     }
@@ -130,7 +130,7 @@ Group {
       Group { Anchor: (Height: 4); }
 
       Label #PlanListTitle {
-        Text: "Predios (clique para gerenciar)";
+        Text: "Prédios (clique para gerenciar)";
         Anchor: (Height: 20);
         Style: (FontSize: 13, TextColor: #f5d07a, RenderBold: true);
       }

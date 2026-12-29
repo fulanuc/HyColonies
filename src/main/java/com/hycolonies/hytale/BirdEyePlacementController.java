@@ -73,7 +73,7 @@ public final class BirdEyePlacementController {
                     null,
                     0,
                     0,
-                    "A visao aerea esta desativada neste servidor (allowBirdEyePlacement=false)."
+                    "A visão aérea está desativada neste servidor (allowBirdEyePlacement=false)."
             );
         }
         Optional<CityCaneTier> heldTier = CityCaneTier.fromItemId(heldItemId);
@@ -120,7 +120,7 @@ public final class BirdEyePlacementController {
         }
         String cleanName = colonyName != null ? colonyName.trim() : "";
         if (cleanName.isBlank()) {
-            playerRef.sendMessage(Message.raw("[HyColonies] Informe um nome para a colonia."));
+            playerRef.sendMessage(Message.raw("[HyColonies] Informe um nome para a colônia."));
             return;
         }
 
@@ -138,8 +138,8 @@ public final class BirdEyePlacementController {
         );
         if (combatRemaining > 0L) {
             playerRef.sendMessage(Message.raw(
-                    "[HyColonies] Voce esta em combate! Aguarde " + combatRemaining
-                            + "s para usar a visao aerea."
+                    "[HyColonies] Você está em combate! Aguarde " + combatRemaining
+                            + "s para usar a visão aérea."
             ));
             return;
         }
@@ -151,7 +151,7 @@ public final class BirdEyePlacementController {
         if (activationRemaining > 0L) {
             playerRef.sendMessage(Message.raw(
                     "[HyColonies] Aguarde " + activationRemaining
-                            + "s de cooldown antes de abrir a visao aerea novamente."
+                            + "s de cooldown antes de abrir a visão aérea novamente."
             ));
             return;
         }
@@ -223,8 +223,81 @@ public final class BirdEyePlacementController {
                 ? " [" + access.tier().getDisplayName() + ", raio " + session.getMaxRadius() + "m]"
                 : "";
         playerRef.sendMessage(Message.raw(
-                "[HyColonies] Visao aerea ativada para '" + cleanName + "' (" + spec.name()
+                "[HyColonies] Visão aérea ativada para '" + cleanName + "' (" + spec.name()
                         + ")" + caneLabel + ". Use o painel para mover a ancora, girar e confirmar."
+        ));
+    }
+
+    /**
+     * Bird's-eye placement of one colony building chosen in the building list.
+     * Reuses the founding camera, movement, rotation and confirmation.
+     */
+    public void beginBuilding(
+            PlayerRef playerRef,
+            Ref<EntityStore> ref,
+            Store<EntityStore> store,
+            World world,
+            String colonyId,
+            com.hycolonies.core.building.BuildingType type,
+            String variantId,
+            int rotationSteps,
+            boolean mirrored
+    ) {
+        if (playerRef == null || ref == null || store == null || world == null || type == null) {
+            return;
+        }
+        HyColoniesConfig cfg = plugin.getConfig();
+        String heldItemId = readHeldItemId(store, ref);
+        PlacementAccess access = resolvePlacementAccess(cfg.allowBirdEyePlacement, true, heldItemId);
+        if (!access.allowed()) {
+            playerRef.sendMessage(Message.raw("[HyColonies] Segure o City Cane para abrir o menu."));
+            return;
+        }
+        double[] playerPos = readPlayerPosition(ref, store);
+        int startX = (int) Math.floor(playerPos[0]);
+        int fallbackY = (int) Math.floor(playerPos[1]);
+        int startZ = (int) Math.floor(playerPos[2]);
+        int anchorY = resolveAnchorFloorY(world, startX, startZ, fallbackY);
+        String label = type.getDisplayName();
+        BirdEyePlacementSession session = new BirdEyePlacementSession(
+                playerRef.getUuid(),
+                label,
+                null,
+                startX,
+                anchorY,
+                startZ,
+                access.tier(),
+                access.maxRadius(),
+                access.maxCameraHeight()
+        );
+        session.setBuildingPlacement(colonyId, type.name(), variantId, mirrored);
+        for (int i = 0; i < Math.floorMod(rotationSteps, 4); i++) {
+            session.rotateClockwise();
+        }
+        sessions.begin(session);
+        revalidateSession(session, playerPos[0], playerPos[2]);
+        float camHeight = BirdEyeCameraRig.resolveCameraHeight(
+                world,
+                session.getAnchorX(),
+                session.getAnchorY(),
+                session.getAnchorZ(),
+                session.getMaxCameraHeight(),
+                cfg.birdEyeCeilingClearance
+        );
+        session.setCurrentCameraHeight(camHeight);
+        BirdEyeCameraRig.focusOnAnchor(
+                playerRef,
+                playerPos[0], playerPos[1], playerPos[2],
+                session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(),
+                camHeight
+        );
+        BirdEyeWireframePreview.send(playerRef, session);
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player != null) {
+            player.getPageManager().openCustomPage(ref, store, new BirdEyePlacementPage(playerRef, plugin, world));
+        }
+        playerRef.sendMessage(Message.raw(
+                "[HyColonies] Visão aérea ativada para posicionar " + label + ". Use o painel para mover, girar e confirmar."
         ));
     }
 
@@ -351,13 +424,16 @@ public final class BirdEyePlacementController {
             playerRef.sendMessage(Message.raw("[HyColonies] " + session.getValidationMessage()));
             return false;
         }
+        if (session.isBuildingPlacement()) {
+            return confirmBuilding(playerRef, ref, store, session);
+        }
         var hallBp = com.hycolonies.core.building.BlueprintRegistry.getInstance()
                 .getDefault(com.hycolonies.core.building.BuildingType.TOWN_HALL);
         if (hallBp != null && plugin.getSettlementBuilder() != null
                 && plugin.getSettlementBuilder().isMostlyDeepWater(world,
                 hallBp.footprintBounds(session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(), session.getRotationSteps()),
                 session.getAnchorY())) {
-            playerRef.sendMessage(Message.raw("[HyColonies] Colocacao bloqueada: a maior parte do footprint esta em agua profunda."));
+            playerRef.sendMessage(Message.raw("[HyColonies] Colocação bloqueada: a maior parte do footprint está em água profunda."));
             return false;
         }
 
@@ -383,26 +459,52 @@ public final class BirdEyePlacementController {
         plugin.saveRegistryQuietly();
 
         playerRef.sendMessage(Message.raw(
-                "[HyColonies] Colonia '" + created.getName() + "' fundada em ("
+                "[HyColonies] Colônia '" + created.getName() + "' fundada em ("
                         + session.getAnchorX() + ", " + session.getAnchorY() + ", " + session.getAnchorZ()
-                        + ") [rotacao " + session.getRotationDegrees() + " deg]! " + foundation
+                        + ") [rotação " + session.getRotationDegrees() + " deg]! " + foundation
         ));
+        return true;
+    }
+
+    private boolean confirmBuilding(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store, BirdEyePlacementSession session) {
+        var site = plugin.getCoordinator().getRegistry().findSite(session.getBuildingColonyId());
+        if (site.isEmpty()) {
+            playerRef.sendMessage(Message.raw("[HyColonies] Colônia não encontrada."));
+            return false;
+        }
+        com.hycolonies.core.building.BuildingType type = com.hycolonies.core.building.BuildingType.valueOf(session.getBuildingType());
+        var res = com.hycolonies.core.building.BuildingManager.placeBuilding(
+                site.get(), type, session.getBuildingVariant(),
+                session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(),
+                session.getRotationSteps(), session.isBuildingMirrored(),
+                plugin.getCoordinator().getRegistry().getCurrentDay());
+        if (!res.success()) {
+            playerRef.sendMessage(Message.raw("[HyColonies] " + res.message()));
+            return false;
+        }
+        sessions.cancel(playerRef.getUuid());
+        BirdEyeWireframePreview.clear(playerRef);
+        BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
+        com.hycolonies.core.housing.HousingRegistry.reconcile(site.get());
+        com.hycolonies.core.housing.HousingRegistry.autoAssign(site.get());
+        plugin.saveRegistryQuietly();
+        playerRef.sendMessage(Message.raw("[HyColonies] " + res.message()));
         return true;
     }
 
     /** Cancels placement (button or command), clearing wireframe and restoring normal camera. */
     public String cancel(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
         if (playerRef == null) {
-            return "[HyColonies] Jogador invalido.";
+            return "[HyColonies] Jogador inválido.";
         }
         Optional<BirdEyePlacementSession> ended = sessions.cancel(playerRef.getUuid());
         BirdEyeWireframePreview.clear(playerRef);
         if (ended.isEmpty()) {
-            return "[HyColonies] Voce nao esta no modo de visao aerea.";
+            return "[HyColonies] Você não está no modo de visão aérea.";
         }
         BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
         closePlacementPageIfOpen(ref, store);
-        String msg = "[HyColonies] Colocacao de '" + ended.get().getColonyName()
+        String msg = "[HyColonies] Colocação de '" + ended.get().getColonyName()
                 + "' cancelada. Camera normal restaurada.";
         playerRef.sendMessage(Message.raw(msg));
         return msg;
@@ -419,7 +521,7 @@ public final class BirdEyePlacementController {
             BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
             closePlacementPageIfOpen(ref, store);
             playerRef.sendMessage(Message.raw(
-                    "[HyColonies] Voce recebeu dano! Visao aerea cancelada e camera normal restaurada."
+                    "[HyColonies] Você recebeu dano! Visão aérea cancelada e camera normal restaurada."
             ));
         }
     }
@@ -434,7 +536,7 @@ public final class BirdEyePlacementController {
         if (ended.isPresent()) {
             BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
             playerRef.sendMessage(Message.raw(
-                    "[HyColonies] Colocacao de '" + ended.get().getColonyName()
+                    "[HyColonies] Colocação de '" + ended.get().getColonyName()
                             + "' cancelada. Camera normal restaurada."
             ));
         }
@@ -477,11 +579,11 @@ public final class BirdEyePlacementController {
             return null;
         }
         return switch (check.verdict()) {
-            case NO_TARGET -> "Posicao invalida.";
+            case NO_TARGET -> "Posição invalida.";
             case OUT_OF_WORLD -> "Altura fora dos limites do mundo ("
                     + PlacementGroundRules.MIN_WORLD_Y + ".." + PlacementGroundRules.MAX_WORLD_Y + ").";
-            case TOO_FAR -> "Muito longe do jogador (maximo " + maxRadius + " blocos).";
-            case TOO_CLOSE -> "Muito perto de '" + check.conflictName() + "' (minimo "
+            case TOO_FAR -> "Muito longe do jogador (máximo " + maxRadius + " blocos).";
+            case TOO_CLOSE -> "Muito perto de '" + check.conflictName() + "' (mínimo "
                     + (int) PlacementGroundRules.MIN_SITE_SPACING + " blocos).";
             case OK -> null;
         };
@@ -532,7 +634,7 @@ public final class BirdEyePlacementController {
             BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
             closePlacementPageIfOpen(ref, store);
             playerRef.sendMessage(Message.raw(
-                    "[HyColonies] Voce trocou de item na mao! Visao aerea cancelada."
+                    "[HyColonies] Você trocou de item na mão! Visão aérea cancelada."
             ));
         }
         return false;
@@ -568,6 +670,10 @@ public final class BirdEyePlacementController {
     }
 
     private void revalidateSession(BirdEyePlacementSession session, double playerX, double playerZ) {
+        if (session.isBuildingPlacement()) {
+            session.setValidationMessage(validateBuildingPlacement(session, playerX, playerZ));
+            return;
+        }
         List<PlacementGroundRules.SitePoint> existingSites = snapshotExistingSites();
         PlacementGroundRules.Check check = PlacementGroundRules.validate(
                 session.toGroundPoint(),
@@ -577,6 +683,39 @@ public final class BirdEyePlacementController {
                 existingSites
         );
         session.setValidationMessage(describeValidation(check, session.getMaxRadius()));
+    }
+
+    private String validateBuildingPlacement(BirdEyePlacementSession session, double playerX, double playerZ) {
+        double dx = session.getAnchorX() - playerX;
+        double dz = session.getAnchorZ() - playerZ;
+        if (Math.sqrt(dx * dx + dz * dz) > session.getMaxRadius()) {
+            return "Muito longe do jogador (máximo " + session.getMaxRadius() + " blocos).";
+        }
+        var site = plugin.getCoordinator().getRegistry().findSite(session.getBuildingColonyId());
+        if (site.isEmpty()) {
+            return "Colônia não encontrada.";
+        }
+        com.hycolonies.core.building.BuildingType type;
+        try {
+            type = com.hycolonies.core.building.BuildingType.valueOf(session.getBuildingType());
+        } catch (RuntimeException e) {
+            return "Tipo de prédio inválido.";
+        }
+        var bp = com.hycolonies.core.building.BlueprintRegistry.getInstance()
+                .getBlueprint(type, session.getBuildingVariant())
+                .orElse(com.hycolonies.core.building.BlueprintRegistry.getInstance().getDefault(type));
+        if (bp == null) {
+            return "Nenhum diagrama para este prédio.";
+        }
+        var box = bp.footprintBounds(session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(), session.getRotationSteps());
+        var overlap = com.hycolonies.core.building.BuildingManager.findOverlappingBuilding(site.get(), box, null);
+        if (overlap.isPresent()) {
+            return "Sobrepoe a área reservada de " + overlap.get().getType().getDisplayName() + ".";
+        }
+        if (type.isUniquePerColony() && site.get().findTownHall().isPresent()) {
+            return "Esta colônia já possui uma " + type.getDisplayName() + ".";
+        }
+        return null;
     }
 
     private double[] readPlayerPosition(Ref<EntityStore> ref, Store<EntityStore> store) {

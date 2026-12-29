@@ -43,7 +43,7 @@ public final class LogSubCommand extends CommandBase {
         if (context.isPlayer() && !textArg.provided(context) && category == null && page == null) {
             var site = GovernanceCommandSupport.commands().resolveColony(colony);
             if (site.isEmpty()) {
-                context.sendMessage(Message.raw("[HyColonies] Colonia nao encontrada: " + colony));
+                context.sendMessage(Message.raw("[HyColonies] Colônia não encontrada: " + colony));
                 return;
             }
             String siteId = site.get().getId();
@@ -92,7 +92,7 @@ public final class LogSubCommand extends CommandBase {
             String colony = colonyArg.provided(context) ? colonyArg.get(context) : null;
             var site = GovernanceCommandSupport.commands().resolveColony(colony);
             if (site.isEmpty()) {
-                context.sendMessage(Message.raw("[HyColonies] Colonia nao encontrada: " + colony));
+                context.sendMessage(Message.raw("[HyColonies] Colônia não encontrada: " + colony));
                 return;
             }
             String denied = GovernanceCommandSupport.deny(playerRef, site.get().getId(),
@@ -103,7 +103,7 @@ public final class LogSubCommand extends CommandBase {
             }
             Player player = store.getComponent(ref, Player.getComponentType());
             if (player == null) {
-                context.sendMessage(Message.raw("[HyColonies] Nao foi possivel abrir a tela."));
+                context.sendMessage(Message.raw("[HyColonies] Não foi possivel abrir a tela."));
                 return;
             }
             player.getPageManager().openCustomPage(ref, store,

@@ -86,16 +86,16 @@ public final class FlagService {
         ColonyColor before = f.getColor();
         f.setColor(c.get());
         f.setCustomized(true);
-        log(site, day, actor, "Bandeira: cor da colonia mudou de " + before.getDisplayName()
+        log(site, day, actor, "Bandeira: cor da colônia mudou de " + before.getDisplayName()
                 + " para " + c.get().getDisplayName() + ".");
-        return Result.ok("Cor da colonia " + site.getName() + " agora e " + c.get().getDisplayName() + ".");
+        return Result.ok("Cor da colônia " + site.getName() + " agora e " + c.get().getDisplayName() + ".");
     }
 
     public static Result setEmblem(ColonySite site, String rawPattern, String rawPrimary, String rawSecondary,
                                    PermissionService.Actor actor, long day) {
         Optional<EmblemPattern> p = EmblemPattern.parse(rawPattern);
         if (p.isEmpty()) {
-            return Result.fail("Padrao invalido: " + rawPattern + ". Padroes: " + EmblemPattern.listNames());
+            return Result.fail("Padrao inválido: " + rawPattern + ". Padroes: " + EmblemPattern.listNames());
         }
         ColonyFlag f = flagOf(site);
         ColonyColor primary = f.getPrimary();

@@ -46,7 +46,7 @@ Group {
     Group { Anchor: (Width: 12); }
 
     $T.@ButtonSecondary #BtnNext {
-      @Text = "Proxima >";
+      @Text = "Próxima >";
       Anchor: (Width: 130, Height: 36);
     }
 

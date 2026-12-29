@@ -483,7 +483,7 @@ public final class PhysicalBuilderEngine {
                 WarehouseStorageService.DepositResult flushed =
                         WarehouseStorageService.flushPendingStorage(site, warehouseSink);
                 if (flushed.storedInWarehouse() > 0) {
-                    notice = "Armazem concluido! " + flushed.storedInWarehouse()
+                    notice = "Armazém concluido! " + flushed.storedInWarehouse()
                             + " item(ns) pendente(s) transferido(s) para os baus.";
                 }
             }

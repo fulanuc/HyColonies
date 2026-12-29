@@ -9,6 +9,21 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.11-alpha] - 2026-12-29
+
+`./gradlew test jar --max-workers=1`: 201 testes, 0 falhas. JAR `hycolonies-0.1.11-alpha.jar`: 1.376.971 bytes, SHA256 `b2290f44e2364a42b3aae15eb7be4651e547a27b66bcc00d64db6b52856ec64b`. Instalada no Odyssey em 29/12/2026 às 15:49 (horário de Brasília), com backup da 0.1.10 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.10-alpha-pre-0.1.11-20261229-154956.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.11-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.
+
+### Corrigido
+- Aterro na beira do rio: a água era tratada como funda quando havia fluido no topo do aterro e logo abaixo, e a faixa junto ao footprint ficava sem terra, deixando o paredão de pedra exposto. O anel 1 agora recebe aterro mesmo em água funda, cobrindo a face da fundação. Água rasa, com coluna de até 3 blocos, é drenada e aterrada também nos anéis seguintes. O debugbuild de prédio já construído continua chamando o aterro.
+- Sem-casa: os pontos da reunião noturna pulavam o footprint da Prefeitura, que inclui o pátio da fogueira, e o fallback começava pelo lado norte. Os pontos voltam a sair em volta da fogueira real do diagrama da Prefeitura. O fallback passa a preferir o lado mais perto da fogueira.
+- Moradia: o debugbuild não realocava os sem-casa ao concluir uma casa. Agora chama a reconciliação e a realocação, como o construtor físico e o upgrade.
+
+### Alterado
+- O menu do City Cane só abre com o cane no slot ativo. Sem ele, `/hycolonies menu` recusa com "Segure o City Cane para abrir o menu.".
+- "Fundar Nova Colônia" e o botão de visão aérea da Prefeitura ficam desabilitados (`Disabled`) e sem evento quando o cane não está na mão.
+- "Construir Prédio": depois de escolher o diagrama, "posicionar" abre a visão aérea, com preview verde/vermelho, rotação e confirmação.
+- Textos visíveis: "blueprint" virou "diagrama". Acentos aplicados nos textos do jogo. As traduções pt-BR do vanilla usam acento, então a fonte renderiza.
+
 ## [0.1.10-alpha] - 2026-12-29
 
 `./gradlew test jar --max-workers=1`: 198 testes, 0 falhas. JAR `hycolonies-0.1.10-alpha.jar`: 1.371.204 bytes, SHA256 `418638e85cd009f0826d0f188b6aff85eeef5510169dd00f19314053013c9895`. Instalada no Odyssey em 29/12/2026 às 15:22 (horário de Brasília), com backup da 0.1.9 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.9-alpha-pre-0.1.10-20261229-152244.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.10-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.

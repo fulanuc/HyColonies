@@ -14,7 +14,7 @@ public enum BuildingType {
     BUILDER_HUT("Cabana do Construtor", WorkerRole.BUILDER, false, false),
     FARM("Fazenda", WorkerRole.FARMER, false, false),
     LUMBER_CAMP("Madeireira", WorkerRole.LOGGER, false, false),
-    WAREHOUSE("Armazem", null, false, false),
+    WAREHOUSE("Armazém", null, false, false),
     COURIER_HUT("Cabana do Entregador", WorkerRole.COURIER, false, false);
 
     public static final int MIN_LEVEL = 1;

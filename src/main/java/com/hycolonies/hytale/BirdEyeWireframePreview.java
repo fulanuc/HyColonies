@@ -59,16 +59,59 @@ public final class BirdEyeWireframePreview {
             return;
         }
         clear(playerRef);
-        List<DisplayDebug> packets = buildPackets(
-                session.getAnchorX(),
-                session.getAnchorY(),
-                session.getAnchorZ(),
-                session.getRotationSteps(),
-                session.isValid()
-        );
+        List<DisplayDebug> packets;
+        if (session.isBuildingPlacement()) {
+            packets = buildBuildingPackets(session);
+        } else {
+            packets = buildPackets(
+                    session.getAnchorX(),
+                    session.getAnchorY(),
+                    session.getAnchorZ(),
+                    session.getRotationSteps(),
+                    session.isValid()
+            );
+        }
         for (DisplayDebug packet : packets) {
             playerRef.getPacketHandler().write(packet);
         }
+    }
+
+    private static List<DisplayDebug> buildBuildingPackets(BirdEyePlacementSession session) {
+        com.hycolonies.core.building.BuildingType type;
+        try {
+            type = com.hycolonies.core.building.BuildingType.valueOf(session.getBuildingType());
+        } catch (RuntimeException e) {
+            return List.of();
+        }
+        var bp = com.hycolonies.core.building.BlueprintRegistry.getInstance()
+                .getBlueprint(type, session.getBuildingVariant())
+                .orElse(com.hycolonies.core.building.BlueprintRegistry.getInstance().getDefault(type));
+        if (bp == null) {
+            return List.of();
+        }
+        var box = bp.footprintBounds(session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(), session.getRotationSteps());
+        Vector3fc color = session.isValid() ? DebugUtils.COLOR_LIME : DebugUtils.COLOR_RED;
+        List<EdgeSegment> edges = new ArrayList<>();
+        double y = session.getAnchorY() + 1.0 + GROUND_LIFT;
+        addRectangle(edges, box.minX(), box.maxX() + 1.0, box.minZ(), box.maxZ() + 1.0, y);
+        List<DisplayDebug> packets = new ArrayList<>();
+        for (EdgeSegment edge : edges) {
+            Matrix4d matrix = buildCylinderMatrix(edge, EDGE_THICKNESS);
+            if (matrix == null) {
+                continue;
+            }
+            packets.add(new DisplayDebug(
+                    DebugShape.Cylinder,
+                    Matrix4dUtil.asFloatData(matrix),
+                    color,
+                    DISPLAY_DURATION_SECONDS,
+                    DISPLAY_FLAGS,
+                    null,
+                    DISPLAY_OPACITY,
+                    null
+            ));
+        }
+        return packets;
     }
 
     /** Pure packet factory for unit tests and live sending. */

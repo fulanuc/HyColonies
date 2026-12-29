@@ -11,16 +11,16 @@ import java.util.Optional;
 public enum ColonyAction {
     PLACE_BLOCKS("Colocar blocos"),
     BREAK_BLOCKS("Quebrar blocos"),
-    OPEN_CONTAINERS("Abrir baus e o Armazem"),
+    OPEN_CONTAINERS("Abrir baus e o Armazém"),
     USE_CITY_CANE("Usar o City Cane / modo construcao"),
-    PLACE_BUILDING("Posicionar predios"),
-    UPGRADE_BUILDING("Melhorar predios"),
-    REPAIR_BUILDING("Reparar predios"),
-    DECONSTRUCT_BUILDING("Demolir predios"),
+    PLACE_BUILDING("Posicionar prédios"),
+    UPGRADE_BUILDING("Melhorar prédios"),
+    REPAIR_BUILDING("Reparar prédios"),
+    DECONSTRUCT_BUILDING("Demolir prédios"),
     HIRE_FIRE("Contratar e demitir colonos"),
     MANAGE_REQUESTS("Gerenciar e atender pedidos"),
-    MANAGE_PERMISSIONS("Gerenciar permissoes"),
-    ACCESS_UI("Abrir as telas da colonia"),
+    MANAGE_PERMISSIONS("Gerenciar permissões"),
+    ACCESS_UI("Abrir as telas da colônia"),
     ATTACK_COLONISTS("Atacar colonos e guardas");
 
     private final String displayName;

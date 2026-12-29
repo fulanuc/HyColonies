@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import java.util.Optional;
 
-/** "Armazem Central": chest capacity, stock by category, pending requests and courier status. */
+/** "Armazém Central": chest capacity, stock by category, pending requests and courier status. */
 public class WarehousePage extends InteractiveCustomUIPage<WarehousePage.WarehouseEventData> {
 
     public static final String LAYOUT_PATH = "Pages/HyColoniesWarehouse.ui";
@@ -110,7 +110,7 @@ public class WarehousePage extends InteractiveCustomUIPage<WarehousePage.Warehou
         commands.clear("#WhCourierRows");
         Optional<ColonySite> opt = plugin.getCoordinator().getRegistry().findSite(colonyId);
         if (opt.isEmpty()) {
-            commands.set("#WhTitle.Text", "Colonia nao encontrada");
+            commands.set("#WhTitle.Text", "Colônia não encontrada");
             return;
         }
         ColonySite site = opt.get();
@@ -121,21 +121,21 @@ public class WarehousePage extends InteractiveCustomUIPage<WarehousePage.Warehou
             return;
         }
         ColonyUiData.WarehouseView v = ColonyUiData.warehouse(site, filter);
-        commands.set("#WhTitle.Text", "Armazem Central - " + site.getName());
-        commands.set("#WhSummary.Text", "Nivel " + site.getTownHallLevel() + " | Baus: " + v.chests()
+        commands.set("#WhTitle.Text", "Armazém Central - " + site.getName());
+        commands.set("#WhSummary.Text", "Nível " + site.getTownHallLevel() + " | Baus: " + v.chests()
                 + " | Capacidade: " + v.usedSlots() + "/" + v.maxSlots() + " slots | Itens: " + v.totalItems()
                 + (v.pendingStorage() > 0 ? " | Aguardando espaco: " + v.pendingStorage() : ""));
         commands.set("#WhCapacityText.Text", "Capacidade ocupada: " + v.usedSlots() + "/" + v.maxSlots());
         commands.set("#WhCapacityBar.Value", (float) (v.capacityPct() / 100.0));
         commands.set("#WhCapacityPct.Text", v.capacityPct() + "%");
-        commands.set("#WhStockHeader.Text", "Estoque da colonia (" + v.stock().size() + ")");
+        commands.set("#WhStockHeader.Text", "Estoque da colônia (" + v.stock().size() + ")");
         commands.set("#WhRequestsHeader.Text", "Pedidos pendentes (" + v.requests().size() + ")");
         commands.set("#WhCouriersHeader.Text", "Entregadores (" + v.couriers().size() + ")");
 
         if (v.stock().isEmpty()) {
             commands.append("#WhStockRows", STOCK_ROW_PATH);
             commands.set("#WhStockRows[0] #StockName.Text", filter == ColonyUiData.StockCategory.ALL
-                    ? "O Armazem esta vazio." : "Nenhum item nesta categoria.");
+                    ? "O Armazém está vazio." : "Nenhum item nesta categoria.");
         }
         for (int i = 0; i < v.stock().size(); i++) {
             ColonyUiData.StockLine s = v.stock().get(i);
@@ -167,7 +167,7 @@ public class WarehousePage extends InteractiveCustomUIPage<WarehousePage.Warehou
             commands.set(sel + " #CourierName.Text", c.courierName());
             commands.set(sel + " #CourierState.Text", c.state() + " | fila " + c.queueSize());
         }
-        commands.set("#WhStatus.Text", "Os itens entram e saem pelos baus do Armazem e pelos entregadores.");
+        commands.set("#WhStatus.Text", "Os itens entram e saem pelos baus do Armazém e pelos entregadores.");
     }
 
     public static final class WarehouseEventData {

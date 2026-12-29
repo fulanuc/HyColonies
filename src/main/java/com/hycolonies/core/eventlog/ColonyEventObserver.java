@@ -48,7 +48,7 @@ public final class ColonyEventObserver {
         final ColonyBuilding.State state;
 
         BuildingSnap(ColonyBuilding b) {
-            this.typeName = b.getType() != null ? b.getType().getDisplayName() : "Predio";
+            this.typeName = b.getType() != null ? b.getType().getDisplayName() : "Prédio";
             this.level = b.getLevel();
             this.state = b.getState();
         }
@@ -143,7 +143,7 @@ public final class ColonyEventObserver {
             String label = b.typeName + " (" + e.getKey() + ")";
             if (old == null) {
                 if (b.level > 0 && b.state == ColonyBuilding.State.ACTIVE) {
-                    log.add(day, ColonyEventCategory.BUILDING, label + " foi registrada ja construida (nivel " + b.level + ").", actorUuid, actorName);
+                    log.add(day, ColonyEventCategory.BUILDING, label + " foi registrada já construida (nível " + b.level + ").", actorUuid, actorName);
                 } else {
                     log.add(day, ColonyEventCategory.BUILDING, label + " foi posicionada e entrou na fila do Construtor.", actorUuid, actorName);
                 }
@@ -151,9 +151,9 @@ public final class ColonyEventObserver {
             }
             if (b.level > old.level) {
                 if (old.level <= 0) {
-                    log.add(day, ColonyEventCategory.BUILDING, label + " foi concluida (nivel " + b.level + ").", null, null);
+                    log.add(day, ColonyEventCategory.BUILDING, label + " foi concluida (nível " + b.level + ").", null, null);
                 } else {
-                    log.add(day, ColonyEventCategory.BUILDING, label + " foi melhorada do nivel " + old.level + " para o nivel " + b.level + ".", null, null);
+                    log.add(day, ColonyEventCategory.BUILDING, label + " foi melhorada do nível " + old.level + " para o nível " + b.level + ".", null, null);
                 }
             }
             if (b.state != old.state && b.state == ColonyBuilding.State.DECONSTRUCTING) {
@@ -163,7 +163,7 @@ public final class ColonyEventObserver {
         for (Map.Entry<String, BuildingSnap> e : before.buildings.entrySet()) {
             if (!now.buildings.containsKey(e.getKey())) {
                 log.add(day, ColonyEventCategory.BUILDING,
-                        e.getValue().typeName + " (" + e.getKey() + ") foi demolida; os blocos voltaram para o Armazem.", actorUuid, actorName);
+                        e.getValue().typeName + " (" + e.getKey() + ") foi demolida; os blocos voltaram para o Armazém.", actorUuid, actorName);
             }
         }
 
@@ -179,7 +179,7 @@ public final class ColonyEventObserver {
                 if (type == BuildOrder.OrderType.REPAIR) {
                     log.add(day, ColonyEventCategory.BUILDING, "Reparo de " + bLabel + " foi solicitado.", actorUuid, actorName);
                 } else if (type == BuildOrder.OrderType.UPGRADE) {
-                    log.add(day, ColonyEventCategory.BUILDING, "Melhoria de " + bLabel + " para o nivel " + o.getToLevel() + " foi solicitada.", actorUuid, actorName);
+                    log.add(day, ColonyEventCategory.BUILDING, "Melhoria de " + bLabel + " para o nível " + o.getToLevel() + " foi solicitada.", actorUuid, actorName);
                 }
                 continue;
             }
@@ -198,9 +198,9 @@ public final class ColonyEventObserver {
             ColonistSnap old = before.colonists.get(e.getKey());
             if (old == null) {
                 if (c.bornDay >= day && day > 0 && !c.nativeResident) {
-                    log.add(day, ColonyEventCategory.COLONIST, c.name + " nasceu na colonia.", null, null);
+                    log.add(day, ColonyEventCategory.COLONIST, c.name + " nasceu na colônia.", null, null);
                 } else {
-                    log.add(day, ColonyEventCategory.COLONIST, c.name + (c.nativeResident ? " (morador nativo)" : "") + " chegou a colonia.", null, null);
+                    log.add(day, ColonyEventCategory.COLONIST, c.name + (c.nativeResident ? " (morador nativo)" : "") + " chegou a colônia.", null, null);
                 }
                 continue;
             }
@@ -212,7 +212,7 @@ public final class ColonyEventObserver {
         }
         for (Map.Entry<String, ColonistSnap> e : before.colonists.entrySet()) {
             if (!now.colonists.containsKey(e.getKey())) {
-                log.add(day, ColonyEventCategory.COLONIST, e.getValue().name + " nao faz mais parte da colonia (morreu ou partiu).", null, null);
+                log.add(day, ColonyEventCategory.COLONIST, e.getValue().name + " não faz mais parte da colônia (morreu ou partiu).", null, null);
             }
         }
 
@@ -285,20 +285,20 @@ public final class ColonyEventObserver {
 
         // Growth milestones (never reveal the hidden NPC cap)
         if (before.stage != now.stage && now.stage != null) {
-            log.add(day, ColonyEventCategory.GROWTH, "A colonia avancou para o estagio " + stageLabel(now.stage) + ".", null, null);
+            log.add(day, ColonyEventCategory.GROWTH, "A colônia avancou para o estagio " + stageLabel(now.stage) + ".", null, null);
         }
         if (site.getOriginType() != SiteOriginType.PLAYER_COLONY) {
             int[] marks = {10, 20, 30, 50, 75, 100, 150, 200};
             for (int m : marks) {
                 if (before.population < m && now.population >= m) {
-                    log.add(day, ColonyEventCategory.GROWTH, "A populacao chegou a " + m + " habitantes.", null, null);
+                    log.add(day, ColonyEventCategory.GROWTH, "A população chegou a " + m + " habitantes.", null, null);
                 }
             }
         } else {
             int[] marks = {5, 10, 20, 30, 50, 75, 100};
             for (int m : marks) {
                 if (before.population < m && now.population >= m) {
-                    log.add(day, ColonyEventCategory.GROWTH, "A populacao chegou a " + m + " habitantes.", null, null);
+                    log.add(day, ColonyEventCategory.GROWTH, "A população chegou a " + m + " habitantes.", null, null);
                 }
             }
         }
@@ -379,21 +379,21 @@ public final class ColonyEventObserver {
             case PIONEERS_ARRIVED -> "pioneiros chegaram";
             case REBUILDING_HALL -> "reconstruindo a Prefeitura";
             case BUILDING_WORKSHOPS -> "construindo oficinas";
-            case ESTABLISHING_WAREHOUSE -> "estabelecendo o Armazem";
-            case THRIVING_COLONY -> "colonia prospera";
+            case ESTABLISHING_WAREHOUSE -> "estabelecendo o Armazém";
+            case THRIVING_COLONY -> "colônia prospera";
             case FAILED_RUIN -> "ruina abandonada";
         };
     }
 
     private static String buildingLabel(ColonySite site, SiteSnap before, String buildingId) {
         if (buildingId == null) {
-            return "predio";
+            return "prédio";
         }
         return site.findBuilding(buildingId)
                 .map(b -> b.getType().getDisplayName() + " (" + buildingId + ")")
                 .orElseGet(() -> {
                     BuildingSnap s = before.buildings.get(buildingId);
-                    return (s != null ? s.typeName : "Predio") + " (" + buildingId + ")";
+                    return (s != null ? s.typeName : "Prédio") + " (" + buildingId + ")";
                 });
     }
 

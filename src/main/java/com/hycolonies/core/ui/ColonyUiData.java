@@ -371,7 +371,7 @@ public final class ColonyUiData {
     // ------------------------------------------------------------------ warehouse
 
     public enum StockCategory {
-        ALL("Todos"), CONSTRUCTION("Construcao"), FOOD("Alimentos"), TOOLS("Ferramentas"), OTHER("Outros");
+        ALL("Todos"), CONSTRUCTION("Construção"), FOOD("Alimentos"), TOOLS("Ferramentas"), OTHER("Outros");
         private final String label;
         StockCategory(String label) { this.label = label; }
         public String getLabel() { return label; }
@@ -439,7 +439,7 @@ public final class ColonyUiData {
                     ? site.findBuilding(r.getRequesterBuildingId()).map(b -> b.getType().getDisplayName()).orElse(r.getRequesterBuildingId())
                     : (r.getRequesterColonistId() != null
                         ? site.findColonist(r.getRequesterColonistId()).map(ColonistRecord::getName).orElse(r.getRequesterColonistId())
-                        : "Colonia");
+                        : "Colônia");
             String item = r.getDisplayLabel() != null && !r.getDisplayLabel().isBlank() ? r.getDisplayLabel() : prettyItem(r.getItemId());
             reqs.add(new RequestLine(r.getId(), who, item, Math.max(0, r.getRemainingQuantity()), r.getPriority()));
         }
@@ -452,7 +452,7 @@ public final class ColonyUiData {
             if (t != null) {
                 state = switch (t.getPhase()) {
                     case IDLE -> "Livre";
-                    case WALKING_TO_WAREHOUSE -> "Indo ao Armazem";
+                    case WALKING_TO_WAREHOUSE -> "Indo ao Armazém";
                     case WALKING_TO_REQUESTER -> "Entregando" + (t.getCarryingItemId() != null
                             ? " " + t.getCarryingQuantity() + "x " + prettyItem(t.getCarryingItemId()) : "");
                 };

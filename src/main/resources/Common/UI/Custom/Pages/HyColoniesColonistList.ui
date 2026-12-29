@@ -13,7 +13,7 @@ Group {
     Padding: (Horizontal: 14, Vertical: 4);
 
     Label #ListTitle {
-      Text: "Colonos da Colonia";
+      Text: "Colonos da Colônia";
       Anchor: (Height: 30);
       Style: $T.@TitleLabelStyle;
     }
@@ -63,7 +63,7 @@ Group {
   Group { Anchor: (Height: 8); }
 
   Label #EmptyLabel {
-    Text: "Nenhum colono registrado nesta colonia ainda.";
+    Text: "Nenhum colono registrado nesta colônia ainda.";
     Anchor: (Height: 24);
     Style: (FontSize: 13, TextColor: #8e9fb3, HorizontalAlignment: Center);
     Visible: false;

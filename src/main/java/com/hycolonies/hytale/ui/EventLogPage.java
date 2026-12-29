@@ -113,7 +113,7 @@ public class EventLogPage extends InteractiveCustomUIPage<EventLogPage.LogEventD
 
         Optional<ColonySite> opt = plugin.getCoordinator().getRegistry().findSite(colonyId);
         if (opt.isEmpty()) {
-            commands.set("#LogSummary.Text", "Colonia nao encontrada: " + colonyId);
+            commands.set("#LogSummary.Text", "Colônia não encontrada: " + colonyId);
             return;
         }
         ColonySite site = opt.get();
@@ -141,7 +141,7 @@ public class EventLogPage extends InteractiveCustomUIPage<EventLogPage.LogEventD
         String rank = site.getPermissions().rankLabel(site.getPermissions().rankIdOf(playerRef.getUuid()));
         commands.set("#LogRank.Text", PermissionService.isEnforced(site)
                 ? "Seu cargo: " + rank + (site.getPermissions().hasOwner() ? " | Dono: " + site.getPermissions().getOwnerName() : "")
-                : "Permissoes nao se aplicam a este assentamento.");
+                : "Permissões não se aplicam a este assentamento.");
 
         commands.clear("#LogRows");
         List<ColonyEventEntry> entries = com.hycolonies.core.ui.ColonyUiData.pageOf(filtered, page, PAGE_SIZE);

@@ -84,7 +84,7 @@ public final class PermissionService {
             return Decision.ALLOW;
         }
         String rank = perms.rankLabel(perms.rankIdOf(actor.uuid()));
-        return new Decision(false, "Voce nao tem permissao em " + site.getName() + ": "
+        return new Decision(false, "Você não tem permissão em " + site.getName() + ": "
                 + action.getDisplayName() + " (seu cargo: " + rank + ").");
     }
 

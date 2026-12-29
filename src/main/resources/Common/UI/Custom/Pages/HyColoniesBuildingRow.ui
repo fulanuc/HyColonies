@@ -22,13 +22,13 @@ Group {
       LayoutMode: Top;
 
       Label #RowTitle {
-        Text: "Predio Nv 1/4";
+        Text: "Prédio Nv 1/4";
         Anchor: (Height: 22);
         Style: (FontSize: 14, TextColor: #f2f5f9, RenderBold: true);
       }
 
       Label #RowDetails {
-        Text: "Ativo | Area: 9x9 | Vagas: 0/1";
+        Text: "Ativo | Área: 9x9 | Vagas: 0/1";
         Anchor: (Height: 20);
         Style: (FontSize: 12, TextColor: #8e9fb3);
       }

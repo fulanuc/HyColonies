@@ -92,7 +92,7 @@ class TownHallPermissionsAndEventLogTest {
         assertFalse(PermissionService.check(site, PermissionService.Actor.player(stranger, "Z"),
                 ColonyAction.OPEN_CONTAINERS).allowed());
         assertTrue(PermissionService.check(site, PermissionService.Actor.player(stranger, "Z"),
-                ColonyAction.OPEN_CONTAINERS).reason().contains("permissao"));
+                ColonyAction.OPEN_CONTAINERS).reason().contains("permissão"));
 
         // Unowned player colony stays open
         ColonySite open = reg.registerPlayerColony("livre", "Livre", 500, 64, 500, ColonySpecialization.MIXED);

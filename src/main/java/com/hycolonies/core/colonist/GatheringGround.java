@@ -104,6 +104,10 @@ public final class GatheringGround {
     }
 
     public static List<double[]> fallbackSpots(Probe probe, ColonySite site, int fireY) {
+        return fallbackSpots(probe, site, Integer.MIN_VALUE, fireY, Integer.MIN_VALUE);
+    }
+
+    public static List<double[]> fallbackSpots(Probe probe, ColonySite site, int fireX, int fireY, int fireZ) {
         List<double[]> out = new ArrayList<>();
         if (site == null || site.findTownHall().isEmpty()) {
             return out;
@@ -122,6 +126,7 @@ public final class GatheringGround {
             }
         }
         if (!out.isEmpty()) {
+            sortNearFire(out, fireX, fireZ);
             return out;
         }
         // Last resort: inside the Town Hall, on the floor, not on furniture.
@@ -142,6 +147,15 @@ public final class GatheringGround {
             }
         }
         return out;
+    }
+
+    private static void sortNearFire(List<double[]> out, int fireX, int fireZ) {
+        if (fireX == Integer.MIN_VALUE) {
+            return;
+        }
+        out.sort((a, b) -> Double.compare(
+                (a[0] - (fireX + 0.5)) * (a[0] - (fireX + 0.5)) + (a[2] - (fireZ + 0.5)) * (a[2] - (fireZ + 0.5)),
+                (b[0] - (fireX + 0.5)) * (b[0] - (fireX + 0.5)) + (b[2] - (fireZ + 0.5)) * (b[2] - (fireZ + 0.5))));
     }
 
     private static void addIfStandable(List<double[]> out, Probe probe, int x, int y, int z) {

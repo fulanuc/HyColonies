@@ -134,8 +134,8 @@ public final class RequestManager {
                 req.setState(RequestState.ASSIGNED);
                 req.setUpdatedDay(currentDay);
                 req.setNote(available >= req.getRemainingQuantity()
-                        ? "Disponivel no Armazem (aguardando Entregador)"
-                        : "Parcialmente disponivel no Armazem (" + available + "/" + req.getRemainingQuantity() + ")");
+                        ? "Disponível no Armazém (aguardando Entregador)"
+                        : "Parcialmente disponível no Armazém (" + available + "/" + req.getRemainingQuantity() + ")");
                 if (wasNotWarehouse) {
                     changed++;
                 }
@@ -193,7 +193,7 @@ public final class RequestManager {
         if (colonist.getInventory().hasItem(req.getItemId(), needed)) {
             req.setResolverType(ResolverType.SELF_INVENTORY);
             req.setResolverId(colonist.getId());
-            req.setNote("Ja disponivel no inventario do colono");
+            req.setNote("Ja disponível no inventario do colono");
             // If this is a build order request, credit the order's delivered materials too
             creditBuildOrderIfApplicable(site, req, needed);
             req.recordDelivery(needed, currentDay);

@@ -13,7 +13,7 @@ Group {
     Padding: (Horizontal: 14, Vertical: 4);
 
     Label #WhTitle {
-      Text: "Armazem Central";
+      Text: "Armazém Central";
       Anchor: (Height: 30);
       Style: $T.@TitleLabelStyle;
     }
@@ -75,7 +75,7 @@ Group {
       LayoutMode: Top;
 
       Label #WhStockHeader {
-        Text: "Estoque da colonia";
+        Text: "Estoque da colônia";
         Anchor: (Height: 24);
         Style: $T.@SectionLabelStyle;
       }
@@ -92,7 +92,7 @@ Group {
         Group { Anchor: (Width: 6); }
 
         $T.@Chip #StockConstruction {
-          @Text = "Construcao";
+          @Text = "Construção";
           Anchor: (Width: 100, Height: 26);
         }
 

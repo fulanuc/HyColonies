@@ -347,10 +347,10 @@ public class HyColoniesCommandHandler {
     public String handleBuildings(String colonyQuery) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada.";
+            return "[HyColonies] Colônia não encontrada.";
         }
         ColonySite site = opt.get();
-        StringBuilder sb = new StringBuilder("[HyColonies] Predios de ")
+        StringBuilder sb = new StringBuilder("[HyColonies] Prédios de ")
                 .append(site.getName())
                 .append(" (Prefeitura Nv ").append(site.getTownHallLevel()).append("/4):");
         if (site.getBuildings().isEmpty()) {
@@ -395,12 +395,12 @@ public class HyColoniesCommandHandler {
     ) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         Optional<BuildingType> optType = BuildingType.parse(typeRaw);
         if (optType.isEmpty()) {
-            return "[HyColonies] Tipo de predio invalido: " + typeRaw
-                    + ". Opcoes: TOWN_HALL, HOUSE, BUILDER_HUT, FARM, LUMBER_CAMP, WAREHOUSE.";
+            return "[HyColonies] Tipo de prédio inválido: " + typeRaw
+                    + ". Opções: TOWN_HALL, HOUSE, BUILDER_HUT, FARM, LUMBER_CAMP, WAREHOUSE.";
         }
         BuildingManager.ActionResult res = BuildingManager.placeBuilding(
                 opt.get(), optType.get(), variantId, x, y, z, rotationSteps, mirrored,
@@ -430,7 +430,7 @@ public class HyColoniesCommandHandler {
     ) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         BuildingManager.ActionResult res = BuildingManager.requestUpgrade(
                 coordinator.getRegistry(),
@@ -451,14 +451,14 @@ public class HyColoniesCommandHandler {
     public String handleWarehouse(String colonyQuery) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         int chests = WarehouseStorageService.countWarehouseChests(site);
         int cap = WarehouseStorageService.totalSlotCapacity(site);
         int used = WarehouseStorageService.usedSlotCount(site);
         int pendingQty = WarehouseStorageService.totalPendingQuantity(site);
-        StringBuilder sb = new StringBuilder("[HyColonies] Armazem de ").append(site.getName())
+        StringBuilder sb = new StringBuilder("[HyColonies] Armazém de ").append(site.getName())
                 .append(": ").append(chests).append(" bau(s), ")
                 .append(used).append("/").append(cap).append(" slots usados, ")
                 .append(pendingQty).append(" item(ns) no estoque pendente.");
@@ -482,7 +482,7 @@ public class HyColoniesCommandHandler {
     public String handleHire(String colonyQuery, String buildingId, String colonistId) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         BuildingManager.ActionResult res = BuildingManager.hireWorker(opt.get(), buildingId, colonistId);
         if (res.success()) {
@@ -494,7 +494,7 @@ public class HyColoniesCommandHandler {
     public String handleFire(String colonyQuery, String colonistId) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         BuildingManager.ActionResult res = BuildingManager.fireWorker(opt.get(), colonistId);
         if (res.success()) {
@@ -506,7 +506,7 @@ public class HyColoniesCommandHandler {
     public String handleHouse(String colonyQuery, String buildingId, String colonistId) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         BuildingManager.ActionResult res = BuildingManager.assignResident(opt.get(), buildingId, colonistId);
         if (res.success()) {
@@ -519,7 +519,7 @@ public class HyColoniesCommandHandler {
     public String handleUnhouse(String colonyQuery, String colonistQuery) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         ColonistRecord found = null;
@@ -530,7 +530,7 @@ public class HyColoniesCommandHandler {
             }
         }
         if (found == null) {
-            return "[HyColonies] Colono nao encontrado: " + colonistQuery;
+            return "[HyColonies] Colono não encontrado: " + colonistQuery;
         }
         String msg = com.hycolonies.core.housing.HousingRegistry.unassign(site, found.getId(), "jogador");
         onMutationSave.run();
@@ -544,7 +544,7 @@ public class HyColoniesCommandHandler {
     public String handleClipboard(String colonyQuery) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         RequestManager.resolveAll(site, coordinator.getRegistry().getCurrentDay(), WarehouseChestAccessor.SIMULATION);
@@ -555,13 +555,13 @@ public class HyColoniesCommandHandler {
     public String handleFulfill(String colonyQuery, String requestId, int quantity) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         boolean ok = RequestManager.fulfillByPlayer(
                 site, requestId, quantity, coordinator.getRegistry().getCurrentDay());
         if (!ok) {
-            return "[HyColonies] Pedido nao encontrado ou ja encerrado: " + requestId;
+            return "[HyColonies] Pedido não encontrado ou já encerrado: " + requestId;
         }
         ColonistBubbleService.refreshBubbles(site);
         onMutationSave.run();
@@ -571,7 +571,7 @@ public class HyColoniesCommandHandler {
     public String handleCouriers(String colonyQuery) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         int cap = CourierEngine.totalCourierCapacity(site);
@@ -579,7 +579,7 @@ public class HyColoniesCommandHandler {
         List<ColonyRequest> queue = RequestManager.getWarehouseDeliveryQueue(site);
         StringBuilder sb = new StringBuilder();
         sb.append(String.format(Locale.US,
-                "=== Entregadores de %s (%s) ===%nCapacidade de Entregadores: %d | Ativos: %d | Fila do Armazem: %d%n",
+                "=== Entregadores de %s (%s) ===%nCapacidade de Entregadores: %d | Ativos: %d | Fila do Armazém: %d%n",
                 site.getName(), site.getId(), cap, couriers.size(), queue.size()));
         if (couriers.isEmpty()) {
             sb.append("Nenhum Entregador ativo (construa uma Cabana do Entregador / COURIER_HUT).\n");
@@ -602,21 +602,21 @@ public class HyColoniesCommandHandler {
     public String handleMinStock(String colonyQuery, String buildingId, String itemId, Integer qty) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         if (buildingId != null && !buildingId.isBlank() && itemId != null && !itemId.isBlank() && qty != null) {
             boolean ok = WarehouseMinimumStockService.setRule(site, buildingId, itemId, qty);
             if (!ok) {
-                return "[HyColonies] Predio nao encontrado: " + buildingId;
+                return "[HyColonies] Prédio não encontrado: " + buildingId;
             }
             WarehouseMinimumStockService.evaluateColony(
                     site, coordinator.getRegistry().getCurrentDay(), WarehouseChestAccessor.SIMULATION);
             onMutationSave.run();
-            return "[HyColonies] Estoque minimo atualizado: " + buildingId + " -> " + itemId + " = " + qty;
+            return "[HyColonies] Estoque mínimo atualizado: " + buildingId + " -> " + itemId + " = " + qty;
         }
         StringBuilder sb = new StringBuilder();
-        sb.append(String.format(Locale.US, "=== Estoque Minimo de %s (%s) ===%n", site.getName(), site.getId()));
+        sb.append(String.format(Locale.US, "=== Estoque Mínimo de %s (%s) ===%n", site.getName(), site.getId()));
         int rulesCount = 0;
         for (ColonyBuilding b : site.getBuildings()) {
             if (!b.getMinimumStockRules().isEmpty()) {
@@ -629,7 +629,7 @@ public class HyColoniesCommandHandler {
             }
         }
         if (rulesCount == 0) {
-            sb.append("Nenhuma regra de estoque minimo configurada.\n");
+            sb.append("Nenhuma regra de estoque mínimo configurada.\n");
         }
         return sb.toString().trim();
     }
@@ -637,7 +637,7 @@ public class HyColoniesCommandHandler {
     public String handleRepair(String colonyQuery, String buildingId) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         BuildingManager.ActionResult res = BuildingManager.queueRepairOrder(
                 opt.get(), buildingId, coordinator.getRegistry().getCurrentDay());
@@ -650,7 +650,7 @@ public class HyColoniesCommandHandler {
     public String handleDeconstruct(String colonyQuery, String buildingId) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         BuildingManager.ActionResult res = BuildingManager.queueDeconstructOrder(
                 opt.get(), buildingId, coordinator.getRegistry().getCurrentDay());

@@ -36,7 +36,7 @@ public final class DebugBuildService {
         }
         Optional<ColonySite> optSite = resolveColony(registry, colonyQuery);
         if (optSite.isEmpty()) {
-            return new Result(false, "[HyColonies] Colonia nao encontrada: " + colonyQuery, null, List.of());
+            return new Result(false, "[HyColonies] Colônia não encontrada: " + colonyQuery, null, List.of());
         }
         ColonySite site = optSite.get();
         site.ensureBuildingsInitialized();
@@ -50,7 +50,7 @@ public final class DebugBuildService {
 
         if (levelOverride != null && (levelOverride < 1 || levelOverride > BuildingType.MAX_LEVEL)) {
             return new Result(false,
-                    "[HyColonies] Nivel invalido: " + levelOverride + " (use 1.." + BuildingType.MAX_LEVEL + ").",
+                    "[HyColonies] Nível inválido: " + levelOverride + " (use 1.." + BuildingType.MAX_LEVEL + ").",
                     site, List.of());
         }
 
@@ -75,7 +75,7 @@ public final class DebugBuildService {
         } else {
             Optional<ColonyBuilding> found = findBuilding(site, buildingQuery);
             if (found.isEmpty()) {
-                return new Result(false, "[HyColonies] Predio nao encontrado em " + site.getName() + ": " + buildingQuery,
+                return new Result(false, "[HyColonies] Prédio não encontrado em " + site.getName() + ": " + buildingQuery,
                         site, List.of());
             }
             targets.add(found.get());
@@ -109,7 +109,7 @@ public final class DebugBuildService {
         }
 
         if (entries.isEmpty()) {
-            return new Result(false, "[HyColonies] Nenhum predio com blueprint valido para construir.", site, List.of());
+            return new Result(false, "[HyColonies] Nenhum prédio com diagrama válido para construir.", site, List.of());
         }
         StringBuilder summary = new StringBuilder();
         summary.append("[HyColonies] debugbuild em ").append(site.getName()).append(": ");

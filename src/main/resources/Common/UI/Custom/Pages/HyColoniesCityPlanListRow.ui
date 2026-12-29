@@ -5,7 +5,7 @@ Group {
   LayoutMode: Left;
 
   $T.@ButtonSecondary #BtnPlanInspect {
-    @Text = "Predio";
+    @Text = "Prédio";
     Anchor: (Width: 300, Height: 28);
   }
 }

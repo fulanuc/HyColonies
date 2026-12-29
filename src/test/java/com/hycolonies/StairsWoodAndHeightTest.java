@@ -123,7 +123,7 @@ class StairsWoodAndHeightTest {
         assertEquals(2, plan.size());
         for (var slot : plan) {
             assertNotEquals(NightGatheringPlanner.SeatKind.CHAIR_OR_BENCH, slot.seatKind());
-            assertFalse(NightGatheringPlanner.insideBuilding(site, (int) Math.floor(slot.x()), (int) Math.floor(slot.z())), slot.toString());
+            assertFalse(NightGatheringPlanner.insideOtherBuilding(site, (int) Math.floor(slot.x()), (int) Math.floor(slot.z())), slot.toString());
         }
         double dx = plan.get(0).x() - plan.get(1).x();
         double dz = plan.get(0).z() - plan.get(1).z();

@@ -279,7 +279,7 @@ public final class NightGatheringPlanner {
                 float yaw = yawFacing(sx, sz, fireX + 0.5, fireZ + 0.5);
                 out.add(new GatheringSlot(c.getId(), sx, sy, sz, yaw, sc.kind(), 0));
             } else {
-                while (ringIdx < ringPoints.size() && insideBuilding(site,
+                while (ringIdx < ringPoints.size() && insideOtherBuilding(site,
                         (int) Math.floor(ringPoints.get(ringIdx)[0]),
                         (int) Math.floor(ringPoints.get(ringIdx)[2]))) {
                     ringIdx++;
@@ -295,6 +295,24 @@ public final class NightGatheringPlanner {
             }
         }
         return out;
+    }
+
+    /** Other buildings only. The Town Hall footprint includes its front courtyard and campfire. */
+    public static boolean insideOtherBuilding(ColonySite site, int x, int z) {
+        if (site == null) {
+            return false;
+        }
+        var hall = site.findTownHall().orElse(null);
+        for (var b : site.getBuildings()) {
+            if (b == null || b.getLevel() <= 0 || b == hall) {
+                continue;
+            }
+            var f = b.getFootprint();
+            if (x >= f.minX() && x <= f.maxX() && z >= f.minZ() && z <= f.maxZ()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean insideBuilding(ColonySite site, int x, int z) {

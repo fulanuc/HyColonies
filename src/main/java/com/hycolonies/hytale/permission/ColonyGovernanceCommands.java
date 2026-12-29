@@ -69,7 +69,7 @@ public final class ColonyGovernanceCommands {
             if (site.getOriginType() == SiteOriginType.PLAYER_COLONY && !site.getPermissions().hasOwner()) {
                 site.getPermissions().setOwner(actor.uuid(), actor.name());
                 site.getEventLog().add(registry().getCurrentDay(), ColonyEventCategory.PERMISSION,
-                        actor.displayName() + " fundou a colonia e se tornou Dono.",
+                        actor.displayName() + " fundou a colônia e se tornou Dono.",
                         actor.uuid().toString(), actor.name());
             }
         });
@@ -88,21 +88,21 @@ public final class ColonyGovernanceCommands {
     public String list(PermissionService.Actor actor, String colonyQuery) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         ColonyPermissions p = site.getPermissions();
-        StringBuilder sb = new StringBuilder("[HyColonies] Permissoes de ").append(site.getName())
+        StringBuilder sb = new StringBuilder("[HyColonies] Permissões de ").append(site.getName())
                 .append(" (").append(site.getId()).append(")");
         if (!PermissionService.isEnabled()) {
-            sb.append("\n Permissoes DESLIGADAS na configuracao (permissionsEnabled=false).");
+            sb.append("\n Permissões DESLIGADAS na configuracao (permissionsEnabled=false).");
         }
         if (site.getOriginType() != SiteOriginType.PLAYER_COLONY) {
-            sb.append("\n Assentamento de NPCs: permissoes de jogador nao se aplicam.");
+            sb.append("\n Assentamento de NPCs: permissões de jogador não se aplicam.");
         }
         sb.append("\n Dono: ").append(p.hasOwner()
                 ? (p.getOwnerName() != null ? p.getOwnerName() : "") + " [" + p.getOwnerUuid() + "]"
-                : "nenhum (colonia aberta ate um dono ser definido)");
+                : "nenhum (colônia aberta ate um dono ser definido)");
         if (actor != null && !actor.console()) {
             sb.append("\n Seu cargo: ").append(p.rankLabel(p.rankIdOf(actor.uuid())));
         }
@@ -193,7 +193,7 @@ public final class ColonyGovernanceCommands {
     public String setRank(PermissionService.Actor actor, String colonyQuery, String player, String rank, boolean add) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         String deny = requireManage(actor, site);
@@ -206,16 +206,16 @@ public final class ColonyGovernanceCommands {
         ColonyPermissions p = site.getPermissions();
         ResolvedPlayer rp = resolvePlayer(p, player);
         if (rp == null) {
-            return "[HyColonies] Jogador nao encontrado: " + player
-                    + ". Use o UUID se ele nunca entrou ou nao esta online.";
+            return "[HyColonies] Jogador não encontrado: " + player
+                    + ". Use o UUID se ele nunca entrou ou não está online.";
         }
         if (add && p.getPlayers().containsKey(rp.uuid().toString()) && !p.isOwner(rp.uuid())) {
-            return "[HyColonies] " + (rp.name() != null ? rp.name() : rp.uuid()) + " ja esta nas permissoes como "
+            return "[HyColonies] " + (rp.name() != null ? rp.name() : rp.uuid()) + " já está nas permissões como "
                     + p.rankLabel(p.getPlayers().get(rp.uuid().toString()).getRankId()) + ". Use 'perms set' para mudar.";
         }
         ColonyPermissions.ChangeResult res = p.setPlayerRank(rp.uuid(), rp.name(), rank);
         if (res.success()) {
-            logPermission(site, actor, "Permissoes: " + res.message());
+            logPermission(site, actor, "Permissões: " + res.message());
             plugin.saveRegistryQuietly();
         }
         return "[HyColonies] " + res.message();
@@ -224,7 +224,7 @@ public final class ColonyGovernanceCommands {
     public String remove(PermissionService.Actor actor, String colonyQuery, String player) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         String deny = requireManage(actor, site);
@@ -236,7 +236,7 @@ public final class ColonyGovernanceCommands {
         }
         ColonyPermissions.ChangeResult res = site.getPermissions().removePlayer(player);
         if (res.success()) {
-            logPermission(site, actor, "Permissoes: " + res.message());
+            logPermission(site, actor, "Permissões: " + res.message());
             plugin.saveRegistryQuietly();
         }
         return "[HyColonies] " + res.message();
@@ -245,7 +245,7 @@ public final class ColonyGovernanceCommands {
     public String rankAction(PermissionService.Actor actor, String colonyQuery, String rank, String action, String allow) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         String deny = requireManage(actor, site);
@@ -267,14 +267,14 @@ public final class ColonyGovernanceCommands {
         boolean allowFlag;
         if (a.equals("true") || a.equals("sim") || a.equals("yes") || a.equals("1")) {
             allowFlag = true;
-        } else if (a.equals("false") || a.equals("nao") || a.equals("não") || a.equals("no") || a.equals("0")) {
+        } else if (a.equals("false") || a.equals("não") || a.equals("não") || a.equals("no") || a.equals("0")) {
             allowFlag = false;
         } else {
             return "[HyColonies] --allow deve ser true ou false.";
         }
         ColonyPermissions.ChangeResult res = site.getPermissions().setRankAction(rank, act.get(), allowFlag);
         if (res.success()) {
-            logPermission(site, actor, "Permissoes: " + res.message());
+            logPermission(site, actor, "Permissões: " + res.message());
             plugin.saveRegistryQuietly();
         }
         return "[HyColonies] " + res.message();
@@ -283,7 +283,7 @@ public final class ColonyGovernanceCommands {
     public String addRank(PermissionService.Actor actor, String colonyQuery, String rank) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         String deny = requireManage(actor, site);
@@ -292,7 +292,7 @@ public final class ColonyGovernanceCommands {
         }
         ColonyPermissions.ChangeResult res = site.getPermissions().addCustomRank(rank);
         if (res.success()) {
-            logPermission(site, actor, "Permissoes: " + res.message());
+            logPermission(site, actor, "Permissões: " + res.message());
             plugin.saveRegistryQuietly();
         }
         return "[HyColonies] " + res.message();
@@ -301,7 +301,7 @@ public final class ColonyGovernanceCommands {
     public String removeRank(PermissionService.Actor actor, String colonyQuery, String rank) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         String deny = requireManage(actor, site);
@@ -310,7 +310,7 @@ public final class ColonyGovernanceCommands {
         }
         ColonyPermissions.ChangeResult res = site.getPermissions().removeCustomRank(rank);
         if (res.success()) {
-            logPermission(site, actor, "Permissoes: " + res.message());
+            logPermission(site, actor, "Permissões: " + res.message());
             plugin.saveRegistryQuietly();
         }
         return "[HyColonies] " + res.message();
@@ -327,7 +327,7 @@ public final class ColonyGovernanceCommands {
     public String log(PermissionService.Actor actor, String colonyQuery, String category, Integer page) {
         Optional<ColonySite> opt = resolveColony(colonyQuery);
         if (opt.isEmpty()) {
-            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+            return "[HyColonies] Colônia não encontrada: " + colonyQuery;
         }
         ColonySite site = opt.get();
         String deny = denyMessage(actor, site.getId(), ColonyAction.ACCESS_UI);

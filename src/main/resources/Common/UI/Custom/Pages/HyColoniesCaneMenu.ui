@@ -83,7 +83,7 @@ Group {
     LayoutMode: Left;
 
     $T.@ButtonGold #BtnBirdEye {
-      @Text = "Fundar Nova Colonia (Visao Aerea)";
+      @Text = "Fundar Nova Colônia (Visão Aérea)";
       Anchor: (Width: 300, Height: 36);
     }
 

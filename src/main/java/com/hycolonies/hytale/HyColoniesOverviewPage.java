@@ -56,8 +56,11 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
             Store<EntityStore> store
     ) {
         commands.append(LAYOUT_PATH);
+        caneHeld = com.hycolonies.hytale.preview.CityCanePlanningTracker.readHeldCityCane(ref, store).isPresent();
         populateUi(commands, events);
     }
+
+    private boolean caneHeld;
 
     @Override
     public void handleDataEvent(
@@ -65,13 +68,14 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
             Store<EntityStore> store,
             ActionEventData data
     ) {
+        caneHeld = com.hycolonies.hytale.preview.CityCanePlanningTracker.readHeldCityCane(ref, store).isPresent();
         if (data == null || data.action == null) {
             return;
         }
         if (com.hycolonies.hytale.ui.ColonyTabs.isTabAction(data.action)) {
             var active = com.hycolonies.hytale.ui.ColonyTabs.activeColony(plugin);
             if (active.isEmpty()) {
-                playerRef.sendMessage(Message.raw("[HyColonies] Nenhuma colonia registrada ainda."));
+                playerRef.sendMessage(Message.raw("[HyColonies] Nenhuma colônia registrada ainda."));
                 return;
             }
             com.hycolonies.hytale.ui.ColonyTabs.open(data.action, playerRef, plugin, world, active.get().getId(), ref, store);
@@ -96,7 +100,7 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 int py = tc != null ? (int) Math.floor(tc.getPosition().y()) : 64;
                 int pz = tc != null ? (int) Math.floor(tc.getPosition().z()) : 0;
                 ColonyWorldRegistry reg = plugin.getCoordinator().getRegistry();
-                String name = "Colonia-" + (reg.getSites().size() + 1);
+                String name = "Colônia-" + (reg.getSites().size() + 1);
                 String id = reg.generateSlugId(name);
                 ColonySite created = reg.registerPlayerColony(id, name, px, py, pz, ColonySpecialization.MIXED);
                 created.setRequestDrivenBuilding(plugin.getConfig().builderUsesRequestSystem);
@@ -104,13 +108,17 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 String foundation = plugin.foundColonyByBlueprints(world, created);
                 plugin.saveRegistryQuietly();
                 playerRef.sendMessage(Message.raw(
-                        "[HyColonies] Colonia '" + created.getName() + "' fundada em (" + px + ", " + py + ", " + pz + ")! " + foundation
+                        "[HyColonies] Colônia '" + created.getName() + "' fundada em (" + px + ", " + py + ", " + pz + ")! " + foundation
                 ));
                 refreshPage();
             }
             case "bird_eye_place" -> {
+                if (com.hycolonies.hytale.preview.CityCanePlanningTracker.readHeldCityCane(ref, store).isEmpty()) {
+                    playerRef.sendMessage(Message.raw("[HyColonies] Segure o City Cane para fundar uma colônia."));
+                    return;
+                }
                 ColonyWorldRegistry reg = plugin.getCoordinator().getRegistry();
-                String name = "Colonia-" + (reg.getSites().size() + 1);
+                String name = "Colônia-" + (reg.getSites().size() + 1);
                 plugin.getBirdEyePlacement().begin(playerRef, ref, store, world, name, null);
             }
             case "refresh" -> refreshPage();
@@ -183,7 +191,7 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
 
         commands.set("#Summary.Text", String.format(
                 Locale.US,
-                "Dia %d | Colonias: %d (Ativas: %d, Revivendo: %d) | Pedidos Abertos: %d | Caravanas: %d | Tesouro: %.1f HyCoins",
+                "Dia %d | Colônias: %d (Ativas: %d, Revivendo: %d) | Pedidos Abertos: %d | Caravanas: %d | Tesouro: %.1f HyCoins",
                 snapshot.worldDay(),
                 snapshot.totalSites(),
                 snapshot.thrivingCount(),
@@ -202,8 +210,12 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 EventData.of("Action", "found_here"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnRefresh",
                 EventData.of("Action", "refresh"), false);
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnBirdEyePlace",
-                EventData.of("Action", "bird_eye_place"), false);
+        boolean caneHeldNow = caneHeld;
+        commands.set("#BtnBirdEyePlace.Disabled", !caneHeldNow);
+        if (caneHeldNow) {
+            events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnBirdEyePlace",
+                    EventData.of("Action", "bird_eye_place"), false);
+        }
 
         var activeColony = com.hycolonies.hytale.ui.ColonyTabs.activeColony(plugin);
         com.hycolonies.hytale.ui.ColonyTabs.attach(commands, events, "#OverviewTabs",
@@ -249,7 +261,7 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 events.addEventBinding(CustomUIEventBindingType.Activating, btnId,
                         EventData.of("Action", "teleport").append("Target", c.id()), false);
             } else {
-                commands.set(rowTextId, i == 0 ? "Nenhuma colonia registrada. Clique em 'Fundar Aqui'!" : "");
+                commands.set(rowTextId, i == 0 ? "Nenhuma colônia registrada. Clique em 'Fundar Aqui'!" : "");
                 commands.set(btnBldId + ".Visible", false);
                 commands.set(btnColId + ".Visible", false);
                 commands.set(btnId + ".Visible", false);

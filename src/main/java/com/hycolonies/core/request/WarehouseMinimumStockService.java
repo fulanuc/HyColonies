@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Manages "Estoque Minimo" (minimum stock) rules per building and opens
+ * Manages "Estoque Mínimo" (minimum stock) rules per building and opens
  * {@link RequestCategory#MINIMUM_STOCK} requests when a building falls below its target stock.
  */
 public final class WarehouseMinimumStockService {

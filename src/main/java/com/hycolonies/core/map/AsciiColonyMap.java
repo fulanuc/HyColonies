@@ -149,9 +149,9 @@ public final class AsciiColonyMap {
             sb.append('\n').append(String.format("%3d ", minZ + r * scale));
             sb.append(grid[r]);
         }
-        sb.append("\nLegenda: P Prefeitura, C Casa, B Cabana do Construtor, F Fazenda, M Madeireira, A Armazem,")
-                .append(" E Cabana do Entregador | MAIUSCULA = construido, minuscula = area reservada (Nv 0)")
-                .append(" | digito = nivel atual | = estrada | : limite da area da colonia | + centro");
+        sb.append("\nLegenda: P Prefeitura, C Casa, B Cabana do Construtor, F Fazenda, M Madeireira, A Armazém,")
+                .append(" E Cabana do Entregador | MAIUSCULA = construido, minuscula = área reservada (Nv 0)")
+                .append(" | digito = nível atual | = estrada | : limite da área da colônia | + centro");
         Map<WorkerRole, Integer> roleCounts = new LinkedHashMap<>();
         int insideCount = 0;
         for (ColonyMapSnapshot.ColonistView col : snap.getColonists()) {
@@ -176,7 +176,7 @@ public final class AsciiColonyMap {
             }
             sb.append(" | * colono, x = varios colonos no mesmo ponto");
             if (insideCount > 0) {
-                sb.append(" | ").append(insideCount).append(" dentro de predios");
+                sb.append(" | ").append(insideCount).append(" dentro de prédios");
             }
         }
         sb.append("\nPredios (").append(snap.getBuildings().size()).append("):");
@@ -185,7 +185,7 @@ public final class AsciiColonyMap {
             seen.add(b.type());
             sb.append("\n ").append(b.index()).append(". ").append(b.name()).append(" [").append(b.id()).append("] Nv ")
                     .append(b.level()).append('/').append(Math.max(b.level(), b.targetLevel()))
-                    .append(" | ").append(b.state()).append(" | area ")
+                    .append(" | ").append(b.state()).append(" | área ")
                     .append(b.maxX() - b.minX() + 1).append('x').append(b.maxZ() - b.minZ() + 1)
                     .append(" em ").append(b.minX()).append("..").append(b.maxX()).append(", ")
                     .append(b.minZ()).append("..").append(b.maxZ());

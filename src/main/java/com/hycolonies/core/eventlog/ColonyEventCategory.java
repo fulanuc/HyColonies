@@ -6,13 +6,13 @@ import java.util.Optional;
 
 /** Categories of the Town Hall event log (Registro de eventos). */
 public enum ColonyEventCategory {
-    BUILDING("Construcao"),
+    BUILDING("Construção"),
     COLONIST("Colonos"),
     RAID("Ataques"),
     TRADE("Comercio"),
     REQUEST("Pedidos"),
-    WAREHOUSE("Armazem"),
-    PERMISSION("Permissoes"),
+    WAREHOUSE("Armazém"),
+    PERMISSION("Permissões"),
     GATHERING("Reuniao noturna"),
     GROWTH("Crescimento"),
     SYSTEM("Sistema");

@@ -42,7 +42,7 @@ public class ColonyMapPage extends InteractiveCustomUIPage<ColonyMapPage.PlanEve
     private final HyColoniesPlugin plugin;
     private final World world;
     private final String colonyId;
-    private String status = "Clique em um predio na planta para gerenciar.";
+    private String status = "Clique em um prédio na planta para gerenciar.";
 
     public ColonyMapPage(PlayerRef playerRef, HyColoniesPlugin plugin, World world, String colonyId) {
         super(playerRef, CustomPageLifetime.CanDismiss, PlanEventData.CODEC);
@@ -86,14 +86,14 @@ public class ColonyMapPage extends InteractiveCustomUIPage<ColonyMapPage.PlanEve
         commands.clear("#LegendRows");
         commands.clear("#PlanBuildingList");
         if (opt.isEmpty()) {
-            commands.set("#PlanTitle.Text", "Colonia nao encontrada");
+            commands.set("#PlanTitle.Text", "Colônia não encontrada");
             return;
         }
         ColonySite site = opt.get();
         ColonyMapSnapshot snap = snapshot(site);
         ColonyFlag flag = snap.getFlag();
         commands.set("#PlanTitle.Text", "Planta da Cidade - " + site.getName());
-        commands.set("#PlanSummary.Text", "Predios: " + snap.getBuildings().size() + " | Colonos: "
+        commands.set("#PlanSummary.Text", "Prédios: " + snap.getBuildings().size() + " | Colonos: "
                 + snap.getColonists().size() + " | Centro: " + site.getX() + ", " + site.getZ() + " | Norte = topo");
         commands.set("#PlanStatus.Text", status);
         // Lean fallback: colony-colour swatch plus the untinted pattern mask. No PNG per combination.
@@ -223,9 +223,9 @@ public class ColonyMapPage extends InteractiveCustomUIPage<ColonyMapPage.PlanEve
         for (BuildingType t : BuildingType.values()) {
             legend(commands, li++, ColonyMapSnapshot.uiColorFor(t), ColonyMapSnapshot.symbolFor(t) + " " + t.getDisplayName());
         }
-        legend(commands, li++, "#6b7a66", "Area reservada ainda nao construida (tom escuro)");
-        legend(commands, li++, "#ffffff", "Colono (posicao atual ou local de trabalho)");
-        legend(commands, li, flag.getColor().hex(), "Limite da area da colonia (cor da bandeira)");
+        legend(commands, li++, "#6b7a66", "Área reservada ainda não construida (tom escuro)");
+        legend(commands, li++, "#ffffff", "Colono (posição atual ou local de trabalho)");
+        legend(commands, li, flag.getColor().hex(), "Limite da área da colônia (cor da bandeira)");
 
         int bi = 0;
         for (ColonyMapSnapshot.BuildingView b : snap.getBuildings()) {

@@ -136,7 +136,7 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
                     plugin.getBuildingPreviewRenderer().flashReservedAreaPreview(
                             playerRef, building, DisplayDebugBuildingPreviewRenderer.DEFAULT_FLASH_SECONDS);
                 }
-                feedback = "Preview do nivel final (Nv 4) exibido por 5 segundos.";
+                feedback = "Preview do nível final (Nv 4) exibido por 5 segundos.";
                 refresh();
             }
             case "tick1" -> {
@@ -211,9 +211,9 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
         }
         ColonyBuilding b = optB.get();
 
-        commands.set("#BldTitle.Text", b.getType().getDisplayName() + " — Nivel " + b.getLevel() + "/4");
+        commands.set("#BldTitle.Text", b.getType().getDisplayName() + " — Nível " + b.getLevel() + "/4");
         commands.set("#BldSubtitle.Text", String.format(
-                Locale.US, "Planta: %s | Area reservada: %dx%d | Pos: (%d, %d, %d) | Estado: %s",
+                Locale.US, "Planta: %s | Área reservada: %dx%d | Pos: (%d, %d, %d) | Estado: %s",
                 b.getVariantId(), b.getFootprintWidth(), b.getFootprintDepth(),
                 b.getAnchorX(), b.getAnchorY(), b.getAnchorZ(), b.getState().name()
         ));
@@ -319,7 +319,7 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
                 if (rowIndex >= 12) break;
             }
         } else {
-            commands.set("#RosterHeader.Text", "Prefeitura — Centro Administrativo da Colonia");
+            commands.set("#RosterHeader.Text", "Prefeitura — Centro Administrativo da Colônia");
         }
     }
 

@@ -29,7 +29,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.Optional;
 
 /**
- * "Bandeira da Colonia" editor: emblem pattern (16 masks), colony colour, emblem primary and
+ * "Bandeira da Colônia" editor: emblem pattern (16 masks), colony colour, emblem primary and
  * secondary colours, with a swatch + mask preview (no PNG per combination). Saving requires the
  * owner or an officer ({@link FlagService#denyManage}) and goes through FlagService, which writes
  * the event log; banners in the world are refreshed afterwards.
@@ -199,14 +199,14 @@ public class FlagEditorPage extends InteractiveCustomUIPage<FlagEditorPage.FlagE
         commands.clear("#SecondaryRow");
         Optional<ColonySite> opt = site();
         if (opt.isEmpty()) {
-            commands.set("#FlagTitle.Text", "Colonia nao encontrada");
+            commands.set("#FlagTitle.Text", "Colônia não encontrada");
             return;
         }
         ColonySite site = opt.get();
         if (!loaded) {
             loadFrom(site);
         }
-        commands.set("#FlagTitle.Text", "Bandeira da Colonia - " + site.getName());
+        commands.set("#FlagTitle.Text", "Bandeira da Colônia - " + site.getName());
 
         // Patterns: 2 rows x 8. Each cell is a .ui template appended like the other lists, so texture
         // paths are resolved relative to Pages/ (inline texture paths are not reliable in 0.8.3).
@@ -239,7 +239,7 @@ public class FlagEditorPage extends InteractiveCustomUIPage<FlagEditorPage.FlagE
         commands.set("#PreviewPrimary.Background", primary.hex());
         commands.set("#PreviewMask.Background", ColonyUiData.emblemMaskFromPages(pattern));
         commands.set("#PreviewPattern.Text", pattern.getDisplayName());
-        commands.set("#PreviewColors.Text", "Cor da colonia: " + color.getDisplayName() + " | Emblema: "
+        commands.set("#PreviewColors.Text", "Cor da colônia: " + color.getDisplayName() + " | Emblema: "
                 + primary.getDisplayName() + " / " + secondary.getDisplayName());
         ColonyFlag draft = new ColonyFlag(color, pattern, primary, secondary);
         commands.set("#PreviewBanner.Text", "Estandarte: " + FlagAssets.bannerStateBlockId(draft)
@@ -247,7 +247,7 @@ public class FlagEditorPage extends InteractiveCustomUIPage<FlagEditorPage.FlagE
 
         Optional<String> denied = FlagService.denyManage(site, actor());
         commands.set("#FlagPermission.Text", denied.isPresent() ? denied.get()
-                : "Voce pode salvar a bandeira. A cor secundaria aparece no emblema do estandarte quando o pacote dinamico entrar.");
+                : "Você pode salvar a bandeira. A cor secundaria aparece no emblema do estandarte quando o pacote dinamico entrar.");
         commands.set("#BtnSaveFlag.Visible", denied.isEmpty());
         commands.set("#FlagStatus.Text", status);
     }

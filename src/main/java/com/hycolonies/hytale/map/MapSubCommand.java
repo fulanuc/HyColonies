@@ -71,7 +71,7 @@ public final class MapSubCommand extends CommandBase {
             String colony = colonyArg.provided(context) ? colonyArg.get(context) : null;
             var site = cmds(plugin).resolveColony(colony);
             if (site.isEmpty()) {
-                context.sendMessage(Message.raw("[HyColonies] Colonia nao encontrada: " + colony));
+                context.sendMessage(Message.raw("[HyColonies] Colônia não encontrada: " + colony));
                 return;
             }
             String denied = GovernanceCommandSupport.deny(playerRef, site.get().getId(), ColonyAction.ACCESS_UI);
@@ -81,7 +81,7 @@ public final class MapSubCommand extends CommandBase {
             }
             Player player = store.getComponent(ref, Player.getComponentType());
             if (player == null) {
-                context.sendMessage(Message.raw("[HyColonies] Nao foi possivel abrir a tela."));
+                context.sendMessage(Message.raw("[HyColonies] Não foi possivel abrir a tela."));
                 return;
             }
             player.getPageManager().openCustomPage(ref, store,

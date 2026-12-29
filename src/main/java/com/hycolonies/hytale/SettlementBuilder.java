@@ -701,7 +701,7 @@ public class SettlementBuilder {
                     if (com.hycolonies.core.building.TerrainFillPlan.ringOf(box, x, z) != ring) {
                         continue;
                     }
-                    if (blockedForEmbankment(world, building, x, z, baseY, target)) {
+                    if (blockedForEmbankment(world, building, x, z, baseY, target, ring)) {
                         continue;
                     }
                     int naturalTop = naturalTop(chunkStore, x, z, baseY);
@@ -760,11 +760,19 @@ public class SettlementBuilder {
     }
 
     private boolean blockedForEmbankment(World world, ColonyBuilding building, int x, int z, int baseY, int target) {
+        return blockedForEmbankment(world, building, x, z, baseY, target, 2);
+    }
+
+    private boolean blockedForEmbankment(World world, ColonyBuilding building, int x, int z, int baseY, int target, int ring) {
         if (insideOtherBuilding(building, x, z)) {
             return true;
         }
-        // Deep water: fluid at the target and at least one block below.
-        if (com.hycolonies.core.building.TerrainFillPlan.isDeepWater(hasFluid(world, x, target, z), hasFluid(world, x, target - 1, z))) {
+        // Ring 1 always covers the foundation face, even in deep water.
+        // Shallow water (column up to 3) is drained and filled on every ring.
+        int depth = waterColumnDepth(world, x, z, baseY);
+        if (!com.hycolonies.core.building.TerrainFillPlan.skipWater(ring, depth)) {
+            // water is allowed here
+        } else {
             return true;
         }
         ChunkStore chunkStore = world.getChunkStore();
@@ -795,6 +803,21 @@ public class SettlementBuilder {
             }
         }
         return false;
+    }
+
+    /** Consecutive fluid cells in the column, counted from the floor downward. */
+    private int waterColumnDepth(World world, int x, int z, int baseY) {
+        int depth = 0;
+        boolean seen = false;
+        for (int y = baseY; y >= baseY - com.hycolonies.core.building.TerrainFillPlan.MAX_DEPTH; y--) {
+            if (hasFluid(world, x, y, z)) {
+                seen = true;
+                depth++;
+            } else if (seen) {
+                break;
+            }
+        }
+        return depth;
     }
 
     private static boolean isPlayerBuilt(String id) {

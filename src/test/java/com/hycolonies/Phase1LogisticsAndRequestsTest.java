@@ -346,7 +346,7 @@ class Phase1LogisticsAndRequestsTest {
         HyColoniesCommandHandler cmd = new HyColoniesCommandHandler(coord);
         assertTrue(cmd.handleClipboard("build-city").contains("Prancheta"));
         assertTrue(cmd.handleCouriers("build-city").contains("Entregadores"));
-        assertTrue(cmd.handleMinStock("build-city", null, null, null).contains("Estoque Minimo"));
+        assertTrue(cmd.handleMinStock("build-city", null, null, null).contains("Estoque Mínimo"));
 
         // Persistence round-trip preserves requests, courier tasks, and colonist inventories
         String json = ColonyPersistenceCodec.toJson(reg);

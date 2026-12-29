@@ -79,7 +79,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         addSubCommand(new com.hycolonies.hytale.ui.UiScreenCommands.Open(plugin, "menu", "Open the City Cane quick menu.", com.hycolonies.hytale.ui.UiScreenCommands.Screen.CANE));
     }
 
-    /** Admin debug command: instantly build/upgrade buildings with real blueprint blocks and roof rotations. */
+    /** Admin debug command: instantly build/upgrade buildings with real diagram blocks and roof rotations. */
     private static final class DebugBuildSubCommand extends CommandBase {
         private final HyColoniesPlugin plugin;
         private final OptionalArg<String> colonyArg;
@@ -88,7 +88,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         private final OptionalArg<Integer> levelArg;
 
         DebugBuildSubCommand(HyColoniesPlugin plugin) {
-            super("debugbuild", "Admin debug: instantly complete/upgrade colony buildings with real blueprint blocks.");
+            super("debugbuild", "Admin debug: instantly complete/upgrade colony buildings with real diagram blocks.");
             this.plugin = plugin;
             this.colonyArg = withOptionalArg("colony", "Colony id or name", ArgTypes.STRING);
             this.buildingArg = withOptionalArg("building", "Building id or type (e.g. town_hall)", ArgTypes.STRING);
@@ -118,6 +118,10 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                         totalBlocks += plugin.getSettlementBuilder().materializeBuildingOnWorldThread(
                                 world, entry.building(), entry.blueprint(), entry.targetLevel());
                     }
+                    if (res.site() != null) {
+                        com.hycolonies.core.housing.HousingRegistry.reconcile(res.site());
+                        com.hycolonies.core.housing.HousingRegistry.autoAssign(res.site());
+                    }
                     var banners = com.hycolonies.hytale.map.ColonyIdentityRuntime.banners();
                     if (banners != null && res.site() != null) {
                         banners.update(world, res.site());
@@ -126,6 +130,10 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                     context.sendMessage(Message.raw(res.message() + " [" + totalBlocks + " blocos colocados]"));
                 });
             } else {
+                if (res.site() != null) {
+                    com.hycolonies.core.housing.HousingRegistry.reconcile(res.site());
+                    com.hycolonies.core.housing.HousingRegistry.autoAssign(res.site());
+                }
                 plugin.saveRegistryQuietly();
                 context.sendMessage(Message.raw(res.message() + " [sem mundo ativo; salvo no registro]"));
             }
@@ -318,7 +326,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         private final OptionalArg<String> specArg;
 
         FoundSubCommand(HyColoniesPlugin plugin, HyColoniesCommandHandler handler) {
-            super("found", "Found a new player colony at your current coordinates; the Builder raises the Town Hall and Builder's Hut from blueprints.");
+            super("found", "Found a new player colony at your current coordinates; the Builder raises the Town Hall and Builder's Hut from diagramas.");
             this.plugin = plugin;
             this.handler = handler;
             this.nameArg = withRequiredArg("name", "Name of the new colony", ArgTypes.STRING);
@@ -453,6 +461,10 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                     totalBlocks += plugin.getSettlementBuilder().materializeBuildingOnWorldThread(
                             world, entry.building(), entry.blueprint(), entry.targetLevel());
                 }
+                if (res.site() != null) {
+                    com.hycolonies.core.housing.HousingRegistry.reconcile(res.site());
+                    com.hycolonies.core.housing.HousingRegistry.autoAssign(res.site());
+                }
                 var banners = com.hycolonies.hytale.map.ColonyIdentityRuntime.banners();
                 if (banners != null) {
                     banners.update(world, res.site());
@@ -563,7 +575,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
             Optional<CityCaneTier> optTier = CityCaneTier.fromTierNumber(requestedTier);
             if (optTier.isEmpty()) {
                 context.sendMessage(Message.raw(
-                        "[HyColonies] Tier invalido: " + requestedTier + ". Use /hycolonies cane [1|2|3|4]."
+                        "[HyColonies] Tier inválido: " + requestedTier + ". Use /hycolonies cane [1|2|3|4]."
                 ));
                 return;
             }
@@ -576,13 +588,13 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                     InventoryComponent.Storage.getComponentType()
             );
             if (combined == null) {
-                context.sendMessage(Message.raw("[HyColonies] Nao foi possivel acessar seu inventario."));
+                context.sendMessage(Message.raw("[HyColonies] Não foi possivel acessar seu inventario."));
                 return;
             }
             ItemStackTransaction tx = combined.addItemStack(caneStack);
             if (tx != null && tx.succeeded()) {
                 context.sendMessage(Message.raw(
-                        "[HyColonies] Voce recebeu " + tier.getDisplayName()
+                        "[HyColonies] Você recebeu " + tier.getDisplayName()
                                 + " (" + tier.getItemId() + ") — raio " + tier.getMaxRadius()
                                 + "m, altura maxima de camera " + tier.getMaxCameraHeight() + "m."
                 ));
@@ -626,12 +638,12 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         private final OptionalArg<String> variantArg;
 
         PlaceBuildingSubCommand(HyColoniesPlugin plugin, HyColoniesCommandHandler handler) {
-            super("placebuilding", "Place a new building blueprint at your current location.");
+            super("placebuilding", "Place a new building diagrama at your current location.");
             this.plugin = plugin;
             this.handler = handler;
             this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
             this.typeArg = withRequiredArg("type", "TOWN_HALL|HOUSE|BUILDER_HUT|FARM|LUMBER_CAMP|WAREHOUSE", ArgTypes.STRING);
-            this.variantArg = withOptionalArg("variant", "Blueprint variant id", ArgTypes.STRING);
+            this.variantArg = withOptionalArg("variant", "Diagrama variant id", ArgTypes.STRING);
         }
 
         @Override
@@ -653,7 +665,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                 return reg.getBlueprint(t, v).or(() -> java.util.Optional.ofNullable(reg.getDefault(t)));
             });
             if (placeBp.isPresent() && plugin.getSettlementBuilder().isMostlyDeepWater(world, placeBp.get().footprintBounds(x, y, z, 0), y)) {
-                context.sendMessage(Message.raw("[HyColonies] Colocacao bloqueada: a maior parte do footprint esta em agua profunda."));
+                context.sendMessage(Message.raw("[HyColonies] Colocação bloqueada: a maior parte do footprint está em água profunda."));
                 return;
             }
             com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(playerRef);
@@ -814,7 +826,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
             this.handler = handler;
             this.colonyArg = withOptionalArg("colony", "Colony id or name", ArgTypes.STRING);
             addSubCommand(new com.hycolonies.hytale.ui.UiScreenCommands.Open(
-                    plugin, "ui", "Open the Warehouse screen (Armazem).",
+                    plugin, "ui", "Open the Warehouse screen (Armazém).",
                     com.hycolonies.hytale.ui.UiScreenCommands.Screen.WAREHOUSE));
         }
 

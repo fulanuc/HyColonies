@@ -35,7 +35,7 @@ public final class FlagSubCommand extends CommandBase {
         this.textArg = withFlagArg("text", "Print flag details as chat text instead of opening the UI.");
         addSubCommand(new Color());
         addSubCommand(new Emblem());
-        addSubCommand(new com.hycolonies.hytale.ui.UiScreenCommands.Open(plugin, "ui", "Open the colony flag editor (Bandeira da Colonia).", com.hycolonies.hytale.ui.UiScreenCommands.Screen.FLAG));
+        addSubCommand(new com.hycolonies.hytale.ui.UiScreenCommands.Open(plugin, "ui", "Open the colony flag editor (Bandeira da Colônia).", com.hycolonies.hytale.ui.UiScreenCommands.Screen.FLAG));
     }
 
     @Override
@@ -50,7 +50,7 @@ public final class FlagSubCommand extends CommandBase {
         if (context.isPlayer() && !textArg.provided(context)) {
             var site = c != null ? c.resolveColony(colony) : plugin.getCoordinator().getRegistry().findSite(colony == null ? "" : colony);
             if (site.isEmpty()) {
-                context.sendMessage(Message.raw("[HyColonies] Colonia nao encontrada: " + colony));
+                context.sendMessage(Message.raw("[HyColonies] Colônia não encontrada: " + colony));
                 return;
             }
             String siteId = site.get().getId();

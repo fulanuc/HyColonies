@@ -343,13 +343,13 @@ public final class WarehouseStorageService {
 
     private static String buildPlayerNotice(int chests, int stored, int queued) {
         if (queued > 0 && chests <= 0) {
-            return queued + " item(ns) removido(s) guardado(s) no estoque pendente da colonia (construa um Armazem para recebe-los nos baus).";
+            return queued + " item(ns) removido(s) guardado(s) no estoque pendente da colônia (construa um Armazém para recebe-los nos baus).";
         }
         if (queued > 0) {
-            return stored + " item(ns) guardado(s) no Armazem e " + queued + " no estoque pendente (baus do Armazem cheios; evolua ou construa outro Armazem).";
+            return stored + " item(ns) guardado(s) no Armazém e " + queued + " no estoque pendente (baus do Armazém cheios; evolua ou construa outro Armazém).";
         }
         if (stored > 0) {
-            return stored + " item(ns) removido(s) guardado(s) nos baus do Armazem.";
+            return stored + " item(ns) removido(s) guardado(s) nos baus do Armazém.";
         }
         return "";
     }

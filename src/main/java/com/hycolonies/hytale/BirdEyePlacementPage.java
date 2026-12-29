@@ -136,17 +136,17 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
     private void applyState(UICommandBuilder commands) {
         Optional<BirdEyePlacementSession> active = plugin.getBirdEyePlacement().getSessions().get(playerRef.getUuid());
         if (active.isEmpty()) {
-            commands.set("#ColonyNameLabel.Text", "Sessao encerrada");
-            commands.set("#CoordsLabel.Text", "Posicao: -");
-            commands.set("#MetaLabel.Text", "Rotacao: - | Passo: -");
-            commands.set("#StatusLabel.Text", "Nenhuma colocacao ativa");
+            commands.set("#ColonyNameLabel.Text", "Sessão encerrada");
+            commands.set("#CoordsLabel.Text", "Posição: -");
+            commands.set("#MetaLabel.Text", "Rotação: - | Passo: -");
+            commands.set("#StatusLabel.Text", "Nenhuma colocação ativa");
             return;
         }
         BirdEyePlacementSession session = active.get();
         commands.set("#ColonyNameLabel.Text", session.getColonyName() + " (" + session.getSpecialization().name() + ")");
         commands.set(
                 "#CoordsLabel.Text",
-                "Posicao: X " + session.getAnchorX() + ", Y " + session.getAnchorY() + ", Z " + session.getAnchorZ()
+                "Posição: X " + session.getAnchorX() + ", Y " + session.getAnchorY() + ", Z " + session.getAnchorZ()
         );
         String stepUnit = session.getStepSize() == 1 ? "bloco" : "blocos";
         String tierSuffix = session.getCaneTier() != null
@@ -154,11 +154,11 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
                 : "";
         commands.set(
                 "#MetaLabel.Text",
-                "Rotacao: " + session.getRotationDegrees() + " deg  |  Passo: " + session.getStepSize() + " " + stepUnit + tierSuffix
+                "Rotação: " + session.getRotationDegrees() + " deg  |  Passo: " + session.getStepSize() + " " + stepUnit + tierSuffix
         );
         commands.set(
                 "#StatusLabel.Text",
-                session.isValid() ? "Local valido" : session.getValidationMessage()
+                session.isValid() ? "Local válido" : session.getValidationMessage()
         );
         commands.set("#BtnStep.Text", "Passo: " + session.getStepSize());
     }

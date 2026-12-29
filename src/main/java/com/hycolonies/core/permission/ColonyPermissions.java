@@ -215,7 +215,7 @@ public class ColonyPermissions {
     public ChangeResult setPlayerRank(UUID uuid, String name, String rankId) {
         ensureInitialized();
         if (uuid == null) {
-            return ChangeResult.fail("Jogador invalido.");
+            return ChangeResult.fail("Jogador inválido.");
         }
         ColonyRank rank = getRank(rankId);
         if (rank == null) {
@@ -223,11 +223,11 @@ public class ColonyPermissions {
         }
         String key = uuid.toString();
         if (isOwner(uuid) && !ColonyRank.OWNER.equals(rank.getId())) {
-            return ChangeResult.fail("O dono da colonia nao pode ser rebaixado por aqui.");
+            return ChangeResult.fail("O dono da colônia não pode ser rebaixado por aqui.");
         }
         if (ColonyRank.OWNER.equals(rank.getId()) && hasOwner() && !isOwner(uuid)) {
-            return ChangeResult.fail("A colonia ja tem dono (" + (ownerName != null ? ownerName : ownerUuid)
-                    + "). Transferir a posse ainda nao esta disponivel.");
+            return ChangeResult.fail("A colônia já tem dono (" + (ownerName != null ? ownerName : ownerUuid)
+                    + "). Transferir a posse ainda não está disponível.");
         }
         PlayerEntry e = players.get(key);
         String before = e != null ? e.getRankId() : ColonyRank.NEUTRAL;
@@ -252,15 +252,15 @@ public class ColonyPermissions {
         ensureInitialized();
         Optional<PlayerEntry> opt = findPlayer(nameOrUuid);
         if (opt.isEmpty()) {
-            return ChangeResult.fail("Jogador nao encontrado nas permissoes: " + nameOrUuid);
+            return ChangeResult.fail("Jogador não encontrado nas permissões: " + nameOrUuid);
         }
         PlayerEntry e = opt.get();
         if (ownerUuid != null && ownerUuid.equalsIgnoreCase(e.getUuid())) {
-            return ChangeResult.fail("O dono da colonia nao pode ser removido.");
+            return ChangeResult.fail("O dono da colônia não pode ser removido.");
         }
         players.remove(e.getUuid());
         String who = e.getName() != null ? e.getName() : e.getUuid();
-        return ChangeResult.ok(who + " removido das permissoes (volta a ser " + rankLabel(ColonyRank.NEUTRAL) + ").");
+        return ChangeResult.ok(who + " removido das permissões (volta a ser " + rankLabel(ColonyRank.NEUTRAL) + ").");
     }
 
     public ChangeResult setRankAction(String rankId, ColonyAction action, boolean allow) {
@@ -273,7 +273,7 @@ public class ColonyPermissions {
             return ChangeResult.fail("Acao desconhecida.");
         }
         if (ColonyRank.OWNER.equals(rank.getId()) && action == ColonyAction.MANAGE_PERMISSIONS && !allow) {
-            return ChangeResult.fail("O Dono sempre pode gerenciar permissoes.");
+            return ChangeResult.fail("O Dono sempre pode gerenciar permissões.");
         }
         rank.setAllowed(action, allow);
         return ChangeResult.ok("Cargo " + rankLabel(rank.getId()) + ": " + action.getDisplayName()
@@ -285,16 +285,16 @@ public class ColonyPermissions {
         ensureInitialized();
         String id = ColonyRank.normalizeId(rankId);
         if (id == null || id.isBlank() || !id.matches("[A-Z0-9_]{2,24}")) {
-            return ChangeResult.fail("Nome de cargo invalido (use 2-24 letras, numeros ou _).");
+            return ChangeResult.fail("Nome de cargo inválido (use 2-24 letras, numeros ou _).");
         }
         if (ranks.containsKey(id)) {
-            return ChangeResult.fail("O cargo " + id + " ja existe.");
+            return ChangeResult.fail("O cargo " + id + " já existe.");
         }
         ColonyRank neutral = ranks.get(ColonyRank.NEUTRAL);
         ColonyRank custom = new ColonyRank(id, rankId.trim(), false, false,
                 neutral != null ? neutral.getAllowedActions() : Set.of());
         ranks.put(id, custom);
-        return ChangeResult.ok("Cargo personalizado " + id + " criado (comeca com as permissoes de Neutro).");
+        return ChangeResult.ok("Cargo personalizado " + id + " criado (comeca com as permissões de Neutro).");
     }
 
     public ChangeResult removeCustomRank(String rankId) {
@@ -304,7 +304,7 @@ public class ColonyPermissions {
             return ChangeResult.fail("Cargo desconhecido: " + rankId);
         }
         if (rank.isBuiltIn()) {
-            return ChangeResult.fail("Cargos padrao nao podem ser removidos.");
+            return ChangeResult.fail("Cargos padrao não podem ser removidos.");
         }
         ranks.remove(rank.getId());
         for (PlayerEntry e : players.values()) {

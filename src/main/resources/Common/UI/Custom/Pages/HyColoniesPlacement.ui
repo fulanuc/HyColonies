@@ -13,13 +13,13 @@ Group #HyColoniesPlacementPanel {
     Padding: (Horizontal: 8, Vertical: 4);
 
     Label #Title {
-      Text: "Posicionar Colonia";
+      Text: "Posicionar Colônia";
       Anchor: (Height: 24);
       Style: (FontSize: 17, TextColor: #f5d07a, HorizontalAlignment: Center, RenderBold: true);
     }
 
     Label #ColonyNameLabel {
-      Text: "Colonia";
+      Text: "Colônia";
       Anchor: (Height: 18);
       Style: (FontSize: 12, TextColor: #c4d1e0, HorizontalAlignment: Center);
     }
@@ -46,7 +46,7 @@ Group #HyColoniesPlacementPanel {
     }
 
     Label #StatusLabel {
-      Text: "Local valido";
+      Text: "Local válido";
       Anchor: (Height: 18);
       Style: (FontSize: 12, TextColor: #8fcb6b);
     }
@@ -144,7 +144,7 @@ Group #HyColoniesPlacementPanel {
   Group { Anchor: (Height: 8); }
 
   Label #FooterHint {
-    Text: "Verde = valido | Vermelho = invalido";
+    Text: "Verde = válido | Vermelho = inválido";
     Anchor: (Height: 18);
     Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
   }

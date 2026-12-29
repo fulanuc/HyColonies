@@ -20,6 +20,19 @@ public final class TerrainFillPlan {
         return fluidAtTarget && fluidBelow;
     }
 
+    public static final int SHALLOW_WATER_MAX = 3;
+
+    /**
+     * Water blocks the embankment only past the foundation face and only when the column is deeper than 3.
+     * Ring 1 beside the footprint is always filled so the stone face is covered.
+     */
+    public static boolean skipWater(int ring, int waterDepth) {
+        if (ring <= 1) {
+            return false;
+        }
+        return waterDepth > SHALLOW_WATER_MAX;
+    }
+
     /** Entrance stairs stay only where the embankment does not already reach the step. */
     public static boolean needsEntranceStep(boolean embankmentReachesStep) {
         return !embankmentReachesStep;

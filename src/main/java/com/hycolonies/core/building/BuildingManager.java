@@ -154,10 +154,10 @@ public final class BuildingManager {
             long currentDay
     ) {
         if (site == null || type == null) {
-            return ActionResult.fail("Colonia ou tipo de predio invalido.");
+            return ActionResult.fail("Colônia ou tipo de prédio inválido.");
         }
         if (type.isUniquePerColony() && site.findTownHall().isPresent()) {
-            return ActionResult.fail("Esta colonia ja possui uma " + type.getDisplayName() + ".");
+            return ActionResult.fail("Esta colônia já possui uma " + type.getDisplayName() + ".");
         }
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
         BuildingBlueprint bp = bpReg.getBlueprint(type, variantId).orElse(bpReg.getDefault(type));
@@ -166,7 +166,7 @@ public final class BuildingManager {
         Optional<ColonyBuilding> overlap = findOverlappingBuilding(site, candidateBox, null);
         if (overlap.isPresent()) {
             ColonyBuilding other = overlap.get();
-            return ActionResult.fail("Area reservada ocupada por " + other.getType().getDisplayName()
+            return ActionResult.fail("Área reservada ocupada por " + other.getType().getDisplayName()
                     + " (" + other.getId() + ", espaco final " + other.getFootprintWidth() + "x" + other.getFootprintDepth() + ").");
         }
 
@@ -316,18 +316,18 @@ public final class BuildingManager {
             long currentDay
     ) {
         if (site == null || buildingId == null) {
-            return ActionResult.fail("Colonia ou predio invalido.");
+            return ActionResult.fail("Colônia ou prédio inválido.");
         }
         Optional<ColonyBuilding> opt = site.findBuilding(buildingId);
         if (opt.isEmpty()) {
-            return ActionResult.fail("Predio nao encontrado: " + buildingId);
+            return ActionResult.fail("Prédio não encontrado: " + buildingId);
         }
         ColonyBuilding building = opt.get();
         if (building.getLevel() >= BuildingType.MAX_LEVEL) {
-            return ActionResult.fail(building.getType().getDisplayName() + " ja esta no nivel maximo (4).");
+            return ActionResult.fail(building.getType().getDisplayName() + " já está no nível máximo (4).");
         }
         if (site.getBuildOrderQueue().getActiveOrderForBuilding(building.getId()).isPresent()) {
-            return ActionResult.fail(building.getType().getDisplayName() + " ja possui uma ordem de obra em andamento.");
+            return ActionResult.fail(building.getType().getDisplayName() + " já possui uma ordem de obra em andamento.");
         }
 
         int nextLevel = building.getLevel() + 1;
@@ -336,8 +336,8 @@ public final class BuildingManager {
         if (building.getType() == BuildingType.TOWN_HALL) {
             if (heldCaneTier < nextLevel) {
                 return ActionResult.fail(
-                        "Upgrade da Prefeitura para nivel " + nextLevel + " exige uma City Cane Tier " + nextLevel
-                                + " (ou superior). Segure a City Cane Tier " + nextLevel + " na mao."
+                        "Upgrade da Prefeitura para nível " + nextLevel + " exige uma City Cane Tier " + nextLevel
+                                + " (ou superior). Segure a City Cane Tier " + nextLevel + " na mão."
                 );
             }
         } else {
@@ -345,7 +345,7 @@ public final class BuildingManager {
             int thLevel = site.getTownHallLevel();
             if (nextLevel > thLevel) {
                 return ActionResult.fail(
-                        building.getType().getDisplayName() + " nao pode passar do nivel da Prefeitura (atual: Nv "
+                        building.getType().getDisplayName() + " não pode passar do nível da Prefeitura (atual: Nv "
                                 + thLevel + "). Evolua a Prefeitura primeiro."
                 );
             }
@@ -354,7 +354,7 @@ public final class BuildingManager {
         // Rule 3: Hidden NPC growth ceiling
         if (governor != null && registry != null
                 && !governor.canUpgradeNpcBuilding(registry, site, building.getType(), nextLevel)) {
-            return ActionResult.fail("Colonia NPC estagnada pelo teto de crescimento.");
+            return ActionResult.fail("Colônia NPC estagnada pelo teto de crescimento.");
         }
 
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
@@ -420,18 +420,18 @@ public final class BuildingManager {
      */
     public static ActionResult requestRepair(ColonySite site, String buildingId, long currentDay) {
         if (site == null || buildingId == null) {
-            return ActionResult.fail("Colonia ou predio invalido.");
+            return ActionResult.fail("Colônia ou prédio inválido.");
         }
         Optional<ColonyBuilding> opt = site.findBuilding(buildingId);
         if (opt.isEmpty()) {
-            return ActionResult.fail("Predio nao encontrado: " + buildingId);
+            return ActionResult.fail("Prédio não encontrado: " + buildingId);
         }
         ColonyBuilding building = opt.get();
         if (building.getLevel() <= 0) {
-            return ActionResult.fail("Predio ainda nao foi construido.");
+            return ActionResult.fail("Prédio ainda não foi construido.");
         }
         if (site.getBuildOrderQueue().getActiveOrderForBuilding(building.getId()).isPresent()) {
-            return ActionResult.fail("Predio ja possui uma ordem ativa.");
+            return ActionResult.fail("Prédio já possui uma ordem ativa.");
         }
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
         BuildingBlueprint bp = bpReg.getBlueprint(building.getType(), building.getVariantId())
@@ -789,19 +789,19 @@ public final class BuildingManager {
      */
     public static ActionResult queueRepairOrder(ColonySite site, String buildingId, long currentDay) {
         if (site == null || buildingId == null || buildingId.isBlank()) {
-            return ActionResult.fail("Colonia ou predio invalido.");
+            return ActionResult.fail("Colônia ou prédio inválido.");
         }
         Optional<ColonyBuilding> opt = site.findBuilding(buildingId);
         if (opt.isEmpty()) {
-            return ActionResult.fail("Predio nao encontrado: " + buildingId);
+            return ActionResult.fail("Prédio não encontrado: " + buildingId);
         }
         ColonyBuilding building = opt.get();
         if (building.getLevel() <= 0) {
-            return ActionResult.fail("Predio ainda nao foi construido.");
+            return ActionResult.fail("Prédio ainda não foi construido.");
         }
         for (BuildOrder existing : site.getBuildOrderQueue().getOrders()) {
             if (!existing.isCompleted() && building.getId().equals(existing.getBuildingId())) {
-                return ActionResult.fail("Ja existe uma ordem ativa para este predio.");
+                return ActionResult.fail("Ja existe uma ordem ativa para este prédio.");
             }
         }
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
@@ -832,20 +832,20 @@ public final class BuildingManager {
      */
     public static ActionResult queueDeconstructOrder(ColonySite site, String buildingId, long currentDay) {
         if (site == null || buildingId == null || buildingId.isBlank()) {
-            return ActionResult.fail("Colonia ou predio invalido.");
+            return ActionResult.fail("Colônia ou prédio inválido.");
         }
         Optional<ColonyBuilding> opt = site.findBuilding(buildingId);
         if (opt.isEmpty()) {
-            return ActionResult.fail("Predio nao encontrado: " + buildingId);
+            return ActionResult.fail("Prédio não encontrado: " + buildingId);
         }
         ColonyBuilding building = opt.get();
         if (building.getLevel() <= 0) {
             site.removeBuilding(building.getId());
-            return ActionResult.ok("Predio planejado removido.", building, null);
+            return ActionResult.ok("Prédio planejado removido.", building, null);
         }
         for (BuildOrder existing : site.getBuildOrderQueue().getOrders()) {
             if (!existing.isCompleted() && building.getId().equals(existing.getBuildingId())) {
-                return ActionResult.fail("Ja existe uma ordem ativa para este predio.");
+                return ActionResult.fail("Ja existe uma ordem ativa para este prédio.");
             }
         }
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
@@ -877,7 +877,7 @@ public final class BuildingManager {
         building.setState(ColonyBuilding.State.DECONSTRUCTING);
         site.getBuildOrderQueue().enqueue(order);
         return ActionResult.ok("Ordem de desconstrucao criada para " + building.getType().getDisplayName()
-                + " (" + order.getPendingRemovals().size() + " blocos serao devolvidos ao Armazem).",
+                + " (" + order.getPendingRemovals().size() + " blocos serão devolvidos ao Armazém).",
                 building, order);
     }
 
@@ -927,7 +927,7 @@ public final class BuildingManager {
 
     public static ActionResult assignResident(ColonySite site, String houseId, String colonistId) {
         String msg = com.hycolonies.core.housing.HousingRegistry.assign(site, houseId, colonistId, true);
-        boolean ok = msg.contains("mudou-se") || msg.contains("ja mora");
+        boolean ok = msg.contains("mudou-se") || msg.contains("já mora");
         ColonyBuilding house = site.findBuilding(houseId).orElse(null);
         return ok ? ActionResult.ok(msg, house, null) : ActionResult.fail(msg);
     }
@@ -944,18 +944,18 @@ public final class BuildingManager {
         Optional<ColonyBuilding> optB = site.findBuilding(buildingId);
         Optional<ColonistRecord> optCol = site.findColonist(colonistId);
         if (optB.isEmpty() || optCol.isEmpty()) {
-            return ActionResult.fail("Predio ou colono nao encontrado.");
+            return ActionResult.fail("Prédio ou colono não encontrado.");
         }
         ColonyBuilding building = optB.get();
         ColonistRecord col = optCol.get();
         if (!building.getType().isWorkBuilding()) {
-            return ActionResult.fail(building.getType().getDisplayName() + " nao possui vagas de trabalho.");
+            return ActionResult.fail(building.getType().getDisplayName() + " não possui vagas de trabalho.");
         }
         if (building.getLevel() <= 0) {
-            return ActionResult.fail("Predio ainda em construcao.");
+            return ActionResult.fail("Prédio ainda em construção.");
         }
         if (building.getWorkerColonistIds().contains(col.getId())) {
-            return ActionResult.ok(col.getName() + " ja trabalha em " + building.getId() + ".", building, null);
+            return ActionResult.ok(col.getName() + " já trabalha em " + building.getId() + ".", building, null);
         }
         if (building.getRemainingWorkerSlots() <= 0) {
             return ActionResult.fail("Sem vagas em " + building.getType().getDisplayName()
@@ -979,7 +979,7 @@ public final class BuildingManager {
     public static ActionResult fireWorker(ColonySite site, String colonistId) {
         Optional<ColonistRecord> optCol = site.findColonist(colonistId);
         if (optCol.isEmpty()) {
-            return ActionResult.fail("Colono nao encontrado: " + colonistId);
+            return ActionResult.fail("Colono não encontrado: " + colonistId);
         }
         ColonistRecord col = optCol.get();
         for (ColonyBuilding b : site.getBuildings()) {
@@ -1141,7 +1141,7 @@ public final class BuildingManager {
         BuildingBlueprint bp = bpReg.getBlueprint(building.getType(), building.getVariantId())
                 .orElse(bpReg.getDefault(building.getType()));
         StringBuilder sb = new StringBuilder();
-        sb.append("Proximo nivel (Nv ").append(next).append("): ");
+        sb.append("Próximo nível (Nv ").append(next).append("): ");
         if (building.getType() == BuildingType.TOWN_HALL) {
             sb.append("City Cane Tier ").append(next).append(" | ");
         } else {

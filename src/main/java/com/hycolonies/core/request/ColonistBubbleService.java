@@ -41,7 +41,7 @@ public final class ColonistBubbleService {
                 if (courierTask.getPhase() == CourierTaskState.Phase.WALKING_TO_WAREHOUSE) {
                     colonist.setActiveBubble(new ColonistBubble(
                             ColonistBubble.Kind.CARRYING_DELIVERY,
-                            "Buscando no Armazem",
+                            "Buscando no Armazém",
                             courierTask.getRequestId()
                     ));
                     continue;

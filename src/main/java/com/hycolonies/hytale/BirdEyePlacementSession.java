@@ -49,6 +49,10 @@ public final class BirdEyePlacementSession {
     private int rotationSteps;
     private float currentCameraHeight;
     private String validationMessage;
+    private String buildingColonyId;
+    private String buildingType;
+    private String buildingVariant;
+    private boolean buildingMirrored;
 
     public BirdEyePlacementSession(
             UUID playerId,
@@ -102,6 +106,22 @@ public final class BirdEyePlacementSession {
         this.currentCameraHeight = this.maxCameraHeight;
         this.validationMessage = null;
     }
+
+    public void setBuildingPlacement(String colonyId, String type, String variant, boolean mirrored) {
+        this.buildingColonyId = colonyId;
+        this.buildingType = type;
+        this.buildingVariant = variant;
+        this.buildingMirrored = mirrored;
+    }
+
+    public boolean isBuildingPlacement() {
+        return buildingType != null;
+    }
+
+    public String getBuildingColonyId() { return buildingColonyId; }
+    public String getBuildingType() { return buildingType; }
+    public String getBuildingVariant() { return buildingVariant; }
+    public boolean isBuildingMirrored() { return buildingMirrored; }
 
     public UUID getPlayerId() {
         return playerId;

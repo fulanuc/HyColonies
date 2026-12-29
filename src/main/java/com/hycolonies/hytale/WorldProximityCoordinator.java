@@ -403,7 +403,7 @@ public class WorldProximityCoordinator {
                             if (flushed.storedInWarehouse() > 0) {
                                 mutated = true;
                                 String fMsg = "[HyColonies] " + flushed.storedInWarehouse()
-                                        + " item(ns) do estoque pendente foram guardados nos baus do Armazem de "
+                                        + " item(ns) do estoque pendente foram guardados nos baus do Armazém de "
                                         + site.getName() + ".";
                                 for (PlayerRef p : nearby) {
                                     p.sendMessage(Message.raw(fMsg));

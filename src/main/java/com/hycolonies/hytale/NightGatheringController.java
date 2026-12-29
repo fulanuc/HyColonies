@@ -195,7 +195,7 @@ public class NightGatheringController {
         if (rejected.isEmpty()) {
             return kept;
         }
-        List<double[]> fallback = com.hycolonies.core.colonist.GatheringGround.fallbackSpots(probe, site, fire[1]);
+        List<double[]> fallback = com.hycolonies.core.colonist.GatheringGround.fallbackSpots(probe, site, fire[0], fire[1], fire[2]);
         int fi = 0;
         for (NightGatheringPlanner.GatheringSlot slot : rejected) {
             if (fi >= fallback.size()) {

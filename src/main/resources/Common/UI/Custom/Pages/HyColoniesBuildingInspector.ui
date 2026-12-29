@@ -13,13 +13,13 @@ Group {
     Padding: (Horizontal: 14, Vertical: 4);
 
     Label #BldTitle {
-      Text: "Predio — Nivel 1/4";
+      Text: "Prédio — Nível 1/4";
       Anchor: (Height: 30);
       Style: $T.@TitleLabelStyle;
     }
 
     Label #BldSubtitle {
-      Text: "Planta | Posicao | Area reservada";
+      Text: "Planta | Posição | Área reservada";
       Anchor: (Height: 22);
       Style: $T.@SubtitleLabelStyle;
     }
@@ -39,7 +39,7 @@ Group {
     Group { Anchor: (Width: 10); }
 
     $T.@ButtonGold #BtnUpgrade {
-      @Text = "Evoluir Predio";
+      @Text = "Evoluir Prédio";
       Anchor: (Width: 180, Height: 34);
     }
 
@@ -53,7 +53,7 @@ Group {
     Group { Anchor: (Width: 10); }
 
     $T.@ButtonSecondary #BtnFlashFinal {
-      @Text = "Ver Nivel Final";
+      @Text = "Ver Nível Final";
       Anchor: (Width: 160, Height: 34);
     }
 
@@ -74,7 +74,7 @@ Group {
     Padding: (Horizontal: 14, Vertical: 8);
 
     Label #RequirementsText {
-      Text: "Proximo nivel: requisitos";
+      Text: "Próximo nível: requisitos";
       Anchor: (Height: 24);
       Style: (FontSize: 13, TextColor: #8fd3fe);
     }

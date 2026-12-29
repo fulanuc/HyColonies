@@ -122,7 +122,7 @@ public class ColonistListPage extends InteractiveCustomUIPage<ColonistListPage.L
         commands.clear("#ColonistRows");
 
         if (siteOpt.isEmpty()) {
-            commands.set("#ListTitle.Text", "Colonia nao encontrada");
+            commands.set("#ListTitle.Text", "Colônia não encontrada");
             commands.set("#ListSummary.Text", "ID: " + colonyId);
             commands.set("#EmptyLabel.Visible", true);
             return;

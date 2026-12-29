@@ -159,7 +159,7 @@ class BuildingSystemTest {
         // House at (8, 64, 0) has 9x9 footprint (4..12) which overlaps Town Hall's +4..+6
         BuildingManager.ActionResult overlap = BuildingManager.placeBuilding(site, BuildingType.HOUSE, "cottage", 8, 64, 0, 0, false, 0L);
         assertFalse(overlap.success());
-        assertTrue(overlap.message().contains("Area reservada ocupada"));
+        assertTrue(overlap.message().contains("Área reservada ocupada"));
 
         // House at (12, 64, 0) has footprint (8..16) -> clean, no overlap!
         BuildingManager.ActionResult clean = BuildingManager.placeBuilding(site, BuildingType.HOUSE, "cottage", 12, 64, 0, 0, false, 0L);

@@ -150,7 +150,7 @@ public class ColonistInspectorPage extends InteractiveCustomUIPage<ColonistInspe
         Optional<ColonySite> siteOpt = plugin.getCoordinator().getRegistry().findSite(colonyId);
         Optional<ColonistRecord> colonistOpt = siteOpt.flatMap(s -> s.findColonist(colonistId));
         if (siteOpt.isEmpty() || colonistOpt.isEmpty()) {
-            commands.set("#InspectorTitle.Text", "Colono nao encontrado");
+            commands.set("#InspectorTitle.Text", "Colono não encontrado");
             commands.set("#InspectorSubtitle.Text", "ID: " + colonistId);
             return;
         }
@@ -164,7 +164,7 @@ public class ColonistInspectorPage extends InteractiveCustomUIPage<ColonistInspe
         commands.set("#InspectorTitle.Text", c.getName());
         commands.set("#InspectorSubtitle.Text", String.format(
                 Locale.US,
-                "%s | %s | Nivel Geral: %d | Media 11 Skills: %.1f",
+                "%s | %s | Nível Geral: %d | Media 11 Skills: %.1f",
                 ColonistRecord.roleDisplayName(c.getRole()),
                 site.getName(),
                 c.getOverallLevel(),
@@ -190,21 +190,21 @@ public class ColonistInspectorPage extends InteractiveCustomUIPage<ColonistInspe
         ));
         commands.set("#GenIdentityLine2.Text", String.format(
                 Locale.US,
-                "Colonia: %s (%s) | Funcao: %s",
+                "Colônia: %s (%s) | Funcao: %s",
                 site.getName(),
                 site.getSpecialization().name(),
                 ColonistRecord.roleDisplayName(c.getRole())
         ));
         commands.set("#GenLevelsLine1.Text", String.format(
                 Locale.US,
-                "Nivel Geral: %d | Media das 11 Skills: %.2f | Inteligencia: Nv %d",
+                "Nível Geral: %d | Media das 11 Skills: %.2f | Inteligencia: Nv %d",
                 c.getOverallLevel(),
                 c.getAverageSkillLevel(),
                 c.getSkillLevel(ColonistSkill.INTELLIGENCE)
         ));
         commands.set("#GenLevelsLine2.Text", String.format(
                 Locale.US,
-                "Moradia Nv %d -> Teto de Skill: Nv %d | Predio de Trabalho: Nv %d",
+                "Moradia Nv %d -> Teto de Skill: Nv %d | Prédio de Trabalho: Nv %d",
                 c.getHousingLevel(),
                 cap,
                 c.getWorkBuildingLevel()
@@ -250,7 +250,7 @@ public class ColonistInspectorPage extends InteractiveCustomUIPage<ColonistInspe
         // Tab: Trabalho
         commands.set("#WorkRoleLine1.Text", String.format(
                 Locale.US,
-                "Funcao: %s (%s) | Nivel do Predio: %d",
+                "Funcao: %s (%s) | Nível do Prédio: %d",
                 ColonistRecord.roleDisplayName(c.getRole()),
                 c.getRole().name(),
                 c.getWorkBuildingLevel()
@@ -291,7 +291,7 @@ public class ColonistInspectorPage extends InteractiveCustomUIPage<ColonistInspe
         int intBonusPct = c.getSkillLevel(ColonistSkill.INTELLIGENCE);
         commands.set("#WorkMultLine1.Text", String.format(
                 Locale.US,
-                "Bonus de Predios (Trabalho + Moradia): +%d%% XP",
+                "Bonus de Prédios (Trabalho + Moradia): +%d%% XP",
                 bldBonusPct
         ));
         commands.set("#WorkMultLine2.Text", String.format(

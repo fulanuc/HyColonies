@@ -13,13 +13,13 @@ Group {
     Padding: (Horizontal: 14, Vertical: 4);
 
     Label #FlagTitle {
-      Text: "Bandeira da Colonia";
+      Text: "Bandeira da Colônia";
       Anchor: (Height: 30);
       Style: $T.@TitleLabelStyle;
     }
 
     Label #FlagSummary {
-      Text: "Personalize o estandarte da Prefeitura e dos predios";
+      Text: "Personalize o estandarte da Prefeitura e dos prédios";
       Anchor: (Height: 22);
       Style: $T.@SubtitleLabelStyle;
     }
@@ -56,7 +56,7 @@ Group {
       Group { Anchor: (Height: 6); }
 
       Label #ColorHeader {
-        Text: "2. Cor da colonia (pano do estandarte)";
+        Text: "2. Cor da colônia (pano do estandarte)";
         Anchor: (Height: 24);
         Style: $T.@SectionLabelStyle;
       }

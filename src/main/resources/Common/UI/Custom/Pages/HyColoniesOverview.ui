@@ -13,13 +13,13 @@ Group {
     Padding: (Horizontal: 14, Vertical: 4);
 
     Label #Title {
-      Text: "HyColonies — Mundo Vivo de Colonias";
+      Text: "HyColonies — Mundo Vivo de Colônias";
       Anchor: (Height: 32);
       Style: $T.@TitleLabelStyle;
     }
 
     Label #Summary {
-      Text: "Dia 0 | Colonias: 0 | Caravanas: 0 | Tesouro Total: 0 HyCoins";
+      Text: "Dia 0 | Colônias: 0 | Caravanas: 0 | Tesouro Total: 0 HyCoins";
       Anchor: (Height: 22);
       Style: $T.@SubtitleLabelStyle;
     }
@@ -45,7 +45,7 @@ Group {
       Padding: (Horizontal: 10, Vertical: 6);
 
       Label #KpiPopulationLabel {
-        Text: "Populacao / Vagas";
+        Text: "População / Vagas";
         Anchor: (Height: 20);
         Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
       }
@@ -66,7 +66,7 @@ Group {
       Padding: (Horizontal: 10, Vertical: 6);
 
       Label #KpiBuildingsLabel {
-        Text: "Predios ativos / em obra";
+        Text: "Prédios ativos / em obra";
         Anchor: (Height: 20);
         Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
       }
@@ -161,7 +161,7 @@ Group {
     LayoutMode: Left;
 
     $T.@ButtonPrimary #BtnBirdEyePlace {
-      @Text = "Visao Aerea: Fundar Colonia";
+      @Text = "Visão Aérea: Fundar Colônia";
       Anchor: (Width: 320, Height: 34);
     }
 
@@ -191,13 +191,13 @@ Group {
     Padding: (Horizontal: 12, Vertical: 8);
 
     Label #Row0Text {
-      Text: "Nenhuma colonia registrada ainda.";
+      Text: "Nenhuma colônia registrada ainda.";
       Anchor: (Width: 386, Height: 36);
       Style: (FontSize: 13, TextColor: #f2f5f9, VerticalAlignment: Center);
     }
 
     $T.@ButtonPrimary #BtnBuildings0 {
-      @Text = "Predios";
+      @Text = "Prédios";
       Anchor: (Width: 100, Height: 34);
     }
 
@@ -231,7 +231,7 @@ Group {
     }
 
     $T.@ButtonPrimary #BtnBuildings1 {
-      @Text = "Predios";
+      @Text = "Prédios";
       Anchor: (Width: 100, Height: 34);
     }
 
@@ -265,7 +265,7 @@ Group {
     }
 
     $T.@ButtonPrimary #BtnBuildings2 {
-      @Text = "Predios";
+      @Text = "Prédios";
       Anchor: (Width: 100, Height: 34);
     }
 
@@ -299,7 +299,7 @@ Group {
     }
 
     $T.@ButtonPrimary #BtnBuildings3 {
-      @Text = "Predios";
+      @Text = "Prédios";
       Anchor: (Width: 100, Height: 34);
     }
 
@@ -333,7 +333,7 @@ Group {
     }
 
     $T.@ButtonPrimary #BtnBuildings4 {
-      @Text = "Predios";
+      @Text = "Prédios";
       Anchor: (Width: 100, Height: 34);
     }
 
@@ -355,7 +355,7 @@ Group {
   Group { Anchor: (Height: 10); }
 
   Label #StatusFooter {
-    Text: "Dica: use /hycolonies tp <id> ou clique em 'Ir' para visitar qualquer colonia.";
+    Text: "Dica: use /hycolonies tp <id> ou clique em 'Ir' para visitar qualquer colônia.";
     Anchor: (Height: 22);
     Style: (FontSize: 12, TextColor: #8e9fb3, HorizontalAlignment: Center);
   }

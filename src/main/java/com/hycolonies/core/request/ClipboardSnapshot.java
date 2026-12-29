@@ -184,7 +184,7 @@ public record ClipboardSnapshot(
                 }
             }
         } else {
-            sb.append("\n[Obra Atual] Nenhuma ordem de construcao ativa.\n");
+            sb.append("\n[Obra Atual] Nenhuma ordem de construção ativa.\n");
         }
         return sb.toString().trim();
     }

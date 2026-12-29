@@ -77,10 +77,10 @@ public final class ReservedAreaPlaceBlockSystem extends EntityEventSystem<Entity
                             DisplayDebugBuildingPreviewRenderer.DEFAULT_FLASH_SECONDS
                     );
                     playerRef.sendMessage(Message.raw(
-                            "[HyColonies] Area reservada para " + building.getType().getDisplayName()
+                            "[HyColonies] Área reservada para " + building.getType().getDisplayName()
                                     + " (" + building.getId() + ", tamanho final "
                                     + building.getFootprintWidth() + "x" + building.getFootprintDepth()
-                                    + "). Qualquer bloco ou movel colocado aqui sera removido pelo Construtor durante a evolucao e guardado nos baus do Armazem (nada se perde)."
+                                    + "). Qualquer bloco ou movel colocado aqui será removido pelo Construtor durante a evolucao e guardado nos baus do Armazém (nada se perde)."
                     ));
                 }
                 return;

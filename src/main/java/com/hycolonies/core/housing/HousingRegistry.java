@@ -285,13 +285,13 @@ public final class HousingRegistry {
         ColonyBuilding house = site.findBuilding(houseId).orElse(null);
         ColonistRecord c = site.findColonist(colonistId).orElse(null);
         if (house == null || c == null) {
-            return "Casa ou colono nao encontrado.";
+            return "Casa ou colono não encontrado.";
         }
         if (capacity(house) <= 0) {
-            return "A casa ainda nao terminou de ser construida.";
+            return "A casa ainda não terminou de ser construida.";
         }
         if (house.getId().equals(c.getHomeBuildingId()) && house.getResidentColonistIds().contains(c.getId())) {
-            return c.getName() + " ja mora em " + house.getId() + ".";
+            return c.getName() + " já mora em " + house.getId() + ".";
         }
         boolean housedElsewhere = readyHouse(site, c.getHomeBuildingId());
         if (housedElsewhere && !moveFromOtherHouse) {
@@ -313,7 +313,7 @@ public final class HousingRegistry {
     public static String unassign(ColonySite site, String colonistId, String actor) {
         ColonistRecord c = site.findColonist(colonistId).orElse(null);
         if (c == null) {
-            return "Colono nao encontrado.";
+            return "Colono não encontrado.";
         }
         String prev = c.getHomeBuildingId();
         removeFromAll(site, c.getId());
