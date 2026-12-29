@@ -158,6 +158,24 @@ public final class BirdEyePlacementController {
 
         ColonySpecialization spec = parseSpecialization(specializationRaw);
         double[] playerPos = readPlayerPosition(ref, store);
+        {
+            // Town Hall permissions: founding/placing with the City Cane inside another player colony's area.
+            int bx = (int) Math.floor(playerPos[0]);
+            int bz = (int) Math.floor(playerPos[2]);
+            for (com.hycolonies.core.ColonySite other : plugin.getCoordinator().getRegistry().getSites()) {
+                if (com.hycolonies.core.permission.PermissionService.isEnforced(other)
+                        && com.hycolonies.core.permission.PermissionService.isInsideColonyArea(other, bx, bz)) {
+                    com.hycolonies.core.permission.PermissionService.Decision d =
+                            com.hycolonies.core.permission.PermissionService.check(other,
+                                    com.hycolonies.core.permission.PermissionService.Actor.player(playerRef.getUuid(), playerRef.getUsername()),
+                                    com.hycolonies.core.permission.ColonyAction.USE_CITY_CANE);
+                    if (!d.allowed()) {
+                        playerRef.sendMessage(Message.raw("[HyColonies] " + d.reason()));
+                        return;
+                    }
+                }
+            }
+        }
         int startX = (int) Math.floor(playerPos[0]);
         int fallbackY = (int) Math.floor(playerPos[1]);
         int startZ = (int) Math.floor(playerPos[2]);
@@ -351,6 +369,7 @@ public final class BirdEyePlacementController {
                     session.getSpecialization()
             );
         }
+        com.hycolonies.hytale.permission.GovernanceCommandSupport.recordFounder(created.getName(), playerRef);
         plugin.materializeColonyNow(world, created, false);
         plugin.saveRegistryQuietly();
 

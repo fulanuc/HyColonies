@@ -170,6 +170,12 @@ public class ColonistListPage extends InteractiveCustomUIPage<ColonistListPage.L
                     c.getSaturation(),
                     liveTag
             ));
+            int health = com.hycolonies.core.ui.ColonyUiData.healthPct(c);
+            int mood = com.hycolonies.core.ui.ColonyUiData.moodPct(c);
+            commands.set(rowPrefix + " #HealthBar.Value", (float) (health / 100.0));
+            commands.set(rowPrefix + " #HealthText.Text", health + "%");
+            commands.set(rowPrefix + " #MoodBar.Value", (float) (mood / 100.0));
+            commands.set(rowPrefix + " #MoodText.Text", mood + "%");
             events.addEventBinding(
                     CustomUIEventBindingType.Activating,
                     rowPrefix + " #BtnInspect",

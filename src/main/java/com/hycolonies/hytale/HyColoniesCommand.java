@@ -1,6 +1,7 @@
 package com.hycolonies.hytale;
 
 import com.hycolonies.core.ColonySite;
+import com.hycolonies.hytale.preview.CityCanePlanningTracker;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
@@ -11,6 +12,7 @@ import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer;
 import com.hypixel.hytale.server.core.inventory.transaction.ItemStackTransaction;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.arguments.system.DefaultArg;
+import com.hypixel.hytale.server.core.command.system.arguments.system.FlagArg;
 import com.hypixel.hytale.server.core.command.system.arguments.system.OptionalArg;
 import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
 import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
@@ -52,6 +54,114 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         addSubCommand(new CancelSubCommand(plugin));
         addSubCommand(new CameraSubCommand(plugin));
         addSubCommand(new CaneSubCommand());
+        addSubCommand(new DebugGrowthSubCommand(handler));
+        addSubCommand(new BuildingsSubCommand(handler));
+        addSubCommand(new PlaceBuildingSubCommand(plugin, handler));
+        addSubCommand(new UpgradeBuildingSubCommand(handler));
+        addSubCommand(new HireSubCommand(handler));
+        addSubCommand(new FireSubCommand(handler));
+        addSubCommand(new HouseSubCommand(handler));
+        addSubCommand(new WarehouseSubCommand(handler, plugin));
+        addSubCommand(new DebugSpeedSubCommand(plugin));
+        addSubCommand(new DebugBuildSubCommand(plugin));
+        addSubCommand(new RequestsSubCommand(handler));
+        addSubCommand(new ClipboardSubCommand(handler));
+        addSubCommand(new FulfillSubCommand(handler));
+        addSubCommand(new CouriersSubCommand(handler));
+        addSubCommand(new MinStockSubCommand(handler));
+        addSubCommand(new RepairSubCommand(handler));
+        addSubCommand(new DeconstructSubCommand(handler));
+        addSubCommand(new com.hycolonies.hytale.permission.PermsSubCommand(plugin));
+        addSubCommand(new com.hycolonies.hytale.permission.LogSubCommand(plugin));
+        addSubCommand(new com.hycolonies.hytale.map.MapSubCommand(plugin));
+        addSubCommand(new com.hycolonies.hytale.map.FlagSubCommand(plugin));
+        addSubCommand(new com.hycolonies.hytale.ui.UiScreenCommands.Open(plugin, "menu", "Open the City Cane quick menu.", com.hycolonies.hytale.ui.UiScreenCommands.Screen.CANE));
+    }
+
+    /** Admin debug command: instantly build/upgrade buildings with real blueprint blocks and roof rotations. */
+    private static final class DebugBuildSubCommand extends CommandBase {
+        private final HyColoniesPlugin plugin;
+        private final OptionalArg<String> colonyArg;
+        private final OptionalArg<String> buildingArg;
+        private final FlagArg allArg;
+        private final OptionalArg<Integer> levelArg;
+
+        DebugBuildSubCommand(HyColoniesPlugin plugin) {
+            super("debugbuild", "Admin debug: instantly complete/upgrade colony buildings with real blueprint blocks.");
+            this.plugin = plugin;
+            this.colonyArg = withOptionalArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.buildingArg = withOptionalArg("building", "Building id or type (e.g. town_hall)", ArgTypes.STRING);
+            this.allArg = withFlagArg("all", "Build/upgrade all buildings in the colony");
+            this.levelArg = withOptionalArg("level", "Target building level (1..5)", ArgTypes.INTEGER);
+            requirePermission("hycolonies.admin.debugbuild");
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String colony = colonyArg.provided(context) ? colonyArg.get(context) : null;
+            String building = buildingArg.provided(context) ? buildingArg.get(context) : null;
+            boolean all = allArg.provided(context);
+            Integer level = levelArg.provided(context) ? levelArg.get(context) : null;
+            var reg = plugin.getCoordinator().getRegistry();
+            var res = com.hycolonies.core.building.DebugBuildService.execute(
+                    reg, colony, building, all, level, reg.getCurrentDay());
+            if (!res.success()) {
+                context.sendMessage(Message.raw(res.message()));
+                return;
+            }
+            World world = resolveWorld(context);
+            if (world != null) {
+                world.execute(() -> {
+                    int totalBlocks = 0;
+                    for (var entry : res.built()) {
+                        totalBlocks += plugin.getSettlementBuilder().materializeBuildingOnWorldThread(
+                                world, entry.building(), entry.blueprint(), entry.targetLevel());
+                    }
+                    var banners = com.hycolonies.hytale.map.ColonyIdentityRuntime.banners();
+                    if (banners != null && res.site() != null) {
+                        banners.update(world, res.site());
+                    }
+                    plugin.saveRegistryQuietly();
+                    context.sendMessage(Message.raw(res.message() + " [" + totalBlocks + " blocos colocados]"));
+                });
+            } else {
+                plugin.saveRegistryQuietly();
+                context.sendMessage(Message.raw(res.message() + " [sem mundo ativo; salvo no registro]"));
+            }
+        }
+
+        private static World resolveWorld(CommandContext context) {
+            if (context.isPlayer()) {
+                try {
+                    com.hypixel.hytale.component.Ref<com.hypixel.hytale.server.core.universe.world.storage.EntityStore> ref = context.senderAsPlayerRef();
+                    if (ref != null && ref.isValid()) {
+                        return ref.getStore().getExternalData().getWorld();
+                    }
+                } catch (RuntimeException ignored) {
+                    // fall through to default world
+                }
+            }
+            return com.hycolonies.hytale.map.MapFlagCommands.defaultWorld();
+        }
+    }
+
+    /** Admin debug build speed multiplier (physical and simulated construction). */
+    private static final class DebugSpeedSubCommand extends CommandBase {
+        private final HyColoniesPlugin plugin;
+        private final OptionalArg<String> multiplierArg;
+
+        DebugSpeedSubCommand(HyColoniesPlugin plugin) {
+            super("debugspeed", "Admin debug: multiply builder speed (physical and simulated). 1 = normal.");
+            this.plugin = plugin;
+            this.multiplierArg = withOptionalArg("multiplier", "Speed multiplier, e.g. 50", ArgTypes.STRING);
+            requirePermission("hycolonies.admin.debugspeed");
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String raw = multiplierArg.provided(context) ? multiplierArg.get(context) : null;
+            context.sendMessage(Message.raw(plugin.applyDebugSpeed(raw)));
+        }
     }
 
     private static final class StatusSubCommand extends CommandBase {
@@ -112,7 +222,14 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         @Override
         protected void executeSync(CommandContext context) {
             String colony = context.provided(colonyArg) ? context.get(colonyArg) : null;
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(context, colony, com.hycolonies.core.permission.ColonyAction.ACCESS_UI);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
             context.sendMessage(Message.raw(handler.handleCitizens(colony)));
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.end();
         }
     }
 
@@ -146,6 +263,22 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         protected void executeSync(CommandContext context) {
             Integer days = context.get(daysArg);
             context.sendMessage(Message.raw(handler.handleTick(days != null ? days : 1)));
+        }
+    }
+
+    /** Hidden admin-only debug view of the NPC growth governor. */
+    private static final class DebugGrowthSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+
+        DebugGrowthSubCommand(HyColoniesCommandHandler handler) {
+            super("debuggrowth", "Admin debug: hidden NPC city growth governor state.");
+            this.handler = handler;
+            requirePermission("hycolonies.admin.debuggrowth");
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            context.sendMessage(Message.raw(handler.handleDebugGrowth()));
         }
     }
 
@@ -207,6 +340,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
             int pz = tc != null ? (int) Math.floor(tc.getPosition().z()) : 0;
 
             String msg = handler.handleFound(name, spec, px, py, pz);
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.recordFounder(name, playerRef);
             Optional<ColonySite> created = plugin.getCoordinator().getRegistry().findSite(name);
             if (created.isPresent()) {
                 int blocks = plugin.materializeColonyNow(world, created.get(), false);
@@ -266,15 +400,16 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                 return;
             }
             ColonySite site = opt.get();
-            int surfaceY = SettlementBuilder.resolveSurfaceY(world, site.getX(), site.getZ(), site.getY());
+            int[] spot = com.hycolonies.core.movement.ColonistGroundResolver.pickSpawnSpot(site, 0, 1);
+            int standY = SettlementBuilder.resolveWalkableGroundY(world, site, spot[0], spot[2], spot[1] - 1);
             Teleport tp = Teleport.createForPlayer(
                     world,
-                    new Vector3d(site.getX() + 0.5, surfaceY + 1.5, site.getZ() + 0.5),
+                    new Vector3d(spot[0] + 0.5, standY + 0.5, spot[2] + 0.5),
                     Rotation3f.ZERO
             );
             store.putComponent(ref, Teleport.getComponentType(), tp);
             context.sendMessage(Message.raw(
-                    "[HyColonies] Teleportado para " + site.getName() + " (" + site.getX() + ", " + surfaceY + ", " + site.getZ() + ")."
+                    "[HyColonies] Teleportado para " + site.getName() + " (" + spot[0] + ", " + standY + ", " + spot[2] + ")."
             ));
         }
     }
@@ -441,6 +576,372 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                         "[HyColonies] Inventario cheio! Libere um espaco para receber " + tier.getDisplayName() + "."
                 ));
             }
+        }
+    }
+
+    private static final class BuildingsSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final OptionalArg<String> colonyArg;
+
+        BuildingsSubCommand(HyColoniesCommandHandler handler) {
+            super("buildings", "List buildings and active build orders in a colony.");
+            this.handler = handler;
+            this.colonyArg = withOptionalArg("colony", "Colony id or name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String colony = colonyArg.provided(context) ? colonyArg.get(context) : null;
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(context, colony, com.hycolonies.core.permission.ColonyAction.ACCESS_UI);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            context.sendMessage(Message.raw(handler.handleBuildings(colony)));
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.end();
+        }
+    }
+
+    private static final class PlaceBuildingSubCommand extends AbstractPlayerCommand {
+        private final HyColoniesPlugin plugin;
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> typeArg;
+        private final OptionalArg<String> variantArg;
+
+        PlaceBuildingSubCommand(HyColoniesPlugin plugin, HyColoniesCommandHandler handler) {
+            super("placebuilding", "Place a new building blueprint at your current location.");
+            this.plugin = plugin;
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.typeArg = withRequiredArg("type", "TOWN_HALL|HOUSE|BUILDER_HUT|FARM|LUMBER_CAMP|WAREHOUSE", ArgTypes.STRING);
+            this.variantArg = withOptionalArg("variant", "Blueprint variant id", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(CommandContext context, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef playerRef, World world) {
+            TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+            int x = tc != null ? (int) Math.floor(tc.getPosition().x()) : 0;
+            int y = tc != null ? (int) Math.floor(tc.getPosition().y()) : 64;
+            int z = tc != null ? (int) Math.floor(tc.getPosition().z()) : 0;
+            y = SettlementBuilder.resolveSurfaceY(world, x, z, y);
+            String variant = variantArg.provided(context) ? variantArg.get(context) : null;
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(playerRef, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.PLACE_BUILDING);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(playerRef);
+            context.sendMessage(Message.raw(handler.handlePlaceBuilding(
+                    colonyArg.get(context), typeArg.get(context), variant, x, y, z, 0, false
+            )));
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.end();
+        }
+    }
+
+    private static final class UpgradeBuildingSubCommand extends AbstractPlayerCommand {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> buildingArg;
+
+        UpgradeBuildingSubCommand(HyColoniesCommandHandler handler) {
+            super("upgrade", "Request an upgrade for a colony building (Town Hall requires matching City Cane tier).");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.buildingArg = withRequiredArg("building", "Building id", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(CommandContext context, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef playerRef, World world) {
+            int heldTier = CityCanePlanningTracker.readHeldCityCane(ref, store)
+                    .map(CityCaneTier::getTier)
+                    .orElse(0);
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(playerRef, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.UPGRADE_BUILDING);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(playerRef);
+            context.sendMessage(Message.raw(handler.handleUpgradeBuilding(
+                    colonyArg.get(context),
+                    buildingArg.get(context),
+                    heldTier,
+                    SettlementBuilder.createWorldBlockReader(world),
+                    HytaleWarehouseChestBridge.createContainerReader(world)
+            )));
+        }
+    }
+
+    private static final class HireSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> buildingArg;
+        private final RequiredArg<String> colonistArg;
+
+        HireSubCommand(HyColoniesCommandHandler handler) {
+            super("hire", "Assign a colonist to work at a building.");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.buildingArg = withRequiredArg("building", "Building id", ArgTypes.STRING);
+            this.colonistArg = withRequiredArg("colonist", "Colonist id or name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.HIRE_FIRE);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            context.sendMessage(Message.raw(handler.handleHire(
+                    colonyArg.get(context), buildingArg.get(context), colonistArg.get(context))));
+        }
+    }
+
+    private static final class FireSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> colonistArg;
+
+        FireSubCommand(HyColoniesCommandHandler handler) {
+            super("fire", "Unassign a colonist from their workplace.");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.colonistArg = withRequiredArg("colonist", "Colonist id or name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.HIRE_FIRE);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            context.sendMessage(Message.raw(handler.handleFire(
+                    colonyArg.get(context), colonistArg.get(context))));
+        }
+    }
+
+    private static final class HouseSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> buildingArg;
+        private final RequiredArg<String> colonistArg;
+
+        HouseSubCommand(HyColoniesCommandHandler handler) {
+            super("house", "Assign a colonist to live in a residential building.");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.buildingArg = withRequiredArg("building", "Building id", ArgTypes.STRING);
+            this.colonistArg = withRequiredArg("colonist", "Colonist id or name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.HIRE_FIRE);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            context.sendMessage(Message.raw(handler.handleHouse(
+                    colonyArg.get(context), buildingArg.get(context), colonistArg.get(context))));
+        }
+    }
+
+    private static final class WarehouseSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final OptionalArg<String> colonyArg;
+
+        WarehouseSubCommand(HyColoniesCommandHandler handler, HyColoniesPlugin plugin) {
+            super("warehouse", "Show Warehouse storage and pending items (use 'warehouse ui' for screen).");
+            this.handler = handler;
+            this.colonyArg = withOptionalArg("colony", "Colony id or name", ArgTypes.STRING);
+            addSubCommand(new com.hycolonies.hytale.ui.UiScreenCommands.Open(
+                    plugin, "ui", "Open the Warehouse screen (Armazem).",
+                    com.hycolonies.hytale.ui.UiScreenCommands.Screen.WAREHOUSE));
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String colony = colonyArg.provided(context) ? colonyArg.get(context) : null;
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colony, com.hycolonies.core.permission.ColonyAction.OPEN_CONTAINERS);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            context.sendMessage(Message.raw(handler.handleWarehouse(colony)));
+        }
+    }
+
+    private static final class RequestsSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final OptionalArg<String> colonyArg;
+
+        RequestsSubCommand(HyColoniesCommandHandler handler) {
+            super("requests", "List open material and tool requests for a colony.");
+            this.handler = handler;
+            this.colonyArg = withOptionalArg("colony", "Colony id or name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String colony = colonyArg.provided(context) ? colonyArg.get(context) : null;
+            context.sendMessage(Message.raw(handler.handleRequests(colony)));
+        }
+    }
+
+    private static final class ClipboardSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final OptionalArg<String> colonyArg;
+
+        ClipboardSubCommand(HyColoniesCommandHandler handler) {
+            super("clipboard", "Show the MineColonies-style Clipboard summary of open requests.");
+            this.handler = handler;
+            this.colonyArg = withOptionalArg("colony", "Colony id or name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String colony = colonyArg.provided(context) ? colonyArg.get(context) : null;
+            context.sendMessage(Message.raw(handler.handleClipboard(colony)));
+        }
+    }
+
+    private static final class FulfillSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> requestArg;
+        private final OptionalArg<Integer> qtyArg;
+
+        FulfillSubCommand(HyColoniesCommandHandler handler) {
+            super("fulfill", "Fulfill an open colony request from player/admin supply.");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.requestArg = withRequiredArg("request", "Request id", ArgTypes.STRING);
+            this.qtyArg = withOptionalArg("qty", "Quantity to deliver", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.MANAGE_REQUESTS);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            int qty = qtyArg.provided(context) ? qtyArg.get(context) : 64;
+            context.sendMessage(Message.raw(handler.handleFulfill(
+                    colonyArg.get(context), requestArg.get(context), qty)));
+        }
+    }
+
+    private static final class CouriersSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final OptionalArg<String> colonyArg;
+
+        CouriersSubCommand(HyColoniesCommandHandler handler) {
+            super("couriers", "Show Courier Hut delivery tasks for a colony.");
+            this.handler = handler;
+            this.colonyArg = withOptionalArg("colony", "Colony id or name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String colony = colonyArg.provided(context) ? colonyArg.get(context) : null;
+            context.sendMessage(Message.raw(handler.handleCouriers(colony)));
+        }
+    }
+
+    private static final class MinStockSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> buildingArg;
+        private final OptionalArg<String> itemArg;
+        private final OptionalArg<Integer> qtyArg;
+
+        MinStockSubCommand(HyColoniesCommandHandler handler) {
+            super("minstock", "View or set minimum stock rules for a building.");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.buildingArg = withRequiredArg("building", "Building id", ArgTypes.STRING);
+            this.itemArg = withOptionalArg("item", "Item id", ArgTypes.STRING);
+            this.qtyArg = withOptionalArg("qty", "Minimum quantity (0 to remove)", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.OPEN_CONTAINERS);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            String item = itemArg.provided(context) ? itemArg.get(context) : null;
+            Integer qty = qtyArg.provided(context) ? qtyArg.get(context) : null;
+            context.sendMessage(Message.raw(handler.handleMinStock(
+                    colonyArg.get(context), buildingArg.get(context), item, qty)));
+        }
+    }
+
+    private static final class RepairSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> buildingArg;
+
+        RepairSubCommand(HyColoniesCommandHandler handler) {
+            super("repair", "Queue a Builder repair order for an existing building.");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.buildingArg = withRequiredArg("building", "Building id", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.REPAIR_BUILDING);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            context.sendMessage(Message.raw(handler.handleRepair(
+                    colonyArg.get(context), buildingArg.get(context))));
+        }
+    }
+
+    private static final class DeconstructSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> buildingArg;
+
+        DeconstructSubCommand(HyColoniesCommandHandler handler) {
+            super("deconstruct", "Queue a Builder deconstruction order (stores recovered blocks in Warehouse).");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.buildingArg = withRequiredArg("building", "Building id", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.DECONSTRUCT_BUILDING);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            context.sendMessage(Message.raw(handler.handleDeconstruct(
+                    colonyArg.get(context), buildingArg.get(context))));
         }
     }
 }

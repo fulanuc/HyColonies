@@ -1,0 +1,194 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Width: 960, Height: 680);
+  Background: $T.@PanelBackground;
+  LayoutMode: Top;
+  Padding: (Full: 20);
+
+  Group {
+    Anchor: (Height: 60);
+    Background: $T.@HeaderBackground;
+    LayoutMode: Top;
+    Padding: (Horizontal: 14, Vertical: 4);
+
+    Label #FlagTitle {
+      Text: "Bandeira da Colonia";
+      Anchor: (Height: 30);
+      Style: $T.@TitleLabelStyle;
+    }
+
+    Label #FlagSummary {
+      Text: "Personalize o estandarte da Prefeitura e dos predios";
+      Anchor: (Height: 22);
+      Style: $T.@SubtitleLabelStyle;
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #FlagTabs {
+    Anchor: (Height: 36);
+    LayoutMode: Left;
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #FlagBody {
+    Anchor: (Height: 470);
+    LayoutMode: Left;
+
+    Group #FlagLeft {
+      Anchor: (Width: 600, Height: 470);
+      LayoutMode: Top;
+
+      Label #PatternHeader {
+        Text: "1. Escolha o padrao do emblema";
+        Anchor: (Height: 24);
+        Style: $T.@SectionLabelStyle;
+      }
+
+      Group #PatternGrid {
+        Anchor: (Width: 600, Height: 170);
+        LayoutMode: Top;
+      }
+
+      Group { Anchor: (Height: 6); }
+
+      Label #ColorHeader {
+        Text: "2. Cor da colonia (pano do estandarte)";
+        Anchor: (Height: 24);
+        Style: $T.@SectionLabelStyle;
+      }
+
+      Group #ColorRow {
+        Anchor: (Width: 600, Height: 40);
+        LayoutMode: Left;
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Label #PrimaryHeader {
+        Text: "3. Cor primaria (fundo do emblema)";
+        Anchor: (Height: 24);
+        Style: $T.@SectionLabelStyle;
+      }
+
+      Group #PrimaryRow {
+        Anchor: (Width: 600, Height: 40);
+        LayoutMode: Left;
+      }
+
+      Group { Anchor: (Height: 4); }
+
+      Label #SecondaryHeader {
+        Text: "4. Cor secundaria (emblema)";
+        Anchor: (Height: 24);
+        Style: $T.@SectionLabelStyle;
+      }
+
+      Group #SecondaryRow {
+        Anchor: (Width: 600, Height: 40);
+        LayoutMode: Left;
+      }
+
+      Group { Anchor: (Height: 6); }
+
+      Label #FlagPermission {
+        Text: "";
+        Anchor: (Height: 36);
+        Style: (FontSize: 12, TextColor: #8e9fb3);
+      }
+    }
+
+    Group { Anchor: (Width: 16); }
+
+    Group #FlagRight {
+      Anchor: (Width: 304, Height: 470);
+      Background: $T.@CardBackground;
+      LayoutMode: Top;
+      Padding: (Full: 12);
+
+      Label #PreviewHeader {
+        Text: "Previa em tempo real";
+        Anchor: (Height: 24);
+        Style: $T.@SectionLabelStyle;
+      }
+
+      Group { Anchor: (Height: 10); }
+
+      Group {
+        Anchor: (Height: 230);
+        LayoutMode: Middle;
+
+        Group #PreviewCloth {
+          Anchor: (Width: 150, Height: 220);
+          Background: #f2f2f2;
+          LayoutMode: Middle;
+
+          Group #PreviewPrimary {
+            Anchor: (Width: 104, Height: 104);
+            Background: #f2f2f2;
+            LayoutMode: Middle;
+
+            Group #PreviewMask {
+              Anchor: (Width: 88, Height: 88);
+            }
+          }
+        }
+      }
+
+      Group { Anchor: (Height: 12); }
+
+      Label #PreviewPattern {
+        Text: "";
+        Anchor: (Height: 24);
+        Style: (FontSize: 14, TextColor: #f5d07a, RenderBold: true, HorizontalAlignment: Center);
+      }
+
+      Label #PreviewColors {
+        Text: "";
+        Anchor: (Height: 40);
+        Style: (FontSize: 12, TextColor: #c4d1e0, HorizontalAlignment: Center);
+      }
+
+      Label #PreviewBanner {
+        Text: "";
+        Anchor: (Height: 40);
+        Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
+      }
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #FlagFooter {
+    Anchor: (Height: 40);
+    LayoutMode: Left;
+
+    $T.@ButtonSecondary #BtnBack {
+      @Text = "Voltar";
+      Anchor: (Width: 120, Height: 36);
+    }
+
+    Group { Anchor: (Width: 10); }
+
+    $T.@ButtonSecondary #BtnRestore {
+      @Text = "Restaurar";
+      Anchor: (Width: 130, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    Label #FlagStatus {
+      Text: "";
+      Anchor: (Width: 440, Height: 36);
+      Style: (FontSize: 12, TextColor: #8fcb6b, VerticalAlignment: Center);
+    }
+
+    $T.@ButtonGold #BtnSaveFlag {
+      @Text = "Salvar Bandeira";
+      Anchor: (Width: 180, Height: 36);
+    }
+  }
+}

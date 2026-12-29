@@ -1,0 +1,20 @@
+{
+  "files": [
+    "town_hall_classic.json",
+    "town_hall_courtyard.json",
+    "town_hall_fortified.json",
+    "house_cottage.json",
+    "house_l_shape.json",
+    "house_manor.json",
+    "builder_hut_workshop.json",
+    "builder_hut_depot.json",
+    "farm_homestead.json",
+    "farm_orchard.json",
+    "lumber_camp_sawmill.json",
+    "lumber_camp_timberyard.json",
+    "warehouse_depot.json",
+    "warehouse_vault.json",
+    "courier_hut_post.json",
+    "courier_hut_stables.json"
+  ]
+}

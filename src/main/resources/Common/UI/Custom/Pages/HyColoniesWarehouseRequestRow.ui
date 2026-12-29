@@ -1,0 +1,32 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Height: 56);
+  LayoutMode: Top;
+
+  Group #Card {
+    Anchor: (Height: 52);
+    Background: $T.@CardBackground;
+    LayoutMode: Left;
+    Padding: (Horizontal: 10, Vertical: 4);
+
+    Group {
+      Anchor: (Width: 300, Height: 44);
+      LayoutMode: Top;
+
+      Label #ReqTitle {
+        Text: "";
+        Anchor: (Height: 22);
+        Style: (FontSize: 13, TextColor: #f2f5f9, RenderBold: true);
+      }
+
+      Label #ReqDetail {
+        Text: "";
+        Anchor: (Height: 20);
+        Style: (FontSize: 11, TextColor: #8e9fb3);
+      }
+    }
+  }
+
+  Group { Anchor: (Height: 4); }
+}

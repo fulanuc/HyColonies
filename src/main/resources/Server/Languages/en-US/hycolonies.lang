@@ -6,3 +6,5 @@ items.HyColonies_City_Cane_T3.name=City Cane (Sapphire)
 items.HyColonies_City_Cane_T3.description=Tier 3 surveyor cane attuned with Whisperfrost Sapphire. Grants bird's-eye colony placement up to 36 blocks away (30 blocks camera height).
 items.HyColonies_City_Cane_T4.name=City Cane (Ruby)
 items.HyColonies_City_Cane_T4.description=Tier 4 master surveyor cane crowned with Devastated Lands Ruby. Grants bird's-eye colony placement up to 48 blocks away (36 blocks camera height).
+npc.hycolonies.colonist.name=Colonist
+items.HyColonies_Colony_Banner.name=Colony Banner

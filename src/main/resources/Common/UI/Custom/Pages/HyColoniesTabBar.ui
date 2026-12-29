@@ -1,0 +1,53 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Height: 36);
+  LayoutMode: Left;
+
+  $T.@Tab #TabOverview {
+    @Text = "Visao Geral";
+    Anchor: (Width: 112, Height: 32);
+  }
+
+  Group { Anchor: (Width: 4); }
+
+  $T.@Tab #TabBuildings {
+    @Text = "Predios";
+    Anchor: (Width: 100, Height: 32);
+  }
+
+  Group { Anchor: (Width: 4); }
+
+  $T.@Tab #TabColonists {
+    @Text = "Colonos";
+    Anchor: (Width: 100, Height: 32);
+  }
+
+  Group { Anchor: (Width: 4); }
+
+  $T.@Tab #TabWarehouse {
+    @Text = "Armazem";
+    Anchor: (Width: 104, Height: 32);
+  }
+
+  Group { Anchor: (Width: 4); }
+
+  $T.@Tab #TabPlan {
+    @Text = "Planta";
+    Anchor: (Width: 92, Height: 32);
+  }
+
+  Group { Anchor: (Width: 4); }
+
+  $T.@Tab #TabFlag {
+    @Text = "Bandeira";
+    Anchor: (Width: 100, Height: 32);
+  }
+
+  Group { Anchor: (Width: 4); }
+
+  $T.@Tab #TabLog {
+    @Text = "Log";
+    Anchor: (Width: 80, Height: 32);
+  }
+}

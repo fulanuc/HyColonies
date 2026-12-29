@@ -1,0 +1,121 @@
+{
+  "source": "ColonyColor.java",
+  "colors": [
+    {
+      "id": "white",
+      "name": "Branco",
+      "hex": "#F2F2F2",
+      "wool": "Cloth_Block_Wool_White"
+    },
+    {
+      "id": "light_gray",
+      "name": "Cinza Claro",
+      "hex": "#B8BCC2",
+      "wool": "Cloth_Block_Wool_Gray_Light"
+    },
+    {
+      "id": "gray",
+      "name": "Cinza",
+      "hex": "#6E7378",
+      "wool": "Cloth_Block_Wool_Gray"
+    },
+    {
+      "id": "black",
+      "name": "Preto",
+      "hex": "#23252A",
+      "wool": "Cloth_Block_Wool_Black"
+    },
+    {
+      "id": "red",
+      "name": "Vermelho",
+      "hex": "#C8322E",
+      "wool": "Cloth_Block_Wool_Red"
+    },
+    {
+      "id": "light_red",
+      "name": "Vermelho Claro",
+      "hex": "#F08A80",
+      "wool": "Cloth_Block_Wool_Red_Light"
+    },
+    {
+      "id": "orange",
+      "name": "Laranja",
+      "hex": "#E8862A",
+      "wool": "Cloth_Block_Wool_Orange"
+    },
+    {
+      "id": "yellow",
+      "name": "Amarelo",
+      "hex": "#F2CF3E",
+      "wool": "Cloth_Block_Wool_Yellow"
+    },
+    {
+      "id": "light_green",
+      "name": "Verde Claro",
+      "hex": "#8ED35A",
+      "wool": "Cloth_Block_Wool_Green_Light"
+    },
+    {
+      "id": "green",
+      "name": "Verde",
+      "hex": "#3E8E41",
+      "wool": "Cloth_Block_Wool_Green"
+    },
+    {
+      "id": "cyan",
+      "name": "Ciano",
+      "hex": "#2FB5B5",
+      "wool": "Cloth_Block_Wool_Cyan"
+    },
+    {
+      "id": "light_blue",
+      "name": "Azul Claro",
+      "hex": "#7FC4F0",
+      "wool": "Cloth_Block_Wool_Blue_Light"
+    },
+    {
+      "id": "blue",
+      "name": "Azul",
+      "hex": "#2F55B8",
+      "wool": "Cloth_Block_Wool_Blue"
+    },
+    {
+      "id": "purple",
+      "name": "Roxo",
+      "hex": "#7B3FB5",
+      "wool": "Cloth_Block_Wool_Purple"
+    },
+    {
+      "id": "pink",
+      "name": "Rosa",
+      "hex": "#EE8FC0",
+      "wool": "Cloth_Block_Wool_Pink"
+    },
+    {
+      "id": "light_orange",
+      "name": "Laranja Claro",
+      "hex": "#F5B874",
+      "wool": "Cloth_Block_Wool_Orange_Light"
+    }
+  ],
+  "patterns": [
+    "plain",
+    "stripes_v",
+    "stripes_h",
+    "cross",
+    "saltire",
+    "chevron",
+    "border",
+    "circle",
+    "diamond",
+    "triangle",
+    "sun",
+    "tree",
+    "star",
+    "crescent",
+    "tower",
+    "wheat"
+  ],
+  "generatedPatterns": [],
+  "shadeFactor": 0.74
+}

@@ -1,8 +1,8 @@
-$C = "../Common.ui";
+$T = "../HyColonies/HyColoniesTheme.ui";
 
 Group {
   Anchor: (Width: 860, Height: 640);
-  Background: #121822(0.95);
+  Background: $T.@PanelBackground;
   LayoutMode: Top;
   Padding: (Full: 20);
 
@@ -27,14 +27,14 @@ Group {
       }
     }
 
-    $C.@TextButton #BtnTick1 {
+    $T.@ButtonSecondary #BtnTick1 {
       @Text = "+1 Dia";
       Anchor: (Width: 120, Height: 38);
     }
 
     Group { Anchor: (Width: 10); }
 
-    $C.@TextButton #BtnBack {
+    $T.@ButtonSecondary #BtnBack {
       @Text = "Voltar";
       Anchor: (Width: 120, Height: 38);
     }
@@ -47,8 +47,8 @@ Group {
     Background: "HyColoniesBarBg.png";
     ProgressBar #HeaderXpBar {
       Anchor: (Width: 820, Height: 14);
-      BarTexturePath: "HyColoniesBarFill.png";
-      EffectTexturePath: "HyColoniesBarEffect.png";
+      BarTexturePath: "../HyColonies/BarFill.png";
+      EffectTexturePath: "../HyColonies/BarEffect.png";
       Value: 0.0;
     }
   }
@@ -79,13 +79,13 @@ Group {
 
       Group { Anchor: (Height: 8); }
 
-      $C.@TextButton #TabGeneralSelected {
+      $T.@TabActive #TabGeneralSelected {
         @Text = "> Geral";
         Anchor: (Width: 142, Height: 40);
         Visible: true;
       }
 
-      $C.@TextButton #TabGeneral {
+      $T.@Tab #TabGeneral {
         @Text = "Geral";
         Anchor: (Width: 142, Height: 40);
         Visible: false;
@@ -93,13 +93,13 @@ Group {
 
       Group { Anchor: (Height: 8); }
 
-      $C.@TextButton #TabSkillsSelected {
+      $T.@TabActive #TabSkillsSelected {
         @Text = "> Skills (11)";
         Anchor: (Width: 142, Height: 40);
         Visible: false;
       }
 
-      $C.@TextButton #TabSkills {
+      $T.@Tab #TabSkills {
         @Text = "Skills (11)";
         Anchor: (Width: 142, Height: 40);
         Visible: true;
@@ -107,13 +107,13 @@ Group {
 
       Group { Anchor: (Height: 8); }
 
-      $C.@TextButton #TabWorkSelected {
+      $T.@TabActive #TabWorkSelected {
         @Text = "> Trabalho";
         Anchor: (Width: 142, Height: 40);
         Visible: false;
       }
 
-      $C.@TextButton #TabWork {
+      $T.@Tab #TabWork {
         @Text = "Trabalho";
         Anchor: (Width: 142, Height: 40);
         Visible: true;
@@ -133,7 +133,7 @@ Group {
 
         Group #CardIdentity {
           Anchor: (Height: 92);
-          Background: #1b2432(0.90);
+          Background: $T.@CardBackground;
           LayoutMode: Top;
           Padding: (Full: 12);
 
@@ -160,7 +160,7 @@ Group {
 
         Group #CardLevels {
           Anchor: (Height: 96);
-          Background: #1b2432(0.90);
+          Background: $T.@CardBackground;
           LayoutMode: Top;
           Padding: (Full: 12);
 
@@ -187,7 +187,7 @@ Group {
 
         Group #CardNeeds {
           Anchor: (Height: 96);
-          Background: #1b2432(0.90);
+          Background: $T.@CardBackground;
           LayoutMode: Top;
           Padding: (Full: 12);
 
@@ -214,7 +214,7 @@ Group {
 
         Group #CardWorld {
           Anchor: (Height: 86);
-          Background: #1b2432(0.90);
+          Background: $T.@CardBackground;
           LayoutMode: Top;
           Padding: (Full: 12);
 
@@ -272,8 +272,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar0 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -312,8 +312,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar1 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -352,8 +352,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar2 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -392,8 +392,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar3 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -432,8 +432,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar4 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -472,8 +472,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar5 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -512,8 +512,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar6 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -552,8 +552,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar7 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -592,8 +592,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar8 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -632,8 +632,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar9 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -672,8 +672,8 @@ Group {
           Background: "HyColoniesBarBg.png";
           ProgressBar #SkillBar10 {
             Anchor: (Width: 200, Height: 12);
-            BarTexturePath: "HyColoniesBarFill.png";
-            EffectTexturePath: "HyColoniesBarEffect.png";
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
             Value: 0.0;
           }
         }
@@ -699,7 +699,7 @@ Group {
 
         Group #CardWorkRole {
           Anchor: (Height: 92);
-          Background: #1b2432(0.90);
+          Background: $T.@CardBackground;
           LayoutMode: Top;
           Padding: (Full: 12);
 
@@ -726,7 +726,7 @@ Group {
 
         Group #CardWorkPrimary {
           Anchor: (Height: 92);
-          Background: #1b2432(0.90);
+          Background: $T.@CardBackground;
           LayoutMode: Top;
           Padding: (Full: 12);
 
@@ -753,7 +753,7 @@ Group {
 
         Group #CardWorkSecondary {
           Anchor: (Height: 92);
-          Background: #1b2432(0.90);
+          Background: $T.@CardBackground;
           LayoutMode: Top;
           Padding: (Full: 12);
 
@@ -780,7 +780,7 @@ Group {
 
         Group #CardWorkMultipliers {
           Anchor: (Height: 108);
-          Background: #1b2432(0.90);
+          Background: $T.@CardBackground;
           LayoutMode: Top;
           Padding: (Full: 12);
 

@@ -11,6 +11,16 @@ public class RevitalizationEngine {
     private final int stageDurationDays;
     private final double failureChancePerStage;
     private final int failureCooldownDays;
+    private StageAdvanceGate stageAdvanceGate;
+
+    /** Gate consulted before a reviving site completes its current stage. */
+    public interface StageAdvanceGate {
+        boolean allowStageAdvance(ColonyWorldRegistry registry, ColonySite site);
+    }
+
+    public void setStageAdvanceGate(StageAdvanceGate gate) {
+        this.stageAdvanceGate = gate;
+    }
 
     public RevitalizationEngine(int stageDurationDays, double failureChancePerStage, int failureCooldownDays) {
         this.stageDurationDays = Math.max(1, stageDurationDays);
@@ -43,6 +53,12 @@ public class RevitalizationEngine {
         int progress = site.getStageProgressDays() + 1;
         if (progress < stageDurationDays) {
             site.setStageProgressDays(progress);
+            return;
+        }
+
+        if (stageAdvanceGate != null && !stageAdvanceGate.allowStageAdvance(registry, site)) {
+            // Held by the growth governor: stay one day short of completing this stage.
+            site.setStageProgressDays(stageDurationDays - 1);
             return;
         }
 

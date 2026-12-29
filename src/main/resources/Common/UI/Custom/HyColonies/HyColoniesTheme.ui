@@ -1,0 +1,324 @@
+$C = "../Common.ui";
+
+// =========================================================================
+// HyColonies — Tema Direcao B (Hytale Nativo Dourado)
+// Caminho: Common/UI/Custom/HyColonies/HyColoniesTheme.ui
+// Todos os TexturePath sao relativos a Common/UI/Custom/HyColonies/
+// =========================================================================
+
+// --- Paleta ---
+@HyBg           = #171d26;
+@HyBgDeep       = #11161e;
+@HyHeaderBg     = #1e2634;
+@HyCardBgColor  = #212a38;
+@HyGold         = #f5d07a;
+@HyGoldBright   = #ffe39c;
+@HyGoldMuted    = #b88b3b;
+@HyText         = #f2f5f9;
+@HyTextSec      = #c4d1e0;
+@HyMuted        = #8e9fb3;
+@HyBtnText      = #f7fafd;
+@HyDisabledText = #6e7b8c;
+
+// Cores semanticas
+@HyOk   = #8fcb6b;
+@HyWarn = #f3c969;
+@HyErr  = #e06a5a;
+@HyInfo = #8fd3fe;
+
+// --- PatchStyles 9-slice ---
+@PanelBackground      = PatchStyle(TexturePath: "PanelBg.png", Border: 24);
+@HeaderBackground     = PatchStyle(TexturePath: "HeaderBg.png", HorizontalBorder: 32, VerticalBorder: 0);
+@CardBackground       = PatchStyle(TexturePath: "CardBg.png", Border: 8);
+@CardHoverBackground  = PatchStyle(TexturePath: "CardHoverBg.png", Border: 8);
+@InputBackground      = PatchStyle(TexturePath: "InputBg.png", Border: 6);
+@InputFocusBackground = PatchStyle(TexturePath: "InputFocusBg.png", Border: 6);
+@TooltipBackground    = PatchStyle(TexturePath: "TooltipBg.png", Border: 6);
+@BarTrackBackground   = PatchStyle(TexturePath: "BarTrack.png", Border: 4);
+@SeparatorBackground  = PatchStyle(TexturePath: "Separator.png", HorizontalBorder: 8, VerticalBorder: 0);
+
+// --- LabelStyles ---
+@TitleLabelStyle = LabelStyle(
+  FontSize: 20,
+  TextColor: @HyGold,
+  RenderBold: true,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center
+);
+
+@SubtitleLabelStyle = LabelStyle(
+  FontSize: 13,
+  TextColor: @HyTextSec,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center
+);
+
+@SectionLabelStyle = LabelStyle(
+  FontSize: 15,
+  TextColor: @HyGold,
+  RenderBold: true,
+  VerticalAlignment: Center
+);
+
+@BodyLabelStyle = LabelStyle(
+  FontSize: 13,
+  TextColor: @HyText,
+  VerticalAlignment: Center
+);
+
+@MutedLabelStyle = LabelStyle(
+  FontSize: 12,
+  TextColor: @HyMuted,
+  VerticalAlignment: Center
+);
+
+@BtnLabelStyle = LabelStyle(
+  FontSize: 13,
+  TextColor: @HyBtnText,
+  RenderBold: true,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  ShrinkTextToFit: true,
+  MinShrinkTextToFitFontSize: 10
+);
+
+@BtnGoldLabelStyle = LabelStyle(
+  ...@BtnLabelStyle,
+  TextColor: #fff8e8
+);
+
+@BtnSecondaryLabelStyle = LabelStyle(
+  ...@BtnLabelStyle,
+  TextColor: #d4dfec
+);
+
+@BtnDisabledLabelStyle = LabelStyle(
+  ...@BtnLabelStyle,
+  TextColor: @HyDisabledText
+);
+
+@TabLabelStyle = LabelStyle(
+  FontSize: 13,
+  TextColor: @HyMuted,
+  RenderBold: true,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  ShrinkTextToFit: true,
+  MinShrinkTextToFitFontSize: 10
+);
+
+@TabActiveLabelStyle = LabelStyle(
+  ...@TabLabelStyle,
+  TextColor: @HyGold
+);
+
+@ChipLabelStyle = LabelStyle(
+  FontSize: 12,
+  TextColor: @HyTextSec,
+  RenderBold: true,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  ShrinkTextToFit: true,
+  MinShrinkTextToFitFontSize: 10
+);
+
+@ChipActiveLabelStyle = LabelStyle(
+  ...@ChipLabelStyle,
+  TextColor: #fff8e8
+);
+
+// --- TextButtonStyles (4 variantes x 4 estados) ---
+@BtnPrimaryStyle = TextButtonStyle(
+  Default:  (Background: PatchStyle(TexturePath: "BtnPrimary_Default.png",  Border: 8), LabelStyle: @BtnLabelStyle),
+  Hovered:  (Background: PatchStyle(TexturePath: "BtnPrimary_Hover.png",    Border: 8), LabelStyle: @BtnLabelStyle),
+  Pressed:  (Background: PatchStyle(TexturePath: "BtnPrimary_Pressed.png",  Border: 8), LabelStyle: @BtnLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "BtnPrimary_Disabled.png", Border: 8), LabelStyle: @BtnDisabledLabelStyle),
+  Sounds: $C.@ButtonSounds,
+);
+
+@BtnGoldStyle = TextButtonStyle(
+  Default:  (Background: PatchStyle(TexturePath: "BtnGold_Default.png",  Border: 8), LabelStyle: @BtnGoldLabelStyle),
+  Hovered:  (Background: PatchStyle(TexturePath: "BtnGold_Hover.png",    Border: 8), LabelStyle: @BtnGoldLabelStyle),
+  Pressed:  (Background: PatchStyle(TexturePath: "BtnGold_Pressed.png",  Border: 8), LabelStyle: @BtnGoldLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "BtnGold_Disabled.png", Border: 8), LabelStyle: @BtnDisabledLabelStyle),
+  Sounds: $C.@ButtonSounds,
+);
+
+@BtnSecondaryStyle = TextButtonStyle(
+  Default:  (Background: PatchStyle(TexturePath: "BtnSecondary_Default.png",  Border: 8), LabelStyle: @BtnSecondaryLabelStyle),
+  Hovered:  (Background: PatchStyle(TexturePath: "BtnSecondary_Hover.png",    Border: 8), LabelStyle: @BtnLabelStyle),
+  Pressed:  (Background: PatchStyle(TexturePath: "BtnSecondary_Pressed.png",  Border: 8), LabelStyle: @BtnSecondaryLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "BtnSecondary_Disabled.png", Border: 8), LabelStyle: @BtnDisabledLabelStyle),
+  Sounds: $C.@ButtonSounds,
+);
+
+@BtnDangerStyle = TextButtonStyle(
+  Default:  (Background: PatchStyle(TexturePath: "BtnDanger_Default.png",  Border: 8), LabelStyle: @BtnLabelStyle),
+  Hovered:  (Background: PatchStyle(TexturePath: "BtnDanger_Hover.png",    Border: 8), LabelStyle: @BtnLabelStyle),
+  Pressed:  (Background: PatchStyle(TexturePath: "BtnDanger_Pressed.png",  Border: 8), LabelStyle: @BtnLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "BtnDanger_Disabled.png", Border: 8), LabelStyle: @BtnDisabledLabelStyle),
+  Sounds: $C.@ButtonsCancel,
+);
+
+// --- Abas e Chips ---
+@TabStyle = TextButtonStyle(
+  Default:  (Background: PatchStyle(TexturePath: "Tab_Inactive.png", Border: 6), LabelStyle: @TabLabelStyle),
+  Hovered:  (Background: PatchStyle(TexturePath: "Tab_Hover.png",    Border: 6), LabelStyle: @BtnLabelStyle),
+  Pressed:  (Background: PatchStyle(TexturePath: "Tab_Active.png",   Border: 6), LabelStyle: @TabActiveLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "Tab_Inactive.png", Border: 6), LabelStyle: @BtnDisabledLabelStyle),
+  Sounds: $C.@ButtonSounds,
+);
+
+@TabActiveStyle = TextButtonStyle(
+  Default:  (Background: PatchStyle(TexturePath: "Tab_Active.png", Border: 6), LabelStyle: @TabActiveLabelStyle),
+  Hovered:  (Background: PatchStyle(TexturePath: "Tab_Active.png", Border: 6), LabelStyle: @TabActiveLabelStyle),
+  Pressed:  (Background: PatchStyle(TexturePath: "Tab_Active.png", Border: 6), LabelStyle: @TabActiveLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "Tab_Active.png", Border: 6), LabelStyle: @BtnDisabledLabelStyle),
+  Sounds: $C.@ButtonSounds,
+);
+
+@ChipStyle = TextButtonStyle(
+  Default:  (Background: PatchStyle(TexturePath: "Chip_Inactive.png", Border: 6), LabelStyle: @ChipLabelStyle),
+  Hovered:  (Background: PatchStyle(TexturePath: "Chip_Hover.png",    Border: 6), LabelStyle: @BtnLabelStyle),
+  Pressed:  (Background: PatchStyle(TexturePath: "Chip_Active.png",   Border: 6), LabelStyle: @ChipActiveLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "Chip_Inactive.png", Border: 6), LabelStyle: @BtnDisabledLabelStyle),
+  Sounds: $C.@ButtonSounds,
+);
+
+@ChipActiveStyle = TextButtonStyle(
+  Default:  (Background: PatchStyle(TexturePath: "Chip_Active.png", Border: 6), LabelStyle: @ChipActiveLabelStyle),
+  Hovered:  (Background: PatchStyle(TexturePath: "Chip_Active.png", Border: 6), LabelStyle: @ChipActiveLabelStyle),
+  Pressed:  (Background: PatchStyle(TexturePath: "Chip_Active.png", Border: 6), LabelStyle: @ChipActiveLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "Chip_Active.png", Border: 6), LabelStyle: @BtnDisabledLabelStyle),
+  Sounds: $C.@ButtonSounds,
+);
+
+// --- ScrollbarStyle ---
+@HyScrollbarStyle = ScrollbarStyle(
+  Spacing: 6,
+  Size: 8,
+  Background: (TexturePath: "ScrollTrack.png", Border: 4),
+  Handle: (TexturePath: "ScrollThumb.png", Border: 4),
+  HoveredHandle: (TexturePath: "ScrollThumb_Hover.png", Border: 4),
+  DraggedHandle: (TexturePath: "ScrollThumb_Hover.png", Border: 4)
+);
+
+// --- Templates Reutilizaveis ---
+@Panel = Group {
+  Background: @PanelBackground;
+  LayoutMode: Top;
+  Padding: (Full: 20);
+};
+
+@HyWindow = @Panel;
+
+@Header = Group {
+  Background: @HeaderBackground;
+  LayoutMode: Top;
+  Padding: (Horizontal: 16, Vertical: 6);
+};
+
+@Card = Group {
+  Background: @CardBackground;
+  Padding: (Full: 10);
+};
+
+@HyCard = @Card;
+
+@CardHover = Group {
+  Background: @CardHoverBackground;
+  Padding: (Full: 10);
+};
+
+@Separator = Group {
+  Anchor: (Height: 4);
+  Background: @SeparatorBackground;
+};
+
+@Tooltip = Group {
+  Background: @TooltipBackground;
+  Padding: (Full: 8);
+};
+
+@ButtonPrimary = TextButton {
+  @Anchor = Anchor();
+  Style: @BtnPrimaryStyle;
+  Anchor: (...@Anchor, Height: 34);
+  Padding: (Horizontal: 12);
+  Text: @Text;
+};
+
+@ButtonGold = TextButton {
+  @Anchor = Anchor();
+  Style: @BtnGoldStyle;
+  Anchor: (...@Anchor, Height: 34);
+  Padding: (Horizontal: 12);
+  Text: @Text;
+};
+
+@ButtonSecondary = TextButton {
+  @Anchor = Anchor();
+  Style: @BtnSecondaryStyle;
+  Anchor: (...@Anchor, Height: 34);
+  Padding: (Horizontal: 12);
+  Text: @Text;
+};
+
+@ButtonDanger = TextButton {
+  @Anchor = Anchor();
+  Style: @BtnDangerStyle;
+  Anchor: (...@Anchor, Height: 34);
+  Padding: (Horizontal: 12);
+  Text: @Text;
+};
+
+@Tab = TextButton {
+  @Anchor = Anchor();
+  Style: @TabStyle;
+  Anchor: (...@Anchor, Height: 34);
+  Padding: (Horizontal: 12);
+  Text: @Text;
+};
+
+@TabActive = TextButton {
+  @Anchor = Anchor();
+  Style: @TabActiveStyle;
+  Anchor: (...@Anchor, Height: 34);
+  Padding: (Horizontal: 12);
+  Text: @Text;
+};
+
+@Chip = TextButton {
+  @Anchor = Anchor();
+  Style: @ChipStyle;
+  Anchor: (...@Anchor, Height: 28);
+  Padding: (Horizontal: 10);
+  Text: @Text;
+};
+
+@ChipActive = TextButton {
+  @Anchor = Anchor();
+  Style: @ChipActiveStyle;
+  Anchor: (...@Anchor, Height: 28);
+  Padding: (Horizontal: 10);
+  Text: @Text;
+};
+
+@CloseButton = Button {
+  Anchor: (Width: 32, Height: 32);
+  Style: (
+    Default: (Background: "BtnClose_Default.png"),
+    Hovered: (Background: "BtnClose_Hover.png"),
+    Pressed: (Background: "BtnClose_Pressed.png"),
+    Sounds: $C.@ButtonsCancel,
+  );
+};
+
+@TextField = TextField {
+  @Anchor = ();
+  Style: $C.@DefaultInputFieldStyle;
+  PlaceholderStyle: $C.@DefaultInputFieldPlaceholderStyle;
+  Background: @InputBackground;
+  Anchor: (...@Anchor, Height: 34);
+  Padding: (Horizontal: 10);
+};

@@ -3,6 +3,8 @@ package com.hycolonies.hytale;
 import com.hycolonies.core.ColonySite;
 import com.hycolonies.core.ColonySpecialization;
 import com.hycolonies.core.ColonyWorldRegistry;
+import com.hycolonies.core.request.RequestManager;
+import com.hycolonies.hytale.ui.BuildingListPage;
 import com.hycolonies.hytale.ui.ColonistListPage;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.codec.Codec;
@@ -66,6 +68,15 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
         if (data == null || data.action == null) {
             return;
         }
+        if (com.hycolonies.hytale.ui.ColonyTabs.isTabAction(data.action)) {
+            var active = com.hycolonies.hytale.ui.ColonyTabs.activeColony(plugin);
+            if (active.isEmpty()) {
+                playerRef.sendMessage(Message.raw("[HyColonies] Nenhuma colonia registrada ainda."));
+                return;
+            }
+            com.hycolonies.hytale.ui.ColonyTabs.open(data.action, playerRef, plugin, world, active.get().getId(), ref, store);
+            return;
+        }
         switch (data.action) {
             case "tick1" -> {
                 plugin.getCoordinator().advanceDays(1);
@@ -88,6 +99,8 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 String name = "Colonia-" + (reg.getSites().size() + 1);
                 String id = reg.generateSlugId(name);
                 ColonySite created = reg.registerPlayerColony(id, name, px, py, pz, ColonySpecialization.MIXED);
+                created.setRequestDrivenBuilding(plugin.getConfig().builderUsesRequestSystem);
+                com.hycolonies.hytale.permission.GovernanceCommandSupport.recordFounder(created.getName(), playerRef);
                 plugin.materializeColonyNow(world, created, false);
                 plugin.saveRegistryQuietly();
                 playerRef.sendMessage(Message.raw(
@@ -101,8 +114,28 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 plugin.getBirdEyePlacement().begin(playerRef, ref, store, world, name, null);
             }
             case "refresh" -> refreshPage();
+            case "buildings" -> {
+                if (data.target != null && !data.target.isBlank()) {
+                    String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(playerRef, data.target, com.hycolonies.core.permission.ColonyAction.ACCESS_UI);
+                    if (denied != null) {
+                        playerRef.sendMessage(Message.raw(denied));
+                        return;
+                    }
+                    Player player = store.getComponent(ref, Player.getComponentType());
+                    if (player != null) {
+                        player.getPageManager().openCustomPage(
+                                ref, store, new BuildingListPage(playerRef, plugin, world, data.target)
+                        );
+                    }
+                }
+            }
             case "colonists" -> {
                 if (data.target != null && !data.target.isBlank()) {
+                    String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(playerRef, data.target, com.hycolonies.core.permission.ColonyAction.ACCESS_UI);
+                    if (denied != null) {
+                        playerRef.sendMessage(Message.raw(denied));
+                        return;
+                    }
                     Player player = store.getComponent(ref, Player.getComponentType());
                     if (player != null) {
                         player.getPageManager().openCustomPage(
@@ -116,15 +149,16 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
             case "teleport" -> {
                 if (data.target != null && !data.target.isBlank()) {
                     plugin.getCoordinator().getRegistry().findSite(data.target).ifPresent(site -> {
-                        int surfaceY = SettlementBuilder.resolveSurfaceY(world, site.getX(), site.getZ(), site.getY());
+                        int[] spot = com.hycolonies.core.movement.ColonistGroundResolver.pickSpawnSpot(site, 0, 1);
+                        int standY = SettlementBuilder.resolveWalkableGroundY(world, site, spot[0], spot[2], spot[1] - 1);
                         Teleport tp = Teleport.createForPlayer(
                                 world,
-                                new Vector3d(site.getX() + 0.5, surfaceY + 1.5, site.getZ() + 0.5),
+                                new Vector3d(spot[0] + 0.5, standY + 0.5, spot[2] + 0.5),
                                 Rotation3f.ZERO
                         );
                         store.putComponent(ref, Teleport.getComponentType(), tp);
                         playerRef.sendMessage(Message.raw(
-                                "[HyColonies] Teleportado para " + site.getName() + " (" + site.getX() + ", " + surfaceY + ", " + site.getZ() + ")."
+                                "[HyColonies] Teleportado para " + site.getName() + " (" + spot[0] + ", " + standY + ", " + spot[2] + ")."
                         ));
                         close();
                     });
@@ -149,11 +183,13 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
 
         commands.set("#Summary.Text", String.format(
                 Locale.US,
-                "Dia %d | Colonias: %d (Ativas: %d, Revivendo: %d) | Caravanas Ativas: %d | Tesouro Total: %.1f HyCoins",
+                "Dia %d | Colonias: %d (Ativas: %d, Revivendo: %d) | Pedidos Abertos: %d | Caravanas: %d | Tesouro: %.1f HyCoins",
                 snapshot.worldDay(),
                 snapshot.totalSites(),
                 snapshot.thrivingCount(),
                 snapshot.revivingCount(),
+                plugin.getCoordinator().getRegistry().getSites().stream()
+                        .mapToInt(s -> RequestManager.getOpenRequests(s).size()).sum(),
                 snapshot.activeCaravans(),
                 totalHyCoins
         ));
@@ -169,27 +205,52 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnBirdEyePlace",
                 EventData.of("Action", "bird_eye_place"), false);
 
+        var activeColony = com.hycolonies.hytale.ui.ColonyTabs.activeColony(plugin);
+        com.hycolonies.hytale.ui.ColonyTabs.attach(commands, events, "#OverviewTabs",
+                com.hycolonies.hytale.ui.ColonyTabs.Tab.OVERVIEW);
+        if (activeColony.isPresent()) {
+            ColonySite a = activeColony.get();
+            com.hycolonies.core.ui.ColonyUiData.OverviewKpis k = com.hycolonies.core.ui.ColonyUiData.kpis(a);
+            commands.set("#KpiPopulationLabel.Text", a.getName() + ": populacao / vagas");
+            commands.set("#KpiPopulationValue.Text", k.populationText());
+            commands.set("#KpiBuildingsValue.Text", k.buildingsActive() + " / " + k.buildingsInProgress());
+            commands.set("#KpiMoodValue.Text", k.avgMoodPct() + "%");
+            commands.set("#KpiAlertsValue.Text", String.valueOf(k.pendingAlerts()));
+        } else {
+            commands.set("#KpiPopulationValue.Text", "-");
+            commands.set("#KpiBuildingsValue.Text", "-");
+            commands.set("#KpiMoodValue.Text", "-");
+            commands.set("#KpiAlertsValue.Text", "-");
+        }
+
         List<HyColoniesOverviewSnapshot.ColonyCardView> cards = snapshot.colonies();
         for (int i = 0; i < MAX_VISIBLE_ROWS; i++) {
             String rowTextId = "#Row" + i + "Text.Text";
+            String btnBldId = "#BtnBuildings" + i;
             String btnColId = "#BtnColonists" + i;
             String btnId = "#BtnTp" + i;
             if (i < cards.size()) {
                 HyColoniesOverviewSnapshot.ColonyCardView c = cards.get(i);
+                int openReqs = plugin.getCoordinator().getRegistry().findSite(c.id())
+                        .map(s -> RequestManager.getOpenRequests(s).size()).orElse(0);
                 commands.set(rowTextId, String.format(
                         Locale.US,
-                        "%s [%s] | %s | Pop: %dN/%dC | %.0f HyCoins",
+                        "%s [%s] | %s | Pop: %dN/%dC | Pedidos: %d | %.0f HyCoins",
                         c.name(), c.specialization(), c.stage(),
-                        c.nativeResidents(), c.colonists(), c.treasuryHyCoins()
+                        c.nativeResidents(), c.colonists(), openReqs, c.treasuryHyCoins()
                 ));
+                commands.set(btnBldId + ".Visible", true);
                 commands.set(btnColId + ".Visible", true);
                 commands.set(btnId + ".Visible", true);
+                events.addEventBinding(CustomUIEventBindingType.Activating, btnBldId,
+                        EventData.of("Action", "buildings").append("Target", c.id()), false);
                 events.addEventBinding(CustomUIEventBindingType.Activating, btnColId,
                         EventData.of("Action", "colonists").append("Target", c.id()), false);
                 events.addEventBinding(CustomUIEventBindingType.Activating, btnId,
                         EventData.of("Action", "teleport").append("Target", c.id()), false);
             } else {
                 commands.set(rowTextId, i == 0 ? "Nenhuma colonia registrada. Clique em 'Fundar Aqui'!" : "");
+                commands.set(btnBldId + ".Visible", false);
                 commands.set(btnColId + ".Visible", false);
                 commands.set(btnId + ".Visible", false);
             }

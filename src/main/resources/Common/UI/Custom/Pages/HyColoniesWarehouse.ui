@@ -1,0 +1,187 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Width: 900, Height: 660);
+  Background: $T.@PanelBackground;
+  LayoutMode: Top;
+  Padding: (Full: 20);
+
+  Group {
+    Anchor: (Height: 60);
+    Background: $T.@HeaderBackground;
+    LayoutMode: Top;
+    Padding: (Horizontal: 14, Vertical: 4);
+
+    Label #WhTitle {
+      Text: "Armazem Central";
+      Anchor: (Height: 30);
+      Style: $T.@TitleLabelStyle;
+    }
+
+    Label #WhSummary {
+      Text: "";
+      Anchor: (Height: 22);
+      Style: $T.@SubtitleLabelStyle;
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #WhTabs {
+    Anchor: (Height: 36);
+    LayoutMode: Left;
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group {
+    Anchor: (Height: 22);
+    LayoutMode: Left;
+
+    Label #WhCapacityText {
+      Text: "Capacidade ocupada";
+      Anchor: (Width: 200, Height: 22);
+      Style: $T.@BodyLabelStyle;
+    }
+
+    Group #WhCapacityTrack {
+      Anchor: (Width: 520, Height: 14);
+      Background: $T.@BarTrackBackground;
+      Padding: (Full: 2);
+
+      ProgressBar #WhCapacityBar {
+        Anchor: (Width: 516, Height: 10);
+        BarTexturePath: "../HyColonies/BarFillInfo.png";
+        EffectTexturePath: "../HyColonies/BarEffect.png";
+        Value: 0.0;
+      }
+    }
+
+    Label #WhCapacityPct {
+      Text: "0%";
+      Anchor: (Width: 120, Height: 22);
+      Style: (FontSize: 12, TextColor: #c4d1e0, HorizontalAlignment: Center, VerticalAlignment: Center);
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #WhBody {
+    Anchor: (Height: 440);
+    LayoutMode: Left;
+
+    Group #WhStockPanel {
+      Anchor: (Width: 520, Height: 440);
+      LayoutMode: Top;
+
+      Label #WhStockHeader {
+        Text: "Estoque da colonia";
+        Anchor: (Height: 24);
+        Style: $T.@SectionLabelStyle;
+      }
+
+      Group #WhStockFilters {
+        Anchor: (Height: 30);
+        LayoutMode: Left;
+
+        $T.@ChipActive #StockAll {
+          @Text = "Todos";
+          Anchor: (Width: 80, Height: 26);
+        }
+
+        Group { Anchor: (Width: 6); }
+
+        $T.@Chip #StockConstruction {
+          @Text = "Construcao";
+          Anchor: (Width: 100, Height: 26);
+        }
+
+        Group { Anchor: (Width: 6); }
+
+        $T.@Chip #StockFood {
+          @Text = "Alimentos";
+          Anchor: (Width: 96, Height: 26);
+        }
+
+        Group { Anchor: (Width: 6); }
+
+        $T.@Chip #StockTools {
+          @Text = "Ferramentas";
+          Anchor: (Width: 106, Height: 26);
+        }
+
+        Group { Anchor: (Width: 6); }
+
+        $T.@Chip #StockOther {
+          @Text = "Outros";
+          Anchor: (Width: 80, Height: 26);
+        }
+      }
+
+      Group { Anchor: (Height: 6); }
+
+      Group #WhStockRows {
+        Anchor: (Width: 520, Height: 374);
+        LayoutMode: TopScrolling;
+      }
+    }
+
+    Group { Anchor: (Width: 16); }
+
+    Group #WhSidePanel {
+      Anchor: (Width: 324, Height: 440);
+      LayoutMode: Top;
+
+      Label #WhRequestsHeader {
+        Text: "Pedidos pendentes";
+        Anchor: (Height: 24);
+        Style: $T.@SectionLabelStyle;
+      }
+
+      Group #WhRequestRows {
+        Anchor: (Width: 324, Height: 236);
+        LayoutMode: TopScrolling;
+      }
+
+      Group { Anchor: (Height: 6); }
+
+      Label #WhCouriersHeader {
+        Text: "Entregadores";
+        Anchor: (Height: 24);
+        Style: $T.@SectionLabelStyle;
+      }
+
+      Group #WhCourierRows {
+        Anchor: (Width: 324, Height: 144);
+        LayoutMode: TopScrolling;
+      }
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #WhFooter {
+    Anchor: (Height: 38);
+    LayoutMode: Left;
+
+    $T.@ButtonSecondary #BtnBack {
+      @Text = "Voltar";
+      Anchor: (Width: 120, Height: 34);
+    }
+
+    Group { Anchor: (Width: 10); }
+
+    $T.@ButtonPrimary #BtnRefresh {
+      @Text = "Atualizar";
+      Anchor: (Width: 130, Height: 34);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    Label #WhStatus {
+      Text: "";
+      Anchor: (Width: 560, Height: 34);
+      Style: (FontSize: 12, TextColor: #8e9fb3, VerticalAlignment: Center);
+    }
+  }
+}

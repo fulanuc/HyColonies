@@ -1,0 +1,131 @@
+package com.hycolonies.core.building;
+
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * Horizontal direction a sloped blueprint block (roof piece, stair) descends toward.
+ *
+ * <p>Blueprint palette syntax: {@code "MATERIAL"} (no facing, engine default orientation) or
+ * {@code "MATERIAL:FACE"} with {@code FACE} one of {@code N}, {@code E}, {@code S}, {@code W}.</p>
+ *
+ * <p>World axes used by Hytale and by the blueprint grid: North = -Z, South = +Z, East = +X, West = -X.
+ * Blueprint rows run north to south (increasing {@code dz} = south) and columns west to east.</p>
+ *
+ * <p>Blueprint transforms (see {@link BuildingBlueprint#transformedBlocks}): mirroring flips X, so
+ * E &lt;-&gt; W; each {@code rotationSteps} is a 90-degree clockwise turn seen from above, so
+ * N -&gt; E -&gt; S -&gt; W -&gt; N.</p>
+ */
+public enum BlockFacing {
+    NORTH(0, -1),
+    EAST(1, 0),
+    SOUTH(0, 1),
+    WEST(-1, 0);
+
+    private final int dx;
+    private final int dz;
+
+    BlockFacing(int dx, int dz) {
+        this.dx = dx;
+        this.dz = dz;
+    }
+
+    public int dx() {
+        return dx;
+    }
+
+    public int dz() {
+        return dz;
+    }
+
+    /** Parses {@code N/E/S/W} (also NORTH/EAST/SOUTH/WEST), case-insensitive. */
+    public static Optional<BlockFacing> parse(String text) {
+        if (text == null) {
+            return Optional.empty();
+        }
+        return switch (text.trim().toUpperCase(Locale.ROOT)) {
+            case "N", "NORTH" -> Optional.of(NORTH);
+            case "E", "EAST" -> Optional.of(EAST);
+            case "S", "SOUTH" -> Optional.of(SOUTH);
+            case "W", "WEST" -> Optional.of(WEST);
+            default -> Optional.empty();
+        };
+    }
+
+    public BlockFacing opposite() {
+        return switch (this) {
+            case NORTH -> SOUTH;
+            case SOUTH -> NORTH;
+            case EAST -> WEST;
+            case WEST -> EAST;
+        };
+    }
+
+    /** One 90-degree clockwise step seen from above: N -&gt; E -&gt; S -&gt; W -&gt; N. */
+    public BlockFacing rotateClockwise() {
+        return switch (this) {
+            case NORTH -> EAST;
+            case EAST -> SOUTH;
+            case SOUTH -> WEST;
+            case WEST -> NORTH;
+        };
+    }
+
+    /** Mirror across the vertical plane X = 0 (the blueprint {@code mirrored} flag flips dx). */
+    public BlockFacing mirrorX() {
+        return switch (this) {
+            case EAST -> WEST;
+            case WEST -> EAST;
+            default -> this;
+        };
+    }
+
+    /**
+     * Applies the same transform as {@link BuildingBlueprint#transformedBlocks}: mirror first
+     * (if {@code mirrored}), then {@code rotationSteps} clockwise quarter turns.
+     */
+    public BlockFacing transform(int rotationSteps, boolean mirrored) {
+        BlockFacing f = mirrored ? mirrorX() : this;
+        int rot = Math.floorMod(rotationSteps, 4);
+        for (int i = 0; i < rot; i++) {
+            f = f.rotateClockwise();
+        }
+        return f;
+    }
+
+    /*
+     * Native Hytale block rotation (Server 0.8.3), verified against the decompiled server jar and the
+     * vanilla roof models:
+     *
+     * - BlockOperations.setBlock(chunkStore, sectionRef, x, y, z, blockId, blockType, rotationIndex,
+     *   filler, settings) stores rotationIndex in the BlockSection; it is a RotationTuple index.
+     * - Roof pieces use VariantRotation "NESW" (Wood_Softwood_Roof*) or "UpDownNESW"
+     *   (Rock_Slate_Brick_Roof*). Yaw-only tuples: index 0 = yaw None, 1 = Ninety, 2 = OneEighty,
+     *   3 = TwoSeventy. Rotation.rotateY maps +Z to +X for Ninety, to -Z for OneEighty and to -X
+     *   for TwoSeventy, i.e. each 90-degree step turns the block clockwise seen from above.
+     * - The default (index 0) roof model (Slope_Hay, Slope_Hay_Steep/Shallow, Metal_Roof and its
+     *   Steep/Shallow variants) is high on the -Z side and low on the +Z side, and the Stairs hitbox
+     *   has its tall half at Z 0..0.5. So the default slope descends toward +Z = South.
+     * - The wood roofs list Supporting.North (the tall back rests against the block to the north),
+     *   and the roof connected-block template tags the North face as "RoofFace" with north at Z -1.
+     *
+     * Therefore the native rotation index for a desired descent direction is:
+     *   S (default) -> 0,  E -> 1,  N -> 2,  W -> 3;  no facing -> 0 (unchanged behaviour).
+     */
+    public static final int NATIVE_ROTATION_DEFAULT = 0;
+
+    /** Native {@code setBlock} rotation index that makes a roof piece descend toward this facing. */
+    public int nativeRoofRotationIndex() {
+        return switch (this) {
+            case SOUTH -> 0;
+            case EAST -> 1;
+            case NORTH -> 2;
+            case WEST -> 3;
+        };
+    }
+
+    /** Native rotation index for a (possibly absent) facing; {@code null} keeps the default orientation. */
+    public static int nativeRoofRotationIndex(BlockFacing facing) {
+        return facing == null ? NATIVE_ROTATION_DEFAULT : facing.nativeRoofRotationIndex();
+    }
+}

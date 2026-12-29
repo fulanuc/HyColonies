@@ -1,0 +1,71 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Height: 64);
+  LayoutMode: Top;
+
+  Group #Card {
+    Anchor: (Height: 58);
+    Background: $T.@CardBackground;
+    LayoutMode: Left;
+    Padding: (Horizontal: 14, Vertical: 6);
+
+    Group #RowIcon {
+      Anchor: (Width: 40, Height: 40);
+      Background: "../HyColonies/Icons/Building_House.png";
+    }
+
+    Group { Anchor: (Width: 10); }
+
+    Group #Info {
+      Anchor: (Width: 440, Height: 44);
+      LayoutMode: Top;
+
+      Label #RowTitle {
+        Text: "Predio Nv 1/4";
+        Anchor: (Height: 22);
+        Style: (FontSize: 14, TextColor: #f2f5f9, RenderBold: true);
+      }
+
+      Label #RowDetails {
+        Text: "Ativo | Area: 9x9 | Vagas: 0/1";
+        Anchor: (Height: 20);
+        Style: (FontSize: 12, TextColor: #8e9fb3);
+      }
+    }
+
+    Group #RowProgressBox {
+      Anchor: (Width: 104, Height: 44);
+      LayoutMode: Top;
+      Padding: (Top: 6);
+
+      Label #RowProgressText {
+        Text: "";
+        Anchor: (Height: 16);
+        Style: (FontSize: 11, TextColor: #c4d1e0, HorizontalAlignment: Center);
+      }
+
+      Group #RowProgressTrack {
+        Anchor: (Width: 100, Height: 12);
+        Background: $T.@BarTrackBackground;
+        Padding: (Full: 2);
+
+        ProgressBar #RowProgressBar {
+          Anchor: (Width: 96, Height: 8);
+          BarTexturePath: "../HyColonies/BarFillGold.png";
+          EffectTexturePath: "../HyColonies/BarEffect.png";
+          Value: 0.0;
+        }
+      }
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnInspect {
+      @Text = "Gerenciar";
+      Anchor: (Width: 136, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+}

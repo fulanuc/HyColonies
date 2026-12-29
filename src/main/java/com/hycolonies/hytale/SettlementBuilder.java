@@ -1,6 +1,15 @@
 package com.hycolonies.hytale;
 
 import com.hycolonies.core.ColonySite;
+import com.hycolonies.core.building.BlueprintBlock;
+import com.hycolonies.core.building.BlockFacing;
+import com.hycolonies.core.building.BlueprintMaterial;
+import com.hycolonies.core.building.BuildingBlueprint;
+import com.hycolonies.core.building.NativeBlockPalette;
+import com.hycolonies.core.building.RoofPieceFootprint;
+import com.hycolonies.core.building.BuildingManager;
+import com.hycolonies.core.building.ColonyBuilding;
+import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hycolonies.core.ColonySpecialization;
 import com.hycolonies.core.ColonyStage;
 import com.hypixel.hytale.assetstore.map.BlockTypeAssetMap;
@@ -8,14 +17,16 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
+import com.hypixel.hytale.server.core.universe.world.connectedblocks.ConnectedBlocksUtil;
+import org.joml.Vector3i;
 import com.hypixel.hytale.server.core.universe.world.chunk.heightmap.HeightmapColumn;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -32,61 +43,33 @@ public class SettlementBuilder {
         WOOD_PLANK,
         WOOD_LOG,
         ROOF,
+        ROOF_STEEP,
+        ROOF_SHALLOW,
+        ROOF_FLAT,
         FENCE,
         LANTERN,
         CRATE,
+        CHEST,
+        CAMPFIRE,
         FARMLAND,
         ORE_BLOCK,
         FORGE,
-        BANNER
+        BANNER,
+        GLASS,
+        ROOF_SLATE,
+        ROOF_SLATE_STEEP,
+        ROOF_SLATE_SHALLOW,
+        ROOF_SLATE_FLAT,
+        HAY_BALE,
+        FLOWER_BED,
+        LEAVES,
+        PATH
     }
 
     public record BlockPlacement(int dx, int dy, int dz, BlockMaterial material) {
     }
 
     private record ResolvedBlock(int index, BlockType blockType) {
-    }
-
-    private static final Map<BlockMaterial, String[]> MATERIAL_CANDIDATES = new EnumMap<>(BlockMaterial.class);
-
-    static {
-        MATERIAL_CANDIDATES.put(BlockMaterial.AIR, new String[]{"Empty", "Air"});
-        MATERIAL_CANDIDATES.put(BlockMaterial.STONE_FLOOR, new String[]{
-                "Rock_Stone_Cobble", "Rock_Stone", "Rock_Basalt_Cobble", "Rock_Marble"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.STONE_WALL, new String[]{
-                "Rock_Stone_Brick", "Rock_Stone_Cobble", "Rock_Stone", "Rock_Sandstone_Brick"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.WOOD_PLANK, new String[]{
-                "Wood_Oak_Planks", "Wood_Birch_Planks", "Wood_Spruce_Planks", "Wood_Planks"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.WOOD_LOG, new String[]{
-                "Wood_Oak_Trunk", "Wood_Birch_Trunk", "Wood_Spruce_Trunk", "Wood_Oak_Log"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.ROOF, new String[]{
-                "Wood_Spruce_Planks", "Wood_Oak_Planks", "Rock_Slate_Brick", "Rock_Stone_Brick"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.FENCE, new String[]{
-                "Wood_Oak_Fence", "Furniture_Crude_Fence", "Wood_Oak_Planks"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.LANTERN, new String[]{
-                "Furniture_Crude_Lantern", "Furniture_Crude_Torch", "Furniture_Lantern", "Furniture_Torch"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.CRATE, new String[]{
-                "Furniture_Crude_Crate", "Furniture_Crate", "Furniture_Crude_Chest", "Wood_Oak_Planks"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.FARMLAND, new String[]{
-                "Soil_Farmland", "Soil_Dirt_Tilled", "Soil_Dirt", "Soil_Grass"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.ORE_BLOCK, new String[]{
-                "Ore_Iron_Stone", "Ore_Copper_Stone", "Ore_Gold_Stone", "Rock_Stone_Cobble"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.FORGE, new String[]{
-                "Bench_Furnace", "Furniture_Crude_Furnace", "Rock_Basalt_Brick", "Rock_Stone_Brick"
-        });
-        MATERIAL_CANDIDATES.put(BlockMaterial.BANNER, new String[]{
-                "Furniture_Crude_Banner", "Wood_Oak_Fence", "Wood_Oak_Trunk"
-        });
     }
 
     /**
@@ -161,8 +144,7 @@ public class SettlementBuilder {
 
         ColonyStage targetStage = site.getStage();
         world.execute(() -> {
-            int surfaceY = resolveSurfaceY(world, site.getX(), site.getZ(), site.getY());
-            site.setY(surfaceY);
+            int surfaceY = resolveSiteAnchorYOnce(world, site);
 
             Map<BlockMaterial, ResolvedBlock> palette = resolvePalette();
             ChunkStore chunkStore = world.getChunkStore();
@@ -191,6 +173,10 @@ public class SettlementBuilder {
             }
             if (placed > 0) {
                 site.setLastBuiltStage(targetStage);
+                var banners = com.hycolonies.hytale.map.ColonyIdentityRuntime.banners();
+                if (banners != null) {
+                    banners.update(world, site);
+                }
             }
         });
         return plan.size();
@@ -199,6 +185,360 @@ public class SettlementBuilder {
     /**
      * Resolves terrain surface height at (x, z) from Hytale 0.8.3 {@link HeightmapColumn}.
      */
+    /**
+     * Creates a live {@link BuildingManager.BlockReader} backed by Hytale 0.8.3's {@link ChunkStore}
+     * and {@link BlockSection} so upgrade scans inspect real world blocks without ever demolishing
+     * non-whitelisted player blocks.
+     */
+    public static BuildingManager.BlockReader createWorldBlockReader(World world) {
+        if (world == null) {
+            return BuildingManager.EMPTY_WORLD_READER;
+        }
+        ChunkStore chunkStore = world.getChunkStore();
+        BlockTypeAssetMap<String, BlockType> assetMap = BlockType.getAssetMap();
+        return (x, y, z) -> {
+            try {
+                Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+                if (sectionRef == null || !sectionRef.isValid()) {
+                    return "Empty";
+                }
+                BlockSection blockSection = chunkStore.getStore().getComponent(sectionRef, BlockSection.getComponentType());
+                if (blockSection == null) {
+                    return "Empty";
+                }
+                int id = blockSection.get(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK);
+                if (id <= 0 || id == BlockType.EMPTY_ID || assetMap == null) {
+                    return "Empty";
+                }
+                BlockType bt = assetMap.getAsset(id);
+                return bt != null && bt.getId() != null ? bt.getId() : "Empty";
+            } catch (RuntimeException ignored) {
+                return "Empty";
+            }
+        };
+    }
+
+    /**
+     * Materializes a hand-designed {@link BuildingBlueprint} level for {@code building} into the world.
+     */
+    public int materializeBuilding(World world, ColonyBuilding building, BuildingBlueprint blueprint, int level) {
+        if (world == null || building == null || blueprint == null || level <= 0) {
+            return 0;
+        }
+        List<BlueprintBlock> blocks = blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored());
+        if (blocks.isEmpty()) {
+            return 0;
+        }
+        world.execute(() -> materializeBuildingOnWorldThread(world, building, blueprint, level));
+        return blocks.size();
+    }
+
+    /**
+     * Synchronously materializes {@code blueprint} at {@code level} on the live {@link World} thread.
+     * Uses the building's stored anchor Y once resolved so re-materializing or upgrading is idempotent.
+     */
+    public int materializeBuildingOnWorldThread(World world, ColonyBuilding building, BuildingBlueprint blueprint, int level) {
+        if (world == null || building == null || blueprint == null || level <= 0) {
+            return 0;
+        }
+        List<BlueprintBlock> blocks = blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored());
+        if (blocks.isEmpty()) {
+            return 0;
+        }
+        int baseY = resolveBuildingAnchorYOnce(world, building);
+        Map<BlockMaterial, ResolvedBlock> palette = resolvePalette();
+        ChunkStore chunkStore = world.getChunkStore();
+        int placed = 0;
+        for (BlueprintBlock b : blocks) {
+            BlockMaterial mat = mapBlueprintMaterial(b.material());
+            ResolvedBlock resolved = palette.get(mat);
+            if (resolved == null) {
+                continue;
+            }
+            int rotationIndex = b.nativeRotationIndex();
+            int bx = building.getAnchorX() + b.dx();
+            int by = baseY + b.dy();
+            int bz = building.getAnchorZ() + b.dz();
+            int placeIndex = resolved.index();
+            BlockType placeType = resolved.blockType();
+            if (b.material() == BlueprintMaterial.BANNER) {
+                var banner = com.hycolonies.hytale.flag.ColonyBannerBlocks.resolveFor(bx, bz);
+                if (banner != null) {
+                    placeIndex = banner.index();
+                    placeType = banner.blockType();
+                }
+            }
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(bx, by, bz);
+            if (sectionRef != null && sectionRef.isValid()) {
+                boolean ok = BlockOperations.setBlock(
+                        chunkStore,
+                        sectionRef,
+                        bx, by, bz,
+                        placeIndex,
+                        placeType,
+                        rotationIndex, 0, 0
+                );
+                if (ok) {
+                    placed++;
+                    if (RoofPieceFootprint.isRoof(b.material())) {
+                        refreshConnectedRoof(chunkStore, sectionRef, bx, by, bz, resolved.index(), rotationIndex);
+                    }
+                }
+            }
+        }
+        return placed;
+    }
+
+    /**
+     * Places a single blueprint block on the live {@link World} thread (used by the physical Builder).
+     */
+    public boolean placeSingleBlueprintBlock(World world, int bx, int by, int bz, BlueprintMaterial material) {
+        return placeSingleBlueprintBlock(world, bx, by, bz, material, null);
+    }
+
+    /**
+     * Places a single blueprint block with an optional slope {@code facing} (already transformed with the
+     * building rotation/mirror). The facing becomes the native block rotation index; see
+     * {@link com.hycolonies.core.building.BlockFacing#nativeRoofRotationIndex(BlockFacing)}.
+     */
+    public boolean placeSingleBlueprintBlock(World world, int bx, int by, int bz, BlueprintMaterial material,
+                                             BlockFacing facing) {
+        if (world == null || material == null) {
+            return false;
+        }
+        Map<BlockMaterial, ResolvedBlock> palette = resolvePalette();
+        ResolvedBlock resolved = palette.get(mapBlueprintMaterial(material));
+        if (resolved == null) {
+            return false;
+        }
+        int placeIndex = resolved.index();
+        BlockType placeType = resolved.blockType();
+        if (material == BlueprintMaterial.BANNER) {
+            var banner = com.hycolonies.hytale.flag.ColonyBannerBlocks.resolveFor(bx, bz);
+            if (banner != null) {
+                placeIndex = banner.index();
+                placeType = banner.blockType();
+            }
+        }
+        ChunkStore chunkStore = world.getChunkStore();
+        Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(bx, by, bz);
+        if (sectionRef == null || !sectionRef.isValid()) {
+            return false;
+        }
+        boolean ok = BlockOperations.setBlock(
+                chunkStore, sectionRef, bx, by, bz,
+                placeIndex, placeType, BlockFacing.nativeRoofRotationIndex(facing), 0, 0
+        );
+        if (ok && RoofPieceFootprint.isRoof(material)) {
+            refreshConnectedRoof(chunkStore, sectionRef, bx, by, bz, resolved.index(),
+                    BlockFacing.nativeRoofRotationIndex(facing));
+        }
+        if (ok && material != BlueprintMaterial.AIR) {
+            try {
+                BlockOperations.spawnBlockParticles(chunkStore, bx, by, bz, resolved.index(), 0, false);
+            } catch (RuntimeException ignored) {
+                // Visual particles are best-effort
+            }
+        }
+        return ok;
+    }
+
+    /**
+     * Runs the same native connected-block pass the player placement interaction runs after
+     * {@code setBlock}: {@link ConnectedBlocksUtil#setConnectedBlockAndNotifyNeighbors}. Roof pieces use the
+     * ConnectedBlockRuleSet "Roof", so corners, inverted corners, toppers and hollow variants are resolved
+     * for the placed piece and its roof neighbours (3x3x3, depth 3). Plain {@code setBlock} never does this.
+     * Multi-cell pieces also get their filler cells written by {@code setBlock} itself (settings 0).
+     */
+    static void refreshConnectedRoof(ChunkStore chunkStore, Ref<ChunkStore> sectionRef, int bx, int by, int bz,
+                                     int blockIndex, int rotationIndex) {
+        try {
+            BlockSection blockSection = chunkStore.getStore().getComponent(sectionRef, BlockSection.getComponentType());
+            if (blockSection == null) {
+                return;
+            }
+            ConnectedBlocksUtil.setConnectedBlockAndNotifyNeighbors(
+                    chunkStore,
+                    blockIndex,
+                    RotationTuple.get(rotationIndex),
+                    UP_NORMAL,
+                    new Vector3i(bx, by, bz),
+                    sectionRef,
+                    blockSection
+            );
+        } catch (RuntimeException e) {
+            // Connected shapes are cosmetic; never fail the placement because of them
+        }
+    }
+
+    private static final Vector3i UP_NORMAL = new Vector3i(0, 1, 0);
+
+    /**
+     * Breaks a single block at (bx, by, bz) on the live {@link World} thread, spawning break particles.
+     */
+    public boolean breakSingleBlock(World world, int bx, int by, int bz) {
+        if (world == null) {
+            return false;
+        }
+        ChunkStore chunkStore = world.getChunkStore();
+        Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(bx, by, bz);
+        if (sectionRef == null || !sectionRef.isValid()) {
+            return false;
+        }
+        int prevId = BlockType.EMPTY_ID;
+        try {
+            BlockSection sec = chunkStore.getStore().getComponent(sectionRef, BlockSection.getComponentType());
+            if (sec != null) {
+                prevId = sec.get(bx & ChunkUtil.SIZE_MASK, by & ChunkUtil.SIZE_MASK, bz & ChunkUtil.SIZE_MASK);
+            }
+        } catch (RuntimeException ignored) {
+            // ignore
+        }
+        boolean ok = BlockOperations.setBlock(
+                chunkStore, sectionRef, bx, by, bz,
+                BlockType.EMPTY_ID, BlockType.EMPTY, 0, 0, 0
+        );
+        if (ok) {
+            // Let neighbouring roof pieces drop corner/topper states that depended on the removed block
+            refreshConnectedRoof(chunkStore, sectionRef, bx, by, bz, BlockType.EMPTY_ID, 0);
+        }
+        if (ok && prevId > 0 && prevId != BlockType.EMPTY_ID) {
+            try {
+                BlockOperations.spawnBlockParticles(chunkStore, bx, by, bz, prevId, 0, true);
+            } catch (RuntimeException ignored) {
+                // Visual particles are best-effort
+            }
+        }
+        return ok;
+    }
+
+    /**
+     * Resolves the drop/item ID for a Hytale block ID, falling back cleanly to {@code blockId}.
+     */
+    public static String resolveBlockItemId(String blockId) {
+        if (blockId == null || blockId.isBlank()) {
+            return blockId;
+        }
+        try {
+            BlockTypeAssetMap<String, BlockType> assetMap = BlockType.getAssetMap();
+            if (assetMap != null) {
+                BlockType bt = assetMap.getAsset(blockId);
+                if (bt != null && bt.getItem() != null && bt.getItem().getId() != null) {
+                    return bt.getItem().getId();
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // Fallback to raw blockId
+        }
+        return blockId;
+    }
+
+    private static BlockMaterial mapBlueprintMaterial(BlueprintMaterial mat) {
+        if (mat == null) {
+            return BlockMaterial.AIR;
+        }
+        return switch (mat) {
+            case AIR -> BlockMaterial.AIR;
+            case STONE_FLOOR -> BlockMaterial.STONE_FLOOR;
+            case PATH -> BlockMaterial.PATH;
+            case STONE_WALL -> BlockMaterial.STONE_WALL;
+            case WOOD_PLANK -> BlockMaterial.WOOD_PLANK;
+            case WOOD_LOG -> BlockMaterial.WOOD_LOG;
+            case ROOF -> BlockMaterial.ROOF;
+            case ROOF_STEEP -> BlockMaterial.ROOF_STEEP;
+            case ROOF_SHALLOW -> BlockMaterial.ROOF_SHALLOW;
+            case ROOF_FLAT -> BlockMaterial.ROOF_FLAT;
+            case FENCE -> BlockMaterial.FENCE;
+            case LANTERN -> BlockMaterial.LANTERN;
+            case CRATE -> BlockMaterial.CRATE;
+            case CHEST -> BlockMaterial.CHEST;
+            case CAMPFIRE -> BlockMaterial.CAMPFIRE;
+            case FARMLAND -> BlockMaterial.FARMLAND;
+            case ORE_BLOCK -> BlockMaterial.ORE_BLOCK;
+            case GLASS -> BlockMaterial.GLASS;
+            case ROOF_SLATE -> BlockMaterial.ROOF_SLATE;
+            case ROOF_SLATE_STEEP -> BlockMaterial.ROOF_SLATE_STEEP;
+            case ROOF_SLATE_SHALLOW -> BlockMaterial.ROOF_SLATE_SHALLOW;
+            case ROOF_SLATE_FLAT -> BlockMaterial.ROOF_SLATE_FLAT;
+            case HAY_BALE -> BlockMaterial.HAY_BALE;
+            case FLOWER_BED -> BlockMaterial.FLOWER_BED;
+            case LEAVES -> BlockMaterial.LEAVES;
+            case BANNER -> BlockMaterial.BANNER;
+        };
+    }
+
+    /** Resolves terrain surface height at (x, z) only when the chunk is loaded; returns null otherwise. */
+    public static Integer resolveSurfaceYIfLoaded(World world, int x, int z) {
+        if (world == null) {
+            return null;
+        }
+        try {
+            ChunkStore chunkStore = world.getChunkStore();
+            long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
+            HeightmapColumn hm = chunkStore.getChunkComponent(chunkIndex, HeightmapColumn.getComponentType());
+            if (hm != null) {
+                int localX = x & ChunkUtil.SIZE_MASK;
+                int localZ = z & ChunkUtil.SIZE_MASK;
+                int colHeight = hm.getCollisionHeight(localX, localZ);
+                if (colHeight != HeightmapColumn.NO_HEIGHT && colHeight > 0 && colHeight < 300) {
+                    return colHeight;
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // Chunk not resident
+        }
+        return null;
+    }
+
+    /**
+     * Resolves and locks a colony site's ground anchor Y once. Never re-derives surface Y
+     * after the site has been anchored/built so materialization stays idempotent.
+     */
+    public static int resolveSiteAnchorYOnce(World world, ColonySite site) {
+        if (site == null) {
+            return 64;
+        }
+        if (site.hasAnchoredY()) {
+            return site.getY();
+        }
+        Integer loaded = resolveSurfaceYIfLoaded(world, site.getX(), site.getZ());
+        if (loaded != null) {
+            site.setY(loaded);
+            site.setYAnchored(true);
+            return loaded;
+        }
+        return site.getY();
+    }
+
+    /**
+     * Resolves and locks a building's ground anchor Y once. Never re-derives surface Y
+     * after the building has been anchored or built so upgrades never stack on top of roofs.
+     */
+    public static int resolveBuildingAnchorYOnce(World world, ColonyBuilding building) {
+        if (building == null) {
+            return 64;
+        }
+        if (building.hasResolvedAnchorY()) {
+            return building.getAnchorY();
+        }
+        Integer loaded = resolveSurfaceYIfLoaded(world, building.getAnchorX(), building.getAnchorZ());
+        if (loaded != null) {
+            building.setAnchorY(loaded);
+            building.setAnchorYResolved(true);
+            return loaded;
+        }
+        return building.getAnchorY();
+    }
+
+    /**
+     * Resolves a safe ground-level standing Y (feet block) for colonists and players at (x, z),
+     * avoiding roofs, leaves, and elevated blocks.
+     */
+    public static int resolveWalkableGroundY(World world, ColonySite site, int x, int z, int referenceY) {
+        return com.hycolonies.core.movement.ColonistGroundResolver.resolveWalkableY(
+                createWorldBlockReader(world), site, x, z, referenceY);
+    }
+
     public static int resolveSurfaceY(World world, int x, int z, int fallbackY) {
         if (world == null) {
             return fallbackY;
@@ -234,15 +574,40 @@ public class SettlementBuilder {
                 resolved.put(material, new ResolvedBlock(BlockType.EMPTY_ID, empty));
                 continue;
             }
-            ResolvedBlock found = findFirstValidBlock(assetMap, MATERIAL_CANDIDATES.get(material));
+            NativeBlockPalette.Entry entry = NativeBlockPalette.entry(material.name());
+            if (entry == null) {
+                warnOnce(material, "[HyColonies] No native block mapping for material " + material + "; block skipped.");
+                continue;
+            }
+            ResolvedBlock found = findFirstValidBlock(assetMap, entry.resolutionOrder());
             if (found == null) {
-                found = findByKeywordFallback(assetMap, material);
+                // Safe default of the material class (itself a verified vanilla id), never a keyword guess.
+                found = findFirstValidBlock(assetMap, new String[]{entry.safeDefault(), "Rock_Stone"});
             }
-            if (found != null) {
-                resolved.put(material, found);
+            if (found == null) {
+                warnOnce(material, "[HyColonies] Could not resolve any native block for material " + material
+                        + " (tried " + entry.resolutionOrder() + "); block skipped.");
+                continue;
             }
+            if (!found.blockType().getId().equals(entry.primary())) {
+                warnOnce(material, "[HyColonies] Native block '" + entry.primary() + "' for material " + material
+                        + " is unavailable; using '" + found.blockType().getId() + "' instead.");
+            }
+            resolved.put(material, found);
         }
         return resolved;
+    }
+
+    private static final java.util.Set<BlockMaterial> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static void warnOnce(BlockMaterial material, String message) {
+        if (WARNED.add(material)) {
+            java.util.logging.Logger.getLogger("HyColonies").warning(message);
+        }
+    }
+
+    private ResolvedBlock findFirstValidBlock(BlockTypeAssetMap<String, BlockType> assetMap, List<String> candidates) {
+        return candidates == null ? null : findFirstValidBlock(assetMap, candidates.toArray(new String[0]));
     }
 
     private ResolvedBlock findFirstValidBlock(BlockTypeAssetMap<String, BlockType> assetMap, String[] candidates) {
@@ -255,35 +620,6 @@ public class SettlementBuilder {
                 BlockType bt = assetMap.getAsset(idx);
                 if (bt != null) {
                     return new ResolvedBlock(idx, bt);
-                }
-            }
-        }
-        return null;
-    }
-
-    private ResolvedBlock findByKeywordFallback(BlockTypeAssetMap<String, BlockType> assetMap, BlockMaterial material) {
-        String keyword = switch (material) {
-            case STONE_FLOOR, STONE_WALL -> "stone";
-            case WOOD_PLANK, ROOF -> "plank";
-            case WOOD_LOG -> "trunk";
-            case FENCE -> "fence";
-            case LANTERN -> "lantern";
-            case CRATE -> "crate";
-            case FARMLAND -> "soil";
-            case ORE_BLOCK -> "ore";
-            case FORGE -> "furnace";
-            case BANNER -> "banner";
-            case AIR -> "";
-        };
-        if (keyword.isEmpty()) {
-            return null;
-        }
-        for (Map.Entry<String, BlockType> entry : assetMap.getAssetMap().entrySet()) {
-            String key = entry.getKey();
-            if (key != null && key.toLowerCase(Locale.ROOT).contains(keyword)) {
-                int idx = assetMap.getIndex(key);
-                if (idx > 0 && entry.getValue() != null) {
-                    return new ResolvedBlock(idx, entry.getValue());
                 }
             }
         }
@@ -350,248 +686,76 @@ public class SettlementBuilder {
         // Stepped roof
         for (int dx = -half; dx <= half; dx++) {
             for (int dz = -half; dz <= half; dz++) {
+                boolean border = (Math.abs(dx) == half || Math.abs(dz) == half);
                 out.add(new BlockPlacement(dx, 5, dz, BlockMaterial.ROOF));
+                if (!border) {
+                    out.add(new BlockPlacement(dx, 6, dz, BlockMaterial.ROOF));
+                }
             }
         }
-        for (int dx = -(half - 1); dx <= (half - 1); dx++) {
-            for (int dz = -(half - 1); dz <= (half - 1); dz++) {
-                out.add(new BlockPlacement(dx, 6, dz, BlockMaterial.ROOF));
-            }
-        }
-        // Interior hearth, lanterns & banners
-        out.add(new BlockPlacement(0, 1, -2, BlockMaterial.FORGE));
+        // Interior lanterns & banner
         out.add(new BlockPlacement(-2, 1, -2, BlockMaterial.LANTERN));
         out.add(new BlockPlacement(2, 1, -2, BlockMaterial.LANTERN));
-        out.add(new BlockPlacement(-2, 2, half + 1, BlockMaterial.LANTERN));
-        out.add(new BlockPlacement(2, 2, half + 1, BlockMaterial.LANTERN));
+        out.add(new BlockPlacement(0, 1, -3, BlockMaterial.BANNER));
     }
 
     private void appendSpecializationWorkshop(List<BlockPlacement> out, ColonySpecialization spec) {
-        int ox = 11;
+        int ox = 8;
         int oz = 0;
-        switch (spec) {
-            case FARMING -> {
-                // 7x7 fenced farmland plot
-                for (int dx = -3; dx <= 3; dx++) {
-                    for (int dz = -3; dz <= 3; dz++) {
-                        boolean border = Math.abs(dx) == 3 || Math.abs(dz) == 3;
-                        out.add(new BlockPlacement(ox + dx, 0, oz + dz,
-                                border ? BlockMaterial.STONE_FLOOR : BlockMaterial.FARMLAND));
-                        out.add(new BlockPlacement(ox + dx, 1, oz + dz, BlockMaterial.AIR));
-                        if (border && !(dx == -3 && dz == 0)) {
-                            out.add(new BlockPlacement(ox + dx, 1, oz + dz, BlockMaterial.FENCE));
-                        }
-                    }
-                }
-                out.add(new BlockPlacement(ox - 3, 2, oz - 3, BlockMaterial.LANTERN));
-                out.add(new BlockPlacement(ox + 3, 2, oz + 3, BlockMaterial.LANTERN));
-                out.add(new BlockPlacement(ox + 2, 1, oz - 2, BlockMaterial.CRATE));
-            }
-            case MINING -> {
-                // Minehead timber arch + ore stockpile
-                for (int dx = -3; dx <= 3; dx++) {
-                    for (int dz = -3; dz <= 3; dz++) {
-                        out.add(new BlockPlacement(ox + dx, 0, oz + dz, BlockMaterial.STONE_FLOOR));
-                        for (int dy = 1; dy <= 4; dy++) {
-                            out.add(new BlockPlacement(ox + dx, dy, oz + dz, BlockMaterial.AIR));
-                        }
-                    }
-                }
-                for (int dy = 1; dy <= 3; dy++) {
-                    out.add(new BlockPlacement(ox - 2, dy, oz - 2, BlockMaterial.WOOD_LOG));
-                    out.add(new BlockPlacement(ox + 2, dy, oz - 2, BlockMaterial.WOOD_LOG));
-                }
-                for (int dx = -2; dx <= 2; dx++) {
-                    out.add(new BlockPlacement(ox + dx, 4, oz - 2, BlockMaterial.WOOD_LOG));
-                }
-                out.add(new BlockPlacement(ox - 1, 1, oz + 1, BlockMaterial.ORE_BLOCK));
-                out.add(new BlockPlacement(ox, 1, oz + 1, BlockMaterial.ORE_BLOCK));
-                out.add(new BlockPlacement(ox, 2, oz + 1, BlockMaterial.ORE_BLOCK));
-                out.add(new BlockPlacement(ox + 2, 1, oz + 2, BlockMaterial.CRATE));
-                out.add(new BlockPlacement(ox, 3, oz - 1, BlockMaterial.LANTERN));
-            }
-            case LOGGING -> {
-                // Timber yard & sawmill frame
-                for (int dx = -3; dx <= 3; dx++) {
-                    for (int dz = -3; dz <= 3; dz++) {
-                        out.add(new BlockPlacement(ox + dx, 0, oz + dz, BlockMaterial.WOOD_PLANK));
-                        for (int dy = 1; dy <= 3; dy++) {
-                            out.add(new BlockPlacement(ox + dx, dy, oz + dz, BlockMaterial.AIR));
-                        }
-                    }
-                }
-                for (int dx = -2; dx <= 2; dx++) {
-                    out.add(new BlockPlacement(ox + dx, 1, oz - 2, BlockMaterial.WOOD_LOG));
-                    out.add(new BlockPlacement(ox + dx, 1, oz + 2, BlockMaterial.WOOD_LOG));
-                }
-                out.add(new BlockPlacement(ox - 1, 2, oz - 2, BlockMaterial.WOOD_LOG));
-                out.add(new BlockPlacement(ox, 2, oz - 2, BlockMaterial.WOOD_LOG));
-                out.add(new BlockPlacement(ox + 2, 1, oz, BlockMaterial.CRATE));
-                out.add(new BlockPlacement(ox - 3, 2, oz, BlockMaterial.LANTERN));
-            }
-            case SMITHING -> {
-                // Stone forge with chimney stack
-                for (int dx = -3; dx <= 3; dx++) {
-                    for (int dz = -3; dz <= 3; dz++) {
-                        out.add(new BlockPlacement(ox + dx, 0, oz + dz, BlockMaterial.STONE_FLOOR));
-                        for (int dy = 1; dy <= 5; dy++) {
-                            out.add(new BlockPlacement(ox + dx, dy, oz + dz, BlockMaterial.AIR));
-                        }
-                    }
-                }
-                for (int dy = 1; dy <= 5; dy++) {
-                    out.add(new BlockPlacement(ox + 2, dy, oz - 2, BlockMaterial.STONE_WALL));
-                    out.add(new BlockPlacement(ox + 1, dy, oz - 2, BlockMaterial.STONE_WALL));
-                }
-                out.add(new BlockPlacement(ox, 1, oz - 1, BlockMaterial.FORGE));
-                out.add(new BlockPlacement(ox - 2, 1, oz + 1, BlockMaterial.ORE_BLOCK));
-                out.add(new BlockPlacement(ox - 2, 1, oz + 2, BlockMaterial.CRATE));
-                out.add(new BlockPlacement(ox + 2, 2, oz + 2, BlockMaterial.LANTERN));
-            }
-            case TRADE_HUB -> {
-                // Twin covered market stalls
-                for (int dx = -3; dx <= 3; dx++) {
-                    for (int dz = -3; dz <= 3; dz++) {
-                        out.add(new BlockPlacement(ox + dx, 0, oz + dz, BlockMaterial.STONE_FLOOR));
-                        for (int dy = 1; dy <= 4; dy++) {
-                            out.add(new BlockPlacement(ox + dx, dy, oz + dz, BlockMaterial.AIR));
-                        }
-                    }
-                }
-                for (int stallZ : new int[]{-2, 2}) {
-                    out.add(new BlockPlacement(ox - 2, 1, oz + stallZ, BlockMaterial.WOOD_LOG));
-                    out.add(new BlockPlacement(ox - 2, 2, oz + stallZ, BlockMaterial.WOOD_LOG));
-                    out.add(new BlockPlacement(ox + 2, 1, oz + stallZ, BlockMaterial.WOOD_LOG));
-                    out.add(new BlockPlacement(ox + 2, 2, oz + stallZ, BlockMaterial.WOOD_LOG));
-                    for (int dx = -2; dx <= 2; dx++) {
-                        out.add(new BlockPlacement(ox + dx, 3, oz + stallZ, BlockMaterial.ROOF));
-                    }
-                    out.add(new BlockPlacement(ox - 1, 1, oz + stallZ, BlockMaterial.CRATE));
-                    out.add(new BlockPlacement(ox + 1, 1, oz + stallZ, BlockMaterial.CRATE));
-                }
-                out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.BANNER));
-                out.add(new BlockPlacement(ox, 2, oz, BlockMaterial.LANTERN));
-            }
-            case MIXED -> {
-                // Paved craft plaza
-                for (int dx = -3; dx <= 3; dx++) {
-                    for (int dz = -3; dz <= 3; dz++) {
-                        out.add(new BlockPlacement(ox + dx, 0, oz + dz, BlockMaterial.STONE_FLOOR));
-                        for (int dy = 1; dy <= 3; dy++) {
-                            out.add(new BlockPlacement(ox + dx, dy, oz + dz, BlockMaterial.AIR));
-                        }
-                    }
-                }
-                out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.STONE_WALL));
-                out.add(new BlockPlacement(ox, 2, oz, BlockMaterial.LANTERN));
-                out.add(new BlockPlacement(ox - 2, 1, oz - 2, BlockMaterial.CRATE));
-                out.add(new BlockPlacement(ox + 2, 1, oz - 2, BlockMaterial.FORGE));
-                out.add(new BlockPlacement(ox + 2, 1, oz + 2, BlockMaterial.WOOD_LOG));
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean border = (Math.abs(dx) == 2 || Math.abs(dz) == 2);
+                BlockMaterial floor = (spec == ColonySpecialization.FARMING && !border)
+                        ? BlockMaterial.FARMLAND : BlockMaterial.STONE_FLOOR;
+                out.add(new BlockPlacement(ox + dx, 0, oz + dz, floor));
             }
         }
+        if (spec == ColonySpecialization.MINING) {
+            out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.ORE_BLOCK));
+            out.add(new BlockPlacement(ox + 1, 1, oz, BlockMaterial.ORE_BLOCK));
+        } else if (spec == ColonySpecialization.SMITHING) {
+            out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.FORGE));
+        } else if (spec == ColonySpecialization.LOGGING) {
+            out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.WOOD_LOG));
+            out.add(new BlockPlacement(ox + 1, 1, oz, BlockMaterial.WOOD_LOG));
+        } else {
+            out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.CRATE));
+        }
+        out.add(new BlockPlacement(ox - 2, 1, oz + 2, BlockMaterial.LANTERN));
     }
 
     private void appendWarehouse(List<BlockPlacement> out) {
-        // 7x5x7 timber/stone Warehouse at (-10, 0, 0)
-        int ox = -10;
+        int ox = -8;
         int oz = 0;
-        int half = 3;
-        for (int dx = -half; dx <= half; dx++) {
-            for (int dz = -half; dz <= half; dz++) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
                 out.add(new BlockPlacement(ox + dx, 0, oz + dz, BlockMaterial.STONE_FLOOR));
-                for (int dy = 1; dy <= 5; dy++) {
-                    out.add(new BlockPlacement(ox + dx, dy, oz + dz, BlockMaterial.AIR));
+                boolean border = (Math.abs(dx) == 2 || Math.abs(dz) == 2);
+                if (border && !(dz == 2 && dx == 0)) {
+                    out.add(new BlockPlacement(ox + dx, 1, oz + dz, BlockMaterial.WOOD_PLANK));
+                    out.add(new BlockPlacement(ox + dx, 2, oz + dz, BlockMaterial.WOOD_PLANK));
                 }
+                out.add(new BlockPlacement(ox + dx, 3, oz + dz, BlockMaterial.ROOF));
             }
         }
-        for (int dy = 1; dy <= 3; dy++) {
-            for (int dx = -half; dx <= half; dx++) {
-                for (int dz = -half; dz <= half; dz++) {
-                    boolean border = Math.abs(dx) == half || Math.abs(dz) == half;
-                    if (!border) {
-                        continue;
-                    }
-                    // Door facing the Town Hall (+X)
-                    if (dx == half && Math.abs(dz) <= 1 && dy <= 2) {
-                        continue;
-                    }
-                    boolean corner = Math.abs(dx) == half && Math.abs(dz) == half;
-                    out.add(new BlockPlacement(ox + dx, dy, oz + dz,
-                            corner ? BlockMaterial.WOOD_LOG : BlockMaterial.WOOD_PLANK));
-                }
-            }
-        }
-        for (int dx = -half; dx <= half; dx++) {
-            for (int dz = -half; dz <= half; dz++) {
-                out.add(new BlockPlacement(ox + dx, 4, oz + dz, BlockMaterial.ROOF));
-            }
-        }
-        // Interior supply crates
-        out.add(new BlockPlacement(ox - 2, 1, oz - 2, BlockMaterial.CRATE));
-        out.add(new BlockPlacement(ox - 2, 2, oz - 2, BlockMaterial.CRATE));
-        out.add(new BlockPlacement(ox - 2, 1, oz + 2, BlockMaterial.CRATE));
-        out.add(new BlockPlacement(ox, 1, oz - 2, BlockMaterial.CRATE));
-        out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.LANTERN));
+        out.add(new BlockPlacement(ox - 1, 1, oz - 1, BlockMaterial.CHEST));
+        out.add(new BlockPlacement(ox + 1, 1, oz - 1, BlockMaterial.CHEST));
+        out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.CRATE));
     }
 
     private void appendThrivingDefensesAndCottages(List<BlockPlacement> out) {
-        // 4 perimeter watchtower / palisade corner posts at radius 15
-        int[][] towers = {{-15, -15}, {15, -15}, {-15, 15}, {15, 15}};
-        for (int[] t : towers) {
-            int tx = t[0];
-            int tz = t[1];
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    out.add(new BlockPlacement(tx + dx, 0, tz + dz, BlockMaterial.STONE_FLOOR));
+        int ox = 0;
+        int oz = -9;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                out.add(new BlockPlacement(ox + dx, 0, oz + dz, BlockMaterial.STONE_FLOOR));
+                boolean border = (Math.abs(dx) == 2 || Math.abs(dz) == 2);
+                if (border) {
+                    out.add(new BlockPlacement(ox + dx, 1, oz + dz, BlockMaterial.FENCE));
                 }
-            }
-            for (int dy = 1; dy <= 5; dy++) {
-                out.add(new BlockPlacement(tx, dy, tz, BlockMaterial.WOOD_LOG));
-            }
-            out.add(new BlockPlacement(tx, 6, tz, BlockMaterial.LANTERN));
-            out.add(new BlockPlacement(tx - 1, 1, tz, BlockMaterial.FENCE));
-            out.add(new BlockPlacement(tx + 1, 1, tz, BlockMaterial.FENCE));
-            out.add(new BlockPlacement(tx, 1, tz - 1, BlockMaterial.FENCE));
-            out.add(new BlockPlacement(tx, 1, tz + 1, BlockMaterial.FENCE));
-        }
-
-        // 2 settler cottages at (0, +12) and (0, -12)
-        appendCottage(out, 0, 12);
-        appendCottage(out, 0, -12);
-    }
-
-    private void appendCottage(List<BlockPlacement> out, int ox, int oz) {
-        int half = 2;
-        for (int dx = -half; dx <= half; dx++) {
-            for (int dz = -half; dz <= half; dz++) {
-                out.add(new BlockPlacement(ox + dx, 0, oz + dz, BlockMaterial.WOOD_PLANK));
-                for (int dy = 1; dy <= 4; dy++) {
-                    out.add(new BlockPlacement(ox + dx, dy, oz + dz, BlockMaterial.AIR));
-                }
-            }
-        }
-        for (int dy = 1; dy <= 3; dy++) {
-            for (int dx = -half; dx <= half; dx++) {
-                for (int dz = -half; dz <= half; dz++) {
-                    boolean border = Math.abs(dx) == half || Math.abs(dz) == half;
-                    if (!border) {
-                        continue;
-                    }
-                    int doorZ = oz > 0 ? -half : half;
-                    if (dz == doorZ && dx == 0 && dy <= 2) {
-                        continue;
-                    }
-                    boolean corner = Math.abs(dx) == half && Math.abs(dz) == half;
-                    out.add(new BlockPlacement(ox + dx, dy, oz + dz,
-                            corner ? BlockMaterial.WOOD_LOG : BlockMaterial.WOOD_PLANK));
-                }
-            }
-        }
-        for (int dx = -half; dx <= half; dx++) {
-            for (int dz = -half; dz <= half; dz++) {
-                out.add(new BlockPlacement(ox + dx, 4, oz + dz, BlockMaterial.ROOF));
             }
         }
         out.add(new BlockPlacement(ox, 1, oz, BlockMaterial.LANTERN));
+        out.add(new BlockPlacement(ox + 2, 2, oz + 2, BlockMaterial.BANNER));
     }
 }

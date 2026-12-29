@@ -1,0 +1,80 @@
+{
+  "$Comment": "HyColonies colonist. Walks with the native pathfinder (Seek + UsePathfinder) to its leash point, which HyColonies moves from Java (NPCComponent.setLeashPoint). While the leash point is where the NPC stands, it stays put (sitting by the campfire, waiting at the hut). States Sit/Stand are set from Java for the night gathering.",
+  "Type": "Generic",
+  "StartState": "Idle",
+  "DefaultPlayerAttitude": "Neutral",
+  "DefaultNPCAttitude": "Ignore",
+  "Appearance": "Kweebec_Rootling",
+  "NameTranslationKey": "npc.hycolonies.colonist.name",
+  "MaxHealth": 100,
+  "Invulnerable": true,
+  "KnockbackScale": 0.0,
+  "ApplySeparation": true,
+  "MotionControllerList": [
+    {
+      "Type": "Walk",
+      "MaxWalkSpeed": 4,
+      "Gravity": 10,
+      "RunThreshold": 0.6,
+      "MaxFallSpeed": 15,
+      "MaxRotationSpeed": 360,
+      "Acceleration": 10,
+      "MaxClimbHeight": 1
+    }
+  ],
+  "Instructions": [
+    {
+      "Sensor": {
+        "Type": "Any"
+      },
+      "Instructions": [
+        {
+          "$Comment": "Seated by the campfire: stay seated even if the leash moves.",
+          "Sensor": {
+            "Type": "State",
+            "State": "Sit",
+            "IgnoreMissingSetState": true
+          },
+          "BodyMotion": {
+            "Type": "Nothing"
+          }
+        },
+        {
+          "$Comment": "Leash point moved away: walk there using the native A* pathfinder.",
+          "Sensor": {
+            "Type": "Leash",
+            "Range": 1.0
+          },
+          "BodyMotion": {
+            "Type": "Seek",
+            "UsePathfinder": true,
+            "SlowDownDistance": 2.5,
+            "StopDistance": 0.6,
+            "RelativeSpeed": 0.8,
+            "AbortDistance": 160.0
+          }
+        },
+        {
+          "$Comment": "Idle state sensor: pairs with StartState Idle (and Idle set from Java) so the role validates. Reached only when not sitting and already at the leash point.",
+          "Sensor": {
+            "Type": "State",
+            "State": "Idle",
+            "IgnoreMissingSetState": true
+          },
+          "BodyMotion": {
+            "Type": "Nothing"
+          }
+        },
+        {
+          "$Comment": "Arrived: stand still.",
+          "Sensor": {
+            "Type": "Any"
+          },
+          "BodyMotion": {
+            "Type": "Nothing"
+          }
+        }
+      ]
+    }
+  ]
+}

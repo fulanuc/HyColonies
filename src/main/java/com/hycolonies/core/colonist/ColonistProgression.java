@@ -54,6 +54,7 @@ public final class ColonistProgression {
             case GUARD -> new RoleSkillPair(ColonistSkill.ADAPTABILITY, ColonistSkill.STAMINA);
             case COURIER -> new RoleSkillPair(ColonistSkill.AGILITY, ColonistSkill.ADAPTABILITY);
             case MERCHANT -> new RoleSkillPair(ColonistSkill.CREATIVITY, ColonistSkill.KNOWLEDGE);
+            case BUILDER -> new RoleSkillPair(ColonistSkill.ADAPTABILITY, ColonistSkill.ATHLETICS);
         };
     }
 

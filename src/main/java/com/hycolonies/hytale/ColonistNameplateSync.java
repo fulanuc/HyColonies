@@ -24,7 +24,67 @@ public final class ColonistNameplateSync {
         if (colonist == null) {
             return "";
         }
-        return colonist.formatNameplate();
+        String base = colonist.formatNameplate();
+        ColonyLookup lookup = colonyLookup;
+        if (lookup != null) {
+            try {
+                ColonySite site = lookup.colonyOf(colonist);
+                if (site != null) {
+                    var flag = com.hycolonies.core.flag.FlagService.flagOf(site);
+                    return "[" + flag.getColor().getDisplayName() + "] " + base;
+                }
+            } catch (RuntimeException ignored) {
+                // fall through
+            }
+        }
+        return base;
+    }
+
+    /** Colony whose flag colours the nameplate of this colonist (set by ColonyIdentitySync). */
+    public interface ColonyLookup {
+        ColonySite colonyOf(ColonistRecord colonist);
+    }
+
+    private static volatile ColonyLookup colonyLookup;
+
+    public static void setColonyLookup(ColonyLookup lookup) {
+        colonyLookup = lookup;
+    }
+
+    /** Prefixes the nameplate with the colony emblem mark and colours it with the colony colour. */
+    static boolean applyColonyColor(Nameplate plate, ColonistRecord colonist) {
+        ColonyLookup lookup = colonyLookup;
+        if (lookup == null || plate == null) {
+            return false;
+        }
+        try {
+            ColonySite site = lookup.colonyOf(colonist);
+            if (site == null) {
+                return false;
+            }
+            com.hycolonies.core.flag.ColonyColor color = com.hycolonies.core.flag.FlagService.flagOf(site).getColor();
+            // Dark colony colours (luminance < 60, e.g. black) are lightened so the name stays readable.
+            int rgb = com.hycolonies.core.flag.FlagAssets.readableTextRgb(color);
+            int wantR = (rgb >> 16) & 0xFF, wantG = (rgb >> 8) & 0xFF, wantB = rgb & 0xFF;
+            com.hypixel.hytale.protocol.Color cur = plate.getColor();
+            if (cur != null && (cur.red & 0xFF) == wantR && (cur.green & 0xFF) == wantG
+                    && (cur.blue & 0xFF) == wantB) {
+                return false;
+            }
+            plate.setColor(new com.hypixel.hytale.protocol.Color(
+                    (byte) wantR, (byte) wantG, (byte) wantB));
+            return true;
+        } catch (RuntimeException ignored) {
+            // colour is cosmetic
+            return false;
+        }
+    }
+
+    public static String colonyPrefix(ColonySite site) {
+        if (site == null) {
+            return "";
+        }
+        return com.hycolonies.core.flag.FlagService.flagOf(site).getPattern().getDisplayName();
     }
 
     public static boolean applyNameplate(Store<EntityStore> store, Ref<EntityStore> entityRef, ColonistRecord colonist) {
@@ -35,13 +95,16 @@ public final class ColonistNameplateSync {
         try {
             Nameplate existing = store.getComponent(entityRef, Nameplate.getComponentType());
             if (existing != null) {
+                boolean changed = false;
                 if (!text.equals(existing.getText())) {
                     existing.setText(text);
-                    return true;
+                    changed = true;
                 }
-                return false;
+                return applyColonyColor(existing, colonist) || changed;
             }
-            store.putComponent(entityRef, Nameplate.getComponentType(), new Nameplate(text));
+            Nameplate created = new Nameplate(text);
+            applyColonyColor(created, colonist);
+            store.putComponent(entityRef, Nameplate.getComponentType(), created);
             return true;
         } catch (RuntimeException ignored) {
             return false;

@@ -3,11 +3,17 @@ package com.hycolonies.hytale;
 import com.hycolonies.core.CaravanSystem;
 import com.hycolonies.core.ColonyPersistenceCodec;
 import com.hycolonies.core.ColonySite;
+import com.hycolonies.core.SiteOriginType;
 import com.hycolonies.core.ColonySpecialization;
 import com.hycolonies.core.ColonyWorldRegistry;
 import com.hycolonies.core.RevitalizationEngine;
 import com.hycolonies.core.ThreatDirector;
 import com.hycolonies.core.WorldTimeCoordinator;
+import com.hycolonies.core.growth.OfflineCatchUp;
+import com.hycolonies.hytale.preview.BuildingPreviewRenderer;
+import com.hycolonies.hytale.preview.CityCanePlanningTracker;
+import com.hycolonies.hytale.preview.DisplayDebugBuildingPreviewRenderer;
+import com.hycolonies.hytale.preview.ReservedAreaPlaceBlockSystem;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
@@ -36,6 +42,8 @@ public class HyColoniesPlugin extends JavaPlugin {
     private WorldProximityCoordinator proximityCoordinator;
     private HyColoniesCommandHandler commandHandler;
     private BirdEyePlacementController birdEyePlacement;
+    private BuildingPreviewRenderer buildingPreviewRenderer;
+    private CityCanePlanningTracker planningTracker;
     private ScheduledFuture<?> dayTickerTask;
     private ScheduledFuture<?> proximityPollTask;
 
@@ -46,6 +54,7 @@ public class HyColoniesPlugin extends JavaPlugin {
     @Override
     protected void setup() {
         Path dataDir = getDataDirectory();
+        markDataDirectoryAsPack(dataDir);
         try {
             this.config = HyColoniesConfig.loadOrCreate(dataDir.resolve(CONFIG_FILE));
             this.registry = ColonyPersistenceCodec.loadFromFile(dataDir.resolve(REGISTRY_FILE), config.worldSeed);
@@ -58,6 +67,20 @@ public class HyColoniesPlugin extends JavaPlugin {
         if (config.autoBootstrapSampleSites && registry.getSites().isEmpty()) {
             bootstrapStarterRegion();
         }
+        config.applyBuilderPace();
+        com.hycolonies.core.permission.PermissionService.setEnabled(config.permissionsEnabled);
+        com.hycolonies.core.eventlog.ColonyEventLog.setMaxEntries(config.eventLogMaxEntries);
+        com.hycolonies.core.eventlog.ColonyEventObserver.get().reset();
+        com.hycolonies.core.eventlog.ColonyEventObserver.get().observe(registry);
+        for (ColonySite site : registry.getSites()) {
+            if (site.getOriginType() == SiteOriginType.PLAYER_COLONY) {
+                site.setRequestDrivenBuilding(config.builderUsesRequestSystem);
+            }
+        }
+        int seeded = com.hycolonies.core.building.NativeVillageDevelopment.seedAll(registry);
+        if (seeded > 0) {
+            getLogger().atInfo().log("[HyColonies] Seeded Town Hall construction for %d NPC settlement(s).", seeded);
+        }
 
         this.coordinator = new WorldTimeCoordinator(
                 registry,
@@ -65,6 +88,7 @@ public class HyColoniesPlugin extends JavaPlugin {
                 new CaravanSystem(config.maxCaravansPerDay, config.caravanBaseTravelDays),
                 new ThreatDirector(config.threatBaseChance)
         );
+        this.coordinator.getGrowthGovernor().setSettings(config.toNpcGrowthSettings());
         this.settlementBuilder = new SettlementBuilder();
         this.npcRemovalQueue = new NpcRemovalQueue();
         this.entityManager = new ColonyEntityManager(npcRemovalQueue);
@@ -78,10 +102,25 @@ public class HyColoniesPlugin extends JavaPlugin {
         );
         this.commandHandler = new HyColoniesCommandHandler(coordinator, this::saveRegistryQuietly);
 
+        this.buildingPreviewRenderer = new DisplayDebugBuildingPreviewRenderer();
+        this.planningTracker = new CityCanePlanningTracker(buildingPreviewRenderer);
         this.birdEyePlacement = new BirdEyePlacementController(this);
+        this.proximityCoordinator.setPlanningContext(planningTracker, birdEyePlacement);
+        getEntityStoreRegistry().registerSystem(new ReservedAreaPlaceBlockSystem(registry, buildingPreviewRenderer));
+        getEntityStoreRegistry().registerSystem(new com.hycolonies.hytale.permission.ColonyPermissionBlockSystem(registry));
+        {
+            var blockPerms = new com.hycolonies.hytale.permission.ColonyPermissionBlockSystem(registry);
+            getEntityStoreRegistry().registerSystem(blockPerms.breakListener());
+            getEntityStoreRegistry().registerSystem(blockPerms.damageListener());
+        }
+        getEntityStoreRegistry().registerSystem(new com.hycolonies.hytale.permission.ColonyPermissionUseBlockSystem(registry));
+        getEntityStoreRegistry().registerSystem(new com.hycolonies.hytale.permission.ColonyPermissionDamageSystem(registry));
         getEntityStoreRegistry().registerSystem(new BirdEyeCombatDamageSystem(birdEyePlacement));
         getEventRegistry().register(PlayerDisconnectEvent.class, birdEyePlacement::onDisconnect);
+        getEventRegistry().registerGlobal(com.hypixel.hytale.server.core.universe.world.events.ChunkSectionPreLoadProcessEvent.class,
+                com.hycolonies.hytale.flag.LegacyBannerMigration::onSectionPreLoad);
 
+        com.hycolonies.hytale.map.ColonyIdentityBootstrap.install(this, registry);
         getCommandRegistry().registerCommand(new HyColoniesCommand(this, commandHandler));
         getLogger().atInfo().log("[HyColonies] Setup complete (Day %d, %d registered sites).",
                 registry.getCurrentDay(), registry.getSites().size());
@@ -89,10 +128,20 @@ public class HyColoniesPlugin extends JavaPlugin {
 
     @Override
     protected void start() {
+        synchronized (this) {
+            long caughtUp = OfflineCatchUp.apply(coordinator, System.currentTimeMillis(),
+                    config.realSecondsPerGameDay, config.offlineCatchUpMaxDays, config.offlineCatchUpEnabled);
+            if (caughtUp > 0L) {
+                getLogger().atInfo().log("[HyColonies] Offline catch-up simulated %d day(s); now Day %d.",
+                        caughtUp, registry.getCurrentDay());
+                saveRegistryQuietly();
+            }
+        }
         long dayPeriodSeconds = Math.max(10L, config.realSecondsPerGameDay);
         this.dayTickerTask = getTaskRegistry().scheduleAtFixedRate(() -> {
             synchronized (this) {
                 coordinator.tickOneDay();
+                com.hycolonies.core.eventlog.ColonyEventObserver.get().observe(registry);
                 Universe u = Universe.get();
                 if (u != null) {
                     for (World world : u.getWorlds().values()) {
@@ -115,6 +164,10 @@ public class HyColoniesPlugin extends JavaPlugin {
                 }
                 for (World world : universe.getWorlds().values()) {
                     proximityCoordinator.pollWorld(world);
+                    com.hycolonies.hytale.map.ColonyIdentityBootstrap.onWorldPoll(world);
+                }
+                synchronized (HyColoniesPlugin.this) {
+                    com.hycolonies.core.eventlog.ColonyEventObserver.get().observe(registry);
                 }
             } catch (RuntimeException e) {
                 getLogger().atWarning().withCause(e).log("[HyColonies] Proximity poll error");
@@ -157,6 +210,14 @@ public class HyColoniesPlugin extends JavaPlugin {
         return coordinator;
     }
 
+    public BuildingPreviewRenderer getBuildingPreviewRenderer() {
+        return buildingPreviewRenderer;
+    }
+
+    public CityCanePlanningTracker getPlanningTracker() {
+        return planningTracker;
+    }
+
     public BirdEyePlacementController getBirdEyePlacement() {
         return birdEyePlacement;
     }
@@ -185,9 +246,41 @@ public class HyColoniesPlugin extends JavaPlugin {
         return HyColoniesOverviewSnapshot.fromRegistry(registry);
     }
 
+    public synchronized String applyDebugSpeed(String raw) {
+        com.hycolonies.core.building.BuilderPace pace = null;
+        if (raw != null && !raw.isBlank()) {
+            String cleaned = raw.startsWith("--multiplier=") ? raw.substring("--multiplier=".length()) : raw;
+            cleaned = cleaned.toLowerCase(java.util.Locale.ROOT).replace("x", "").replace(",", ".");
+            double m;
+            try {
+                m = Double.parseDouble(cleaned);
+            } catch (NumberFormatException e) {
+                return "[HyColonies] Multiplicador invalido: " + raw;
+            }
+            if (m <= 0.0) {
+                return "[HyColonies] O multiplicador precisa ser maior que zero.";
+            }
+            com.hycolonies.core.building.BuilderPace.setDebugMultiplier(m);
+            config.debugBuildSpeedMultiplier = com.hycolonies.core.building.BuilderPace.getDebugMultiplier();
+            try {
+                config.save(getDataDirectory().resolve(CONFIG_FILE));
+            } catch (java.io.IOException ignored) {
+                // keep runtime value even if config cannot be saved
+            }
+        }
+        return "[HyColonies] Velocidade de construcao debug x"
+                + String.format(java.util.Locale.US, "%.2f", com.hycolonies.core.building.BuilderPace.getDebugMultiplier())
+                + " | " + com.hycolonies.core.building.BuilderPace.describe(null);
+    }
+
     public synchronized void saveRegistryQuietly() {
         if (registry == null) {
             return;
+        }
+        try {
+            com.hycolonies.core.eventlog.ColonyEventObserver.get().observe(registry);
+        } catch (RuntimeException ignored) {
+            // Logging must never block saving.
         }
         try {
             ColonyPersistenceCodec.saveToFile(registry, getDataDirectory().resolve(REGISTRY_FILE));
@@ -202,5 +295,35 @@ public class HyColoniesPlugin extends JavaPlugin {
         registry.registerNativeVillage("emberforge", "Emberforge", 410, 68, 390, ColonySpecialization.SMITHING);
         registry.registerAbandonedRuin("old-watch", "Old Watch Ruin", -150, 65, -420, config.ruinRevitalizationChance);
         saveRegistryQuietly();
+    }
+
+    /**
+     * The plugin data folder is {@code mods/HyColonies_HyColonies} (relative to the server working
+     * directory). The asset module also scans that {@code mods} folder for packs and warned
+     * "Skipping pack at HyColonies_HyColonies: missing or invalid manifest.json" on every start after
+     * the first. A manifest with its own pack name and IncludesAssetPack=false makes the folder a
+     * valid, asset-less pack entry instead, without colliding with the mod's own pack.
+     */
+    private void markDataDirectoryAsPack(Path dataDir) {
+        try {
+            if (dataDir == null) {
+                return;
+            }
+            java.nio.file.Files.createDirectories(dataDir);
+            Path manifest = dataDir.resolve("manifest.json");
+            if (java.nio.file.Files.exists(manifest)) {
+                return;
+            }
+            String json = "{\n"
+                    + "  \"Group\": \"HyColonies\",\n"
+                    + "  \"Name\": \"HyColoniesData\",\n"
+                    + "  \"Version\": \"0.1.0\",\n"
+                    + "  \"Description\": \"HyColonies plugin data folder (config and saved colonies), not an asset pack.\",\n"
+                    + "  \"IncludesAssetPack\": false\n"
+                    + "}\n";
+            java.nio.file.Files.writeString(manifest, json);
+        } catch (Exception e) {
+            getLogger().atWarning().log("[HyColonies] Could not write data folder manifest: " + e.getMessage());
+        }
     }
 }

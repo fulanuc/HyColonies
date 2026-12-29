@@ -10,5 +10,6 @@ public enum WorkerRole {
     SMITH,
     GUARD,
     COURIER,
-    MERCHANT
+    MERCHANT,
+    BUILDER
 }

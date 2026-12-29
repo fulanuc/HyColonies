@@ -5,24 +5,38 @@ import com.hycolonies.core.ColonySite;
 import com.hycolonies.core.ColonySpecialization;
 import com.hycolonies.core.Commodity;
 import com.hycolonies.core.WorkerRole;
+import com.hycolonies.core.building.NativeVillageDevelopment;
+import com.hycolonies.core.building.StoredItemEntry;
+import com.hycolonies.core.request.ColonyRequest;
+import com.hycolonies.core.request.RequestCategory;
+import com.hycolonies.core.request.RequestManager;
+
+import java.util.Optional;
 
 /**
  * Daily simulation tick for individual colonists inside an active {@link ColonySite}.
- * Synchronizes roster size, updates saturation & happiness from colony food/prosperity,
- * and awards daily work XP plus slow Intelligence growth.
+ * Synchronizes roster size, consumes personal food from {@link ColonistInventory} (or opens a
+ * {@link RequestCategory#FOOD} request when hungry), checks worker tools, updates saturation &
+ * happiness, and awards daily work XP plus slow Intelligence growth.
  */
 public final class ColonistDailyTick {
 
     private static final double BASE_DAILY_WORK_XP = 12.0;
     private static final double DAILY_INTELLIGENCE_XP = 1.5;
+    public static final String DEFAULT_FOOD_ITEM_ID = "Food_Bread";
 
     private ColonistDailyTick() {
     }
 
     public static void tickSite(long worldSeed, ColonySite site, long currentDay) {
+        tickSite(worldSeed, site, currentDay, 1.0);
+    }
+
+    public static void tickSite(long worldSeed, ColonySite site, long currentDay, double xpFactor) {
         if (site == null) {
             return;
         }
+        double xpScale = Math.max(0.0, Math.min(1.0, xpFactor));
         ColonistFactory.syncRosterToPopulation(worldSeed, site, currentDay);
         if (site.getColonists().isEmpty()) {
             return;
@@ -32,15 +46,62 @@ public final class ColonistDailyTick {
         double foodStock = eco.getStock(Commodity.FOOD);
         double prosperity = eco.getProsperityIndex();
         ColonySpecialization spec = site.getSpecialization();
+        boolean logisticsActive = site.isRequestDrivenBuilding() && !NativeVillageDevelopment.isNpcSettlement(site);
 
         for (ColonistRecord colonist : site.getColonists()) {
-            // 1. Update saturation from colony food reserves
-            if (foodStock > 5.0) {
-                colonist.setSaturation(colonist.getSaturation() + 1.5);
-            } else if (foodStock <= 0.0) {
-                colonist.setSaturation(colonist.getSaturation() - 4.0);
-            } else {
-                colonist.setSaturation(colonist.getSaturation() - 0.75);
+            // 1. Eat from personal inventory if hungry, else fall back to colony food reserves / open FOOD request
+            boolean atePersonalFood = false;
+            if (colonist.getSaturation() <= 10.0) {
+                Optional<StoredItemEntry> foodSlot = colonist.getInventory().findFirstMatching(ColonistInventory::isFoodItemId);
+                if (foodSlot.isPresent()) {
+                    colonist.getInventory().removeItem(foodSlot.get().getItemId(), 1);
+                    colonist.setSaturation(colonist.getSaturation() + 6.0);
+                    atePersonalFood = true;
+                } else if (logisticsActive) {
+                    RequestManager.createRequest(
+                            site,
+                            ColonyRequest.RequesterType.COLONIST,
+                            colonist.getId(),
+                            colonist.getWorkBuildingId(),
+                            colonist.getId(),
+                            RequestCategory.FOOD,
+                            DEFAULT_FOOD_ITEM_ID,
+                            2,
+                            70,
+                            currentDay,
+                            null
+                    );
+                }
+            }
+
+            if (!atePersonalFood) {
+                if (foodStock > 5.0) {
+                    colonist.setSaturation(colonist.getSaturation() + 1.5);
+                } else if (foodStock <= 0.0) {
+                    colonist.setSaturation(colonist.getSaturation() - 4.0);
+                } else {
+                    colonist.setSaturation(colonist.getSaturation() - 0.75);
+                }
+            }
+
+            // 1b. Worker tool request when logistics are enabled
+            if (logisticsActive && colonist.getWorkBuildingId() != null) {
+                String neededTool = defaultToolForRole(colonist.getRole());
+                if (neededTool != null && !colonist.getInventory().hasAnyMatching(ColonistInventory::isToolItemId)) {
+                    RequestManager.createRequest(
+                            site,
+                            ColonyRequest.RequesterType.COLONIST,
+                            colonist.getId(),
+                            colonist.getWorkBuildingId(),
+                            colonist.getId(),
+                            RequestCategory.TOOL,
+                            neededTool,
+                            1,
+                            65,
+                            currentDay,
+                            null
+                    );
+                }
             }
 
             // 2. Smoothly trend happiness toward colony prosperity & food health
@@ -51,7 +112,7 @@ public final class ColonistDailyTick {
             // 3. Award daily work XP (skipped automatically if saturation <= 0)
             double specBonus = roleMatchesSpecialization(colonist.getRole(), spec) ? 1.20 : 1.0;
             double moodFactor = 0.75 + (colonist.getHappiness() / 20.0);
-            double dailyBaseXp = BASE_DAILY_WORK_XP * specBonus * moodFactor;
+            double dailyBaseXp = BASE_DAILY_WORK_XP * specBonus * moodFactor * xpScale;
 
             ColonistProgression.awardWorkXp(
                     colonist,
@@ -65,10 +126,15 @@ public final class ColonistDailyTick {
             ColonistProgression.awardDirectSkillXp(
                     colonist,
                     ColonistSkill.INTELLIGENCE,
-                    DAILY_INTELLIGENCE_XP,
+                    DAILY_INTELLIGENCE_XP * xpScale,
                     colonist.getHousingLevel()
             );
         }
+    }
+
+    public static String defaultToolForRole(WorkerRole role) {
+        // Real vanilla 0.8.3 ids (crude tier); see NativeToolPalette.
+        return NativeToolPalette.defaultToolForRole(role);
     }
 
     private static boolean roleMatchesSpecialization(WorkerRole role, ColonySpecialization spec) {

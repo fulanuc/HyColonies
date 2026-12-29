@@ -1,17 +1,24 @@
-$C = "../Common.ui";
+$T = "../HyColonies/HyColoniesTheme.ui";
 
 Group {
-  Anchor: (Height: 62);
+  Anchor: (Height: 64);
   LayoutMode: Top;
 
   Group #Card {
-    Anchor: (Height: 56);
-    Background: #1b2432(0.90);
+    Anchor: (Height: 58);
+    Background: $T.@CardBackground;
     LayoutMode: Left;
-    Padding: (Horizontal: 12, Vertical: 6);
+    Padding: (Horizontal: 14, Vertical: 6);
+
+    Group #RowIcon {
+      Anchor: (Width: 36, Height: 36);
+      Background: "../HyColonies/Icons/Icon_Colonist.png";
+    }
+
+    Group { Anchor: (Width: 8); }
 
     Group #Info {
-      Anchor: (Width: 586, Height: 44);
+      Anchor: (Width: 380, Height: 44);
       LayoutMode: Top;
 
       Label #RowNameRole {
@@ -23,13 +30,83 @@ Group {
       Label #RowStats {
         Text: "Nv 1 | Media: 1.0 | Fel: 6.5 | Sac: 14/20";
         Anchor: (Height: 20);
-        Style: (FontSize: 12, TextColor: #a9bcd0);
+        Style: (FontSize: 12, TextColor: #8e9fb3);
       }
     }
 
-    $C.@TextButton #BtnInspect {
+    Group #RowVitals {
+      Anchor: (Width: 150, Height: 44);
+      LayoutMode: Top;
+      Padding: (Top: 2);
+
+      Group {
+        Anchor: (Height: 20);
+        LayoutMode: Left;
+
+        Group #HealthIcon {
+          Anchor: (Width: 16, Height: 16);
+          Background: "../HyColonies/Icons/Icon_Health.png";
+        }
+
+        Group { Anchor: (Width: 4); }
+
+        Group {
+          Anchor: (Width: 86, Height: 10);
+          Background: $T.@BarTrackBackground;
+          Padding: (Full: 2);
+
+          ProgressBar #HealthBar {
+            Anchor: (Width: 82, Height: 6);
+            BarTexturePath: "../HyColonies/BarFillDanger.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
+            Value: 1.0;
+          }
+        }
+
+        Label #HealthText {
+          Text: "";
+          Anchor: (Width: 40, Height: 20);
+          Style: (FontSize: 10, TextColor: #c4d1e0, HorizontalAlignment: Center);
+        }
+      }
+
+      Group {
+        Anchor: (Height: 20);
+        LayoutMode: Left;
+
+        Group #MoodIcon {
+          Anchor: (Width: 16, Height: 16);
+          Background: "../HyColonies/Icons/Icon_Mood.png";
+        }
+
+        Group { Anchor: (Width: 4); }
+
+        Group {
+          Anchor: (Width: 86, Height: 10);
+          Background: $T.@BarTrackBackground;
+          Padding: (Full: 2);
+
+          ProgressBar #MoodBar {
+            Anchor: (Width: 82, Height: 6);
+            BarTexturePath: "../HyColonies/BarFill.png";
+            EffectTexturePath: "../HyColonies/BarEffect.png";
+            Value: 1.0;
+          }
+        }
+
+        Label #MoodText {
+          Text: "";
+          Anchor: (Width: 40, Height: 20);
+          Style: (FontSize: 10, TextColor: #c4d1e0, HorizontalAlignment: Center);
+        }
+      }
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnInspect {
       @Text = "Inspecionar";
-      Anchor: (Width: 136, Height: 36);
+      Anchor: (Width: 136, Height: 34);
     }
   }
 

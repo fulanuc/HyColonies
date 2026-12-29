@@ -28,6 +28,8 @@ public class ColonistRecord {
     private String npcUuid;
     private long bornDay;
     private boolean nativeResident;
+    private ColonistInventory inventory = new ColonistInventory();
+    private ColonistBubble activeBubble = ColonistBubble.none();
 
     public ColonistRecord() {
         this.saturation = 14.0;
@@ -77,6 +79,13 @@ public class ColonistRecord {
         workBuildingLevel = Math.max(0, Math.min(ColonistProgression.MAX_HOUSING_LEVEL, workBuildingLevel));
         saturation = clamp(saturation, 0.0, MAX_SATURATION);
         happiness = clamp(happiness, 0.0, MAX_HAPPINESS);
+        if (inventory == null) {
+            inventory = new ColonistInventory();
+        }
+        inventory.ensureInitialized();
+        if (activeBubble == null) {
+            activeBubble = ColonistBubble.none();
+        }
     }
 
     public String getId() {
@@ -233,11 +242,35 @@ public class ColonistRecord {
             case GUARD -> "Guarda";
             case COURIER -> "Entregador";
             case MERCHANT -> "Mercador";
+            case BUILDER -> "Construtor";
         };
     }
 
+    public ColonistInventory getInventory() {
+        ensureSkillsInitialized();
+        return inventory;
+    }
+
+    public void setInventory(ColonistInventory inventory) {
+        this.inventory = inventory != null ? inventory : new ColonistInventory();
+        this.inventory.ensureInitialized();
+    }
+
+    public ColonistBubble getActiveBubble() {
+        ensureSkillsInitialized();
+        return activeBubble;
+    }
+
+    public void setActiveBubble(ColonistBubble activeBubble) {
+        this.activeBubble = activeBubble != null ? activeBubble : ColonistBubble.none();
+    }
+
     public String formatNameplate() {
-        return name + " • " + roleDisplayName(role) + " • Nv " + getOverallLevel();
+        String base = name + " • " + roleDisplayName(role) + " • Nv " + getOverallLevel();
+        if (activeBubble != null && activeBubble.isActive()) {
+            return base + " • " + activeBubble.formatIndicator();
+        }
+        return base;
     }
 
     private static double clamp(double value, double min, double max) {

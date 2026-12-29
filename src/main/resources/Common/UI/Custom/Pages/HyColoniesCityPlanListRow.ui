@@ -1,0 +1,11 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Height: 32);
+  LayoutMode: Left;
+
+  $T.@ButtonSecondary #BtnPlanInspect {
+    @Text = "Predio";
+    Anchor: (Width: 300, Height: 28);
+  }
+}

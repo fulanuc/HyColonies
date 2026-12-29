@@ -1,67 +1,76 @@
-$C = "../Common.ui";
+$T = "../HyColonies/HyColoniesTheme.ui";
 
 Group {
-  Anchor: (Width: 800, Height: 620);
-  Background: #121822(0.95);
+  Anchor: (Width: 800, Height: 628);
+  Background: $T.@PanelBackground;
   LayoutMode: Top;
   Padding: (Full: 20);
 
-  Label #ListTitle {
-    Text: "Colonos da Colonia";
-    Anchor: (Height: 34);
-    Style: (FontSize: 21, TextColor: #f5d07a, HorizontalAlignment: Center, RenderBold: true);
-  }
+  Group {
+    Anchor: (Height: 60);
+    Background: $T.@HeaderBackground;
+    LayoutMode: Top;
+    Padding: (Horizontal: 14, Vertical: 4);
 
-  Label #ListSummary {
-    Text: "Dia 0 | Colonos: 0 | Teto de Skill: Nv 10";
-    Anchor: (Height: 26);
-    Style: (FontSize: 13, TextColor: #c8d6e5, HorizontalAlignment: Center);
+    Label #ListTitle {
+      Text: "Colonos da Colonia";
+      Anchor: (Height: 30);
+      Style: $T.@TitleLabelStyle;
+    }
+
+    Label #ListSummary {
+      Text: "Dia 0 | Colonos: 0 | Teto de Skill: Nv 10";
+      Anchor: (Height: 22);
+      Style: $T.@SubtitleLabelStyle;
+    }
   }
 
   Group { Anchor: (Height: 10); }
 
   Group #ListActionBar {
-    Anchor: (Height: 42);
+    Anchor: (Height: 40);
     LayoutMode: Left;
 
-    $C.@TextButton #BtnBack {
+    $T.@ButtonSecondary #BtnBack {
       @Text = "Voltar";
       Anchor: (Width: 130, Height: 36);
     }
 
     Group { Anchor: (Width: 12); }
 
-    $C.@TextButton #BtnTick1 {
+    $T.@ButtonSecondary #BtnTick1 {
       @Text = "+1 Dia";
       Anchor: (Width: 130, Height: 36);
     }
 
     Group { Anchor: (Width: 12); }
 
-    $C.@TextButton #BtnTick5 {
+    $T.@ButtonSecondary #BtnTick5 {
       @Text = "+5 Dias";
       Anchor: (Width: 130, Height: 36);
     }
 
     Group { Anchor: (Width: 12); }
 
-    $C.@TextButton #BtnRefresh {
+    $T.@ButtonPrimary #BtnRefresh {
       @Text = "Atualizar";
       Anchor: (Width: 130, Height: 36);
     }
   }
 
-  Group { Anchor: (Height: 12); }
+  Group { Anchor: (Height: 8); }
+  $T.@Separator {}
+  Group { Anchor: (Height: 8); }
 
   Label #EmptyLabel {
     Text: "Nenhum colono registrado nesta colonia ainda.";
-    Anchor: (Height: 26);
-    Style: (FontSize: 13, TextColor: #9aa8b8, HorizontalAlignment: Center);
+    Anchor: (Height: 24);
+    Style: (FontSize: 13, TextColor: #8e9fb3, HorizontalAlignment: Center);
     Visible: false;
   }
 
   Group #ColonistRows {
-    Anchor: (Width: 760, Height: 430);
+    Anchor: (Width: 760, Height: 424);
     LayoutMode: TopScrolling;
   }
 }

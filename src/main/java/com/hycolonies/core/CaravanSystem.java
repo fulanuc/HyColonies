@@ -14,6 +14,17 @@ public class CaravanSystem {
 
     private final int maxCaravansPerDay;
     private final int baseTravelDays;
+    private DeliveryListener deliveryListener;
+
+    /** Notified when a caravan is delivered (used by the hidden NPC growth governor). */
+    public interface DeliveryListener {
+        void onDelivered(ColonyWorldRegistry registry, ColonySite origin, ColonySite dest,
+                         double grossValue, double originProfit);
+    }
+
+    public void setDeliveryListener(DeliveryListener listener) {
+        this.deliveryListener = listener;
+    }
 
     public CaravanSystem(int maxCaravansPerDay, int baseTravelDays) {
         this.maxCaravansPerDay = Math.max(1, maxCaravansPerDay);
@@ -77,6 +88,9 @@ public class CaravanSystem {
                 origin.getEconomy().recomputeDerivedMetrics();
 
                 caravan.setProfitHyCoins(originProfit);
+                if (deliveryListener != null) {
+                    deliveryListener.onDelivered(registry, origin, dest, grossValue, originProfit);
+                }
                 int repGain = (origin.getSpecialization() == ColonySpecialization.TRADE_HUB
                         || dest.getSpecialization() == ColonySpecialization.TRADE_HUB) ? 7 : 5;
                 registry.getDiplomacy().adjustReputation(origin.getId(), dest.getId(), repGain);

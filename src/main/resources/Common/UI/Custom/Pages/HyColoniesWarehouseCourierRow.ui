@@ -1,0 +1,27 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Height: 34);
+  LayoutMode: Top;
+
+  Group #Card {
+    Anchor: (Height: 30);
+    Background: $T.@CardBackground;
+    LayoutMode: Left;
+    Padding: (Horizontal: 10, Vertical: 4);
+
+    Label #CourierName {
+      Text: "";
+      Anchor: (Width: 130, Height: 22);
+      Style: (FontSize: 12, TextColor: #f2f5f9, VerticalAlignment: Center);
+    }
+
+    Label #CourierState {
+      Text: "";
+      Anchor: (Width: 170, Height: 22);
+      Style: (FontSize: 11, TextColor: #c4d1e0, VerticalAlignment: Center);
+    }
+  }
+
+  Group { Anchor: (Height: 4); }
+}

@@ -1,0 +1,21 @@
+{
+  "Group": "@Tech",
+  "DrawType": "Model",
+  "Material": "Empty",
+  "Opacity": "Transparent",
+  "CustomModel": "Blocks/HyColonies/Banners/ColonyBanner.blockymodel",
+  "CustomModelAnimation": "Blocks/Decorative_Sets/Human_Ruins/Banner_Swing.blockyanim",
+  "CustomModelTexture": [
+    {
+      "Texture": "Blocks/HyColonies/Banners/runtime/HyColonies_Banner_tower_blue_yellow.png",
+      "Weight": 1
+    }
+  ],
+  "HitboxType": "Banner",
+  "VariantRotation": "NESW",
+  "Looping": true,
+  "BlockSoundSetId": "Cloth",
+  "BlockParticleSetId": "Wood",
+  "PhysicalMaterialId": "Wool",
+  "ParticleColor": "#2F55B8"
+}

@@ -1,55 +1,156 @@
-$C = "../Common.ui";
+$T = "../HyColonies/HyColoniesTheme.ui";
 
 Group {
-  Anchor: (Width: 780, Height: 608);
-  Background: #121822(0.95);
+  Anchor: (Width: 780, Height: 730);
+  Background: $T.@PanelBackground;
   LayoutMode: Top;
   Padding: (Full: 20);
 
-  Label #Title {
-    Text: "HyColonies — Mundo Vivo de Colonias";
-    Anchor: (Height: 36);
-    Style: (FontSize: 22, TextColor: #f5d07a, HorizontalAlignment: Center, RenderBold: true);
-  }
-
-  Label #Summary {
-    Text: "Dia 0 | Colonias: 0 | Caravanas: 0 | Tesouro Total: 0 HyCoins";
-    Anchor: (Height: 28);
-    Style: (FontSize: 14, TextColor: #c8d6e5, HorizontalAlignment: Center);
-  }
-
   Group {
-    Anchor: (Height: 12);
+    Anchor: (Height: 64);
+    Background: $T.@HeaderBackground;
+    LayoutMode: Top;
+    Padding: (Horizontal: 14, Vertical: 4);
+
+    Label #Title {
+      Text: "HyColonies — Mundo Vivo de Colonias";
+      Anchor: (Height: 32);
+      Style: $T.@TitleLabelStyle;
+    }
+
+    Label #Summary {
+      Text: "Dia 0 | Colonias: 0 | Caravanas: 0 | Tesouro Total: 0 HyCoins";
+      Anchor: (Height: 22);
+      Style: $T.@SubtitleLabelStyle;
+    }
   }
 
-  Group #ActionBar {
-    Anchor: (Height: 44);
+  Group { Anchor: (Height: 8); }
+
+  Group #OverviewTabs {
+    Anchor: (Height: 36);
+    LayoutMode: Left;
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #KpiRow {
+    Anchor: (Height: 64);
     LayoutMode: Left;
 
-    $C.@TextButton #BtnTick1 {
-      @Text = "+1 Dia";
-      Anchor: (Width: 145, Height: 38);
+    Group #KpiPopulation {
+      Anchor: (Width: 172, Height: 64);
+      Background: $T.@CardBackground;
+      LayoutMode: Top;
+      Padding: (Horizontal: 10, Vertical: 6);
+
+      Label #KpiPopulationLabel {
+        Text: "Populacao / Vagas";
+        Anchor: (Height: 20);
+        Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
+      }
+
+      Label #KpiPopulationValue {
+        Text: "-";
+        Anchor: (Height: 30);
+        Style: (FontSize: 20, TextColor: #f5d07a, RenderBold: true, HorizontalAlignment: Center);
+      }
     }
 
     Group { Anchor: (Width: 12); }
 
-    $C.@TextButton #BtnTick5 {
-      @Text = "+5 Dias";
-      Anchor: (Width: 145, Height: 38);
+    Group #KpiBuildings {
+      Anchor: (Width: 172, Height: 64);
+      Background: $T.@CardBackground;
+      LayoutMode: Top;
+      Padding: (Horizontal: 10, Vertical: 6);
+
+      Label #KpiBuildingsLabel {
+        Text: "Predios ativos / em obra";
+        Anchor: (Height: 20);
+        Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
+      }
+
+      Label #KpiBuildingsValue {
+        Text: "-";
+        Anchor: (Height: 30);
+        Style: (FontSize: 20, TextColor: #f5d07a, RenderBold: true, HorizontalAlignment: Center);
+      }
     }
 
     Group { Anchor: (Width: 12); }
 
-    $C.@TextButton #BtnFoundHere {
+    Group #KpiMood {
+      Anchor: (Width: 172, Height: 64);
+      Background: $T.@CardBackground;
+      LayoutMode: Top;
+      Padding: (Horizontal: 10, Vertical: 6);
+
+      Label #KpiMoodLabel {
+        Text: "Felicidade media";
+        Anchor: (Height: 20);
+        Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
+      }
+
+      Label #KpiMoodValue {
+        Text: "-";
+        Anchor: (Height: 30);
+        Style: (FontSize: 20, TextColor: #8fcb6b, RenderBold: true, HorizontalAlignment: Center);
+      }
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    Group #KpiAlerts {
+      Anchor: (Width: 172, Height: 64);
+      Background: $T.@CardBackground;
+      LayoutMode: Top;
+      Padding: (Horizontal: 10, Vertical: 6);
+
+      Label #KpiAlertsLabel {
+        Text: "Alertas pendentes";
+        Anchor: (Height: 20);
+        Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
+      }
+
+      Label #KpiAlertsValue {
+        Text: "-";
+        Anchor: (Height: 30);
+        Style: (FontSize: 20, TextColor: #e06a5a, RenderBold: true, HorizontalAlignment: Center);
+      }
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #ActionBar {
+    Anchor: (Height: 42);
+    LayoutMode: Left;
+
+    $T.@ButtonGold #BtnFoundHere {
       @Text = "Fundar Aqui";
-      Anchor: (Width: 170, Height: 38);
+      Anchor: (Width: 170, Height: 36);
     }
 
-    Group { Anchor: (Width: 12); }
+    Group { Anchor: (Width: 10); }
 
-    $C.@TextButton #BtnRefresh {
+    $T.@ButtonPrimary #BtnRefresh {
       @Text = "Atualizar";
-      Anchor: (Width: 145, Height: 38);
+      Anchor: (Width: 145, Height: 36);
+    }
+
+    Group { Anchor: (Width: 10); }
+
+    $T.@ButtonSecondary #BtnTick1 {
+      @Text = "+1 Dia";
+      Anchor: (Width: 145, Height: 36);
+    }
+
+    Group { Anchor: (Width: 10); }
+
+    $T.@ButtonSecondary #BtnTick5 {
+      @Text = "+5 Dias";
+      Anchor: (Width: 145, Height: 36);
     }
   }
 
@@ -59,50 +160,57 @@ Group {
     Anchor: (Height: 40);
     LayoutMode: Left;
 
-    $C.@TextButton #BtnBirdEyePlace {
+    $T.@ButtonPrimary #BtnBirdEyePlace {
       @Text = "Visao Aerea: Fundar Colonia";
-      Anchor: (Width: 320, Height: 36);
+      Anchor: (Width: 320, Height: 34);
     }
 
     Group { Anchor: (Width: 12); }
 
     Label #BirdEyeHint {
       Text: "Clique esquerdo no chao funda; clique direito cancela.";
-      Anchor: (Width: 400, Height: 36);
-      Style: (FontSize: 12, TextColor: #9aa8b8);
+      Anchor: (Width: 400, Height: 34);
+      Style: (FontSize: 12, TextColor: #8e9fb3, VerticalAlignment: Center);
     }
   }
 
-  Group {
-    Anchor: (Height: 14);
-  }
+  Group { Anchor: (Height: 8); }
+  $T.@Separator {}
+  Group { Anchor: (Height: 8); }
 
   Label #SectionHeader {
     Text: "Assentamentos Registrados";
     Anchor: (Height: 24);
-    Style: (FontSize: 15, TextColor: #8fd3fe, RenderBold: true);
+    Style: $T.@SectionLabelStyle;
   }
 
   Group #ColonyRow0 {
     Anchor: (Height: 54);
-    Background: #1b2432(0.88);
+    Background: $T.@CardBackground;
     LayoutMode: Left;
     Padding: (Horizontal: 12, Vertical: 8);
 
     Label #Row0Text {
       Text: "Nenhuma colonia registrada ainda.";
-      Anchor: (Width: 494, Height: 36);
-      Style: (FontSize: 13, TextColor: #eef2f7);
+      Anchor: (Width: 386, Height: 36);
+      Style: (FontSize: 13, TextColor: #f2f5f9, VerticalAlignment: Center);
     }
 
-    $C.@TextButton #BtnColonists0 {
+    $T.@ButtonPrimary #BtnBuildings0 {
+      @Text = "Predios";
+      Anchor: (Width: 100, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnColonists0 {
       @Text = "Colonos";
       Anchor: (Width: 108, Height: 34);
     }
 
     Group { Anchor: (Width: 8); }
 
-    $C.@TextButton #BtnTp0 {
+    $T.@ButtonGold #BtnTp0 {
       @Text = "Ir";
       Anchor: (Width: 92, Height: 34);
     }
@@ -112,24 +220,31 @@ Group {
 
   Group #ColonyRow1 {
     Anchor: (Height: 54);
-    Background: #1b2432(0.88);
+    Background: $T.@CardBackground;
     LayoutMode: Left;
     Padding: (Horizontal: 12, Vertical: 8);
 
     Label #Row1Text {
       Text: "";
-      Anchor: (Width: 494, Height: 36);
-      Style: (FontSize: 13, TextColor: #eef2f7);
+      Anchor: (Width: 386, Height: 36);
+      Style: (FontSize: 13, TextColor: #f2f5f9, VerticalAlignment: Center);
     }
 
-    $C.@TextButton #BtnColonists1 {
+    $T.@ButtonPrimary #BtnBuildings1 {
+      @Text = "Predios";
+      Anchor: (Width: 100, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnColonists1 {
       @Text = "Colonos";
       Anchor: (Width: 108, Height: 34);
     }
 
     Group { Anchor: (Width: 8); }
 
-    $C.@TextButton #BtnTp1 {
+    $T.@ButtonGold #BtnTp1 {
       @Text = "Ir";
       Anchor: (Width: 92, Height: 34);
     }
@@ -139,24 +254,31 @@ Group {
 
   Group #ColonyRow2 {
     Anchor: (Height: 54);
-    Background: #1b2432(0.88);
+    Background: $T.@CardBackground;
     LayoutMode: Left;
     Padding: (Horizontal: 12, Vertical: 8);
 
     Label #Row2Text {
       Text: "";
-      Anchor: (Width: 494, Height: 36);
-      Style: (FontSize: 13, TextColor: #eef2f7);
+      Anchor: (Width: 386, Height: 36);
+      Style: (FontSize: 13, TextColor: #f2f5f9, VerticalAlignment: Center);
     }
 
-    $C.@TextButton #BtnColonists2 {
+    $T.@ButtonPrimary #BtnBuildings2 {
+      @Text = "Predios";
+      Anchor: (Width: 100, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnColonists2 {
       @Text = "Colonos";
       Anchor: (Width: 108, Height: 34);
     }
 
     Group { Anchor: (Width: 8); }
 
-    $C.@TextButton #BtnTp2 {
+    $T.@ButtonGold #BtnTp2 {
       @Text = "Ir";
       Anchor: (Width: 92, Height: 34);
     }
@@ -166,24 +288,31 @@ Group {
 
   Group #ColonyRow3 {
     Anchor: (Height: 54);
-    Background: #1b2432(0.88);
+    Background: $T.@CardBackground;
     LayoutMode: Left;
     Padding: (Horizontal: 12, Vertical: 8);
 
     Label #Row3Text {
       Text: "";
-      Anchor: (Width: 494, Height: 36);
-      Style: (FontSize: 13, TextColor: #eef2f7);
+      Anchor: (Width: 386, Height: 36);
+      Style: (FontSize: 13, TextColor: #f2f5f9, VerticalAlignment: Center);
     }
 
-    $C.@TextButton #BtnColonists3 {
+    $T.@ButtonPrimary #BtnBuildings3 {
+      @Text = "Predios";
+      Anchor: (Width: 100, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnColonists3 {
       @Text = "Colonos";
       Anchor: (Width: 108, Height: 34);
     }
 
     Group { Anchor: (Width: 8); }
 
-    $C.@TextButton #BtnTp3 {
+    $T.@ButtonGold #BtnTp3 {
       @Text = "Ir";
       Anchor: (Width: 92, Height: 34);
     }
@@ -193,24 +322,31 @@ Group {
 
   Group #ColonyRow4 {
     Anchor: (Height: 54);
-    Background: #1b2432(0.88);
+    Background: $T.@CardBackground;
     LayoutMode: Left;
     Padding: (Horizontal: 12, Vertical: 8);
 
     Label #Row4Text {
       Text: "";
-      Anchor: (Width: 494, Height: 36);
-      Style: (FontSize: 13, TextColor: #eef2f7);
+      Anchor: (Width: 386, Height: 36);
+      Style: (FontSize: 13, TextColor: #f2f5f9, VerticalAlignment: Center);
     }
 
-    $C.@TextButton #BtnColonists4 {
+    $T.@ButtonPrimary #BtnBuildings4 {
+      @Text = "Predios";
+      Anchor: (Width: 100, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnColonists4 {
       @Text = "Colonos";
       Anchor: (Width: 108, Height: 34);
     }
 
     Group { Anchor: (Width: 8); }
 
-    $C.@TextButton #BtnTp4 {
+    $T.@ButtonGold #BtnTp4 {
       @Text = "Ir";
       Anchor: (Width: 92, Height: 34);
     }
@@ -220,7 +356,7 @@ Group {
 
   Label #StatusFooter {
     Text: "Dica: use /hycolonies tp <id> ou clique em 'Ir' para visitar qualquer colonia.";
-    Anchor: (Height: 24);
-    Style: (FontSize: 12, TextColor: #9aa8b8, HorizontalAlignment: Center);
+    Anchor: (Height: 22);
+    Style: (FontSize: 12, TextColor: #8e9fb3, HorizontalAlignment: Center);
   }
 }

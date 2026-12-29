@@ -1,0 +1,33 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Height: 38);
+  LayoutMode: Top;
+
+  Group #Card {
+    Anchor: (Height: 34);
+    Background: $T.@CardBackground;
+    LayoutMode: Left;
+    Padding: (Horizontal: 10, Vertical: 4);
+
+    Label #StockName {
+      Text: "";
+      Anchor: (Width: 300, Height: 26);
+      Style: (FontSize: 13, TextColor: #f2f5f9, VerticalAlignment: Center);
+    }
+
+    Label #StockCategory {
+      Text: "";
+      Anchor: (Width: 110, Height: 26);
+      Style: (FontSize: 11, TextColor: #8e9fb3, VerticalAlignment: Center);
+    }
+
+    Label #StockQty {
+      Text: "";
+      Anchor: (Width: 80, Height: 26);
+      Style: (FontSize: 13, TextColor: #f5d07a, RenderBold: true, HorizontalAlignment: Right, VerticalAlignment: Center);
+    }
+  }
+
+  Group { Anchor: (Height: 4); }
+}

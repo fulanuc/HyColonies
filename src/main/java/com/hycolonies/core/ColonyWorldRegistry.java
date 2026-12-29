@@ -29,6 +29,7 @@ public class ColonyWorldRegistry {
     private List<ThreatEventRecord> recentThreats = new ArrayList<>();
     private DiplomacyManager diplomacy = new DiplomacyManager();
     private int nextCaravanSequence = 1;
+    private long lastSavedEpochMillis;
 
     public ColonyWorldRegistry() {
         this(0L);
@@ -55,6 +56,9 @@ public class ColonyWorldRegistry {
         for (ColonySite site : sites.values()) {
             site.getEconomy().ensureMapsInitialized();
             site.ensureColonistsInitialized();
+            site.ensureBuildingsInitialized();
+            site.getPermissions();
+            site.getEventLog();
             if (site.getColonists().isEmpty() && site.getEconomy().getTotalPopulation() > 0) {
                 ColonistFactory.syncRosterToPopulation(worldSeed, site, currentDay);
             }
@@ -67,6 +71,15 @@ public class ColonyWorldRegistry {
 
     public void setWorldSeed(long worldSeed) {
         this.worldSeed = worldSeed;
+    }
+
+    /** Real-world epoch millis of the last save (0 = unknown / legacy save). */
+    public long getLastSavedEpochMillis() {
+        return lastSavedEpochMillis;
+    }
+
+    public void setLastSavedEpochMillis(long lastSavedEpochMillis) {
+        this.lastSavedEpochMillis = Math.max(0L, lastSavedEpochMillis);
     }
 
     public long getCurrentDay() {

@@ -1,0 +1,16 @@
+Group {
+  Anchor: (Height: 18);
+  LayoutMode: Left;
+
+  Group #LegendSwatch {
+    Anchor: (Width: 14, Height: 14);
+    Background: #888888;
+  }
+
+  Group { Anchor: (Width: 6); }
+
+  Label #LegendText {
+    Text: "";
+    Style: (FontSize: 11, TextColor: #c4d1e0);
+  }
+}

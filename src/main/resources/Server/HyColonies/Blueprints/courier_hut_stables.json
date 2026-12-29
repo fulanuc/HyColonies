@@ -1,0 +1,373 @@
+{
+  "buildingType": "COURIER_HUT",
+  "variantId": "stables",
+  "displayName": "Estacao de Entregas",
+  "footprintWidth": 9,
+  "footprintDepth": 9,
+  "maxHeight": 8,
+  "palette": {
+    ".": "AIR",
+    "f": "STONE_FLOOR",
+    "s": "STONE_WALL",
+    "w": "WOOD_PLANK",
+    "l": "WOOD_LOG",
+    "r": "ROOF",
+    "a": "ROOF_SLATE",
+    "n": "FENCE",
+    "v": "GLASS",
+    "t": "LANTERN",
+    "c": "CRATE",
+    "k": "CHEST",
+    "m": "CAMPFIRE",
+    "g": "FARMLAND",
+    "h": "HAY_BALE",
+    "b": "FLOWER_BED",
+    "e": "LEAVES",
+    "o": "ORE_BLOCK",
+    "p": "PATH",
+    "N": "ROOF:N",
+    "S": "ROOF:S",
+    "E": "ROOF:E",
+    "W": "ROOF:W",
+    "A": "ROOF_SLATE:N",
+    "B": "ROOF_SLATE:S",
+    "C": "ROOF_SLATE:E",
+    "D": "ROOF_SLATE:W",
+    "1": "ROOF_STEEP:N",
+    "2": "ROOF_STEEP:S",
+    "3": "ROOF_STEEP:E",
+    "4": "ROOF_STEEP:W",
+    "I": "ROOF_SLATE_STEEP:N",
+    "J": "ROOF_SLATE_STEEP:S",
+    "K": "ROOF_SLATE_STEEP:E",
+    "L": "ROOF_SLATE_STEEP:W",
+    "5": "ROOF_SHALLOW:N",
+    "6": "ROOF_SHALLOW:S",
+    "7": "ROOF_SHALLOW:E",
+    "8": "ROOF_SHALLOW:W",
+    "P": "ROOF_SLATE_SHALLOW:N",
+    "Q": "ROOF_SLATE_SHALLOW:S",
+    "R": "ROOF_SLATE_SHALLOW:E",
+    "U": "ROOF_SLATE_SHALLOW:W",
+    "F": "ROOF_FLAT",
+    "X": "ROOF_SLATE_FLAT"
+  },
+  "levels": [
+    {
+      "level": 1,
+      "materials": {
+        "TIMBER": 16,
+        "STONE": 5
+      },
+      "layers": [
+        {
+          "y": 0,
+          "rows": [
+            ".........",
+            ".pfffffp.",
+            ".pfffffp.",
+            ".pfffffp.",
+            ".pfffffp.",
+            ".ppppppp.",
+            ".ppppppp.",
+            ".ppppppp.",
+            "........."
+          ]
+        },
+        {
+          "y": 1,
+          "rows": [
+            ".........",
+            "..sssss..",
+            "...hhk...",
+            ".........",
+            "..s...s..",
+            "..n...n..",
+            "..n...n..",
+            "..nt.nn..",
+            "........."
+          ]
+        },
+        {
+          "y": 2,
+          "rows": [
+            ".........",
+            "..wwwww..",
+            ".........",
+            ".........",
+            "..l...w..",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        },
+        {
+          "y": 3,
+          "rows": [
+            ".........",
+            "..55555..",
+            ".........",
+            ".........",
+            "..66666..",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "materials": {
+        "TIMBER": 26,
+        "STONE": 10
+      },
+      "layers": [
+        {
+          "y": 0,
+          "rows": [
+            ".........",
+            ".fffffff.",
+            ".fffffff.",
+            ".fffffff.",
+            ".fffffff.",
+            ".ppppppp.",
+            ".ppppppp.",
+            ".ppppppp.",
+            "........."
+          ]
+        },
+        {
+          "y": 1,
+          "rows": [
+            ".........",
+            ".lsssssl.",
+            ".shh.cksb",
+            ".s.....s.",
+            ".s..s..s.",
+            ".n.....n.",
+            ".nh...cn.",
+            ".nnl.lnn.",
+            "........."
+          ]
+        },
+        {
+          "y": 2,
+          "rows": [
+            ".........",
+            ".lwwwwwl.",
+            ".wh....v.",
+            ".w.....l.",
+            ".w..w..w.",
+            ".........",
+            ".........",
+            "...t.t...",
+            "........."
+          ]
+        },
+        {
+          "y": 3,
+          "rows": [
+            ".........",
+            ".5555555.",
+            ".........",
+            ".........",
+            ".6666666.",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "materials": {
+        "TIMBER": 38,
+        "STONE": 20
+      },
+      "layers": [
+        {
+          "y": 0,
+          "rows": [
+            "ppppppppp",
+            "pfffffffp",
+            "pfffffffp",
+            "pfffffffp",
+            "pfffffffp",
+            "ppppppppp",
+            "ppppppppp",
+            "ppppppppp",
+            "ppppppppp"
+          ]
+        },
+        {
+          "y": 1,
+          "rows": [
+            ".........",
+            "elsssssle",
+            ".shh.kksb",
+            ".s.....s.",
+            "ns..s..sn",
+            "n.......n",
+            "nh.....cn",
+            "nh.....kn",
+            "snn...nns"
+          ]
+        },
+        {
+          "y": 2,
+          "rows": [
+            ".........",
+            ".lllllll.",
+            ".lh....v.",
+            ".l.....l.",
+            ".w..w..w.",
+            ".........",
+            ".h.......",
+            ".........",
+            "t.......t"
+          ]
+        },
+        {
+          "y": 3,
+          "rows": [
+            ".........",
+            ".lwwwwwl.",
+            ".w.....l.",
+            ".w.....w.",
+            ".w..w..w.",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        },
+        {
+          "y": 4,
+          "rows": [
+            ".........",
+            ".5555555.",
+            ".........",
+            ".........",
+            ".6666666.",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "materials": {
+        "TIMBER": 52,
+        "STONE": 34
+      },
+      "layers": [
+        {
+          "y": 0,
+          "rows": [
+            "pfffffffp",
+            "pfffffffp",
+            "pfffffffp",
+            "pfffffffp",
+            "pfffffffp",
+            "ppppppppp",
+            "ppppppppp",
+            "ppppppppp",
+            "ppppppppp"
+          ]
+        },
+        {
+          "y": 1,
+          "rows": [
+            "elsssssle",
+            ".shh.kks.",
+            ".s....csb",
+            ".s.....s.",
+            "ns..s..sn",
+            "n......kn",
+            "nhh....cn",
+            "nhb...bkn",
+            "snnl.lnns"
+          ]
+        },
+        {
+          "y": 2,
+          "rows": [
+            ".lllllll.",
+            ".lh....l.",
+            ".l.....v.",
+            ".l.....l.",
+            ".w..w..w.",
+            ".........",
+            ".h.....c.",
+            ".........",
+            "t..l.l..t"
+          ]
+        },
+        {
+          "y": 3,
+          "rows": [
+            ".lllllll.",
+            ".l.....l.",
+            ".w.....l.",
+            ".l.....l.",
+            ".l..l..l.",
+            ".........",
+            ".........",
+            ".........",
+            "...lll..."
+          ]
+        },
+        {
+          "y": 4,
+          "rows": [
+            "555555555",
+            ".........",
+            ".l.....h.",
+            ".........",
+            "666666666",
+            ".........",
+            ".........",
+            ".........",
+            "....t...."
+          ]
+        },
+        {
+          "y": 5,
+          "rows": [
+            ".........",
+            ".........",
+            "FFFFFFFFF",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        },
+        {
+          "y": 6,
+          "rows": [
+            ".........",
+            ".........",
+            "....t....",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        }
+      ]
+    }
+  ]
+}

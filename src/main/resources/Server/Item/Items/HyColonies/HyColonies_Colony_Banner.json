@@ -1,0 +1,182 @@
+{
+  "TranslationProperties": {
+    "Name": "hycolonies.items.HyColonies_Colony_Banner.name"
+  },
+  "PlayerAnimationsId": "Block",
+  "Categories": [
+    "Furniture.Signs"
+  ],
+  "Icon": "Icons/ItemsGenerated/Furniture_Human_Ruins_Banner.png",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "BlockType": {
+    "BlockParticleSetId": "Wood",
+    "CustomModel": "Blocks/HyColonies/Banners/ColonyBanner.blockymodel",
+    "CustomModelAnimation": "Blocks/Decorative_Sets/Human_Ruins/Banner_Swing.blockyanim",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_white.png",
+        "Weight": 1
+      }
+    ],
+    "DrawType": "Model",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "IsWeaponBreakable": false
+      }
+    },
+    "Material": "Solid",
+    "Opacity": "Transparent",
+    "ParticleColor": "#4c4a31",
+    "VariantRotation": "NESW",
+    "BlockSoundSetId": "Cloth",
+    "PhysicalMaterialId": "Wool",
+    "Looping": true,
+    "HitboxType": "Banner",
+    "TextureComputedColor": "#f2f2f2",
+    "State": {
+      "Definitions": {
+        "White": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_white.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Light_Gray": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_light_gray.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Gray": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_gray.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Black": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_black.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Red": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_red.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Light_Red": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_light_red.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Orange": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_orange.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Yellow": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_yellow.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Light_Green": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_light_green.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Green": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_green.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Cyan": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_cyan.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Light_Blue": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_light_blue.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Blue": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_blue.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Purple": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Pink": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_pink.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Light_Orange": {
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyColonies/Banners/HyColonies_Banner_light_orange.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Tags": {
+    "Type": [
+      "Furniture"
+    ],
+    "Family": [
+      "Human"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Cloth"
+}

@@ -1,0 +1,123 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Width: 860, Height: 648);
+  Background: $T.@PanelBackground;
+  LayoutMode: Top;
+  Padding: (Full: 20);
+
+  Group {
+    Anchor: (Height: 60);
+    Background: $T.@HeaderBackground;
+    LayoutMode: Top;
+    Padding: (Horizontal: 14, Vertical: 4);
+
+    Label #LogTitle {
+      Text: "Prefeitura - Registro de eventos";
+      Anchor: (Height: 30);
+      Style: $T.@TitleLabelStyle;
+    }
+
+    Label #LogSummary {
+      Text: "Dia 0";
+      Anchor: (Height: 22);
+      Style: $T.@SubtitleLabelStyle;
+    }
+  }
+
+  Group { Anchor: (Height: 10); }
+
+  Group #LogActionBar {
+    Anchor: (Height: 40);
+    LayoutMode: Left;
+
+    $T.@ButtonSecondary #BtnBack {
+      @Text = "Voltar";
+      Anchor: (Width: 120, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $T.@ButtonSecondary #BtnPrev {
+      @Text = "< Anterior";
+      Anchor: (Width: 130, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $T.@ButtonSecondary #BtnNext {
+      @Text = "Proxima >";
+      Anchor: (Width: 130, Height: 36);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $T.@ButtonGold #BtnCategory {
+      @Text = "Categoria: Todas";
+      Anchor: (Width: 220, Height: 36);
+      Visible: false;
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $T.@ButtonPrimary #BtnRefresh {
+      @Text = "Atualizar";
+      Anchor: (Width: 130, Height: 36);
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+  $T.@Separator {}
+  Group { Anchor: (Height: 6); }
+
+  Group #LogFilters {
+    Anchor: (Height: 32);
+    LayoutMode: Left;
+
+    $T.@ChipActive #FilterAll {
+      @Text = "Todos";
+      Anchor: (Width: 110, Height: 28);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@Chip #FilterBuild {
+      @Text = "Obras";
+      Anchor: (Width: 110, Height: 28);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@Chip #FilterColonist {
+      @Text = "Colonos";
+      Anchor: (Width: 110, Height: 28);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@Chip #FilterResource {
+      @Text = "Recursos";
+      Anchor: (Width: 110, Height: 28);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@Chip #FilterAlert {
+      @Text = "Alertas";
+      Anchor: (Width: 110, Height: 28);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Label #LogRank {
+    Text: "";
+    Anchor: (Height: 22);
+    Style: (FontSize: 12, TextColor: #8e9fb3, HorizontalAlignment: Center);
+  }
+
+  Group #LogRows {
+    Anchor: (Width: 820, Height: 384);
+    LayoutMode: TopScrolling;
+  }
+}

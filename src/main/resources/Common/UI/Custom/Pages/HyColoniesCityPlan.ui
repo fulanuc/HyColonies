@@ -1,0 +1,144 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Width: 1040, Height: 708);
+  Background: $T.@PanelBackground;
+  LayoutMode: Top;
+  Padding: (Full: 18);
+
+  Group {
+    Anchor: (Height: 58);
+    Background: $T.@HeaderBackground;
+    LayoutMode: Top;
+    Padding: (Horizontal: 14, Vertical: 4);
+
+    Label #PlanTitle {
+      Text: "Planta da Cidade";
+      Anchor: (Height: 28);
+      Style: $T.@TitleLabelStyle;
+    }
+
+    Label #PlanSummary {
+      Text: "";
+      Anchor: (Height: 20);
+      Style: $T.@SubtitleLabelStyle;
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #PlanActionBar {
+    Anchor: (Height: 38);
+    LayoutMode: Left;
+
+    $T.@ButtonSecondary #BtnBack {
+      @Text = "Fechar";
+      Anchor: (Width: 110, Height: 32);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonGold #BtnBuildings {
+      @Text = "Predios";
+      Anchor: (Width: 110, Height: 32);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonPrimary #BtnRefresh {
+      @Text = "Atualizar";
+      Anchor: (Width: 120, Height: 32);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    Label #PlanStatus {
+      Text: "Clique em um predio na planta para gerenciar.";
+      Anchor: (Width: 560, Height: 32);
+      Style: (FontSize: 12, TextColor: #8fcb6b, VerticalAlignment: Center);
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #PlanBody {
+    Anchor: (Height: 540);
+    LayoutMode: Left;
+
+    Group #PlanCanvas {
+      Anchor: (Width: 672, Height: 528);
+      Background: #18231a(0.98);
+      LayoutMode: Top;
+    }
+
+    Group { Anchor: (Width: 14); }
+
+    Group #PlanSide {
+      Anchor: (Width: 318, Height: 528);
+      LayoutMode: Top;
+
+      Group #FlagCard {
+        Anchor: (Height: 68);
+        Background: $T.@CardBackground;
+        LayoutMode: Left;
+        Padding: (Full: 8);
+
+        Group #FlagSwatch {
+          Anchor: (Width: 44, Height: 50);
+          Background: #f2f2f2;
+          LayoutMode: Middle;
+
+          Group #FlagMask {
+            Anchor: (Width: 32, Height: 32);
+          }
+        }
+
+        Group { Anchor: (Width: 8); }
+
+        Group {
+          LayoutMode: Top;
+          Anchor: (Width: 246);
+
+          Label #FlagTitle {
+            Text: "Bandeira";
+            Anchor: (Height: 22);
+            Style: (FontSize: 14, TextColor: #f5d07a, RenderBold: true);
+          }
+
+          Label #FlagDetails {
+            Text: "";
+            Anchor: (Height: 26);
+            Style: (FontSize: 11, TextColor: #c4d1e0);
+          }
+        }
+      }
+
+      Group { Anchor: (Height: 8); }
+
+      Label #LegendTitle {
+        Text: "Legenda";
+        Anchor: (Height: 20);
+        Style: (FontSize: 13, TextColor: #f5d07a, RenderBold: true);
+      }
+
+      Group #LegendRows {
+        Anchor: (Height: 186);
+        LayoutMode: Top;
+      }
+
+      $T.@Separator {}
+      Group { Anchor: (Height: 4); }
+
+      Label #PlanListTitle {
+        Text: "Predios (clique para gerenciar)";
+        Anchor: (Height: 20);
+        Style: (FontSize: 13, TextColor: #f5d07a, RenderBold: true);
+      }
+
+      Group #PlanBuildingList {
+        Anchor: (Height: 214);
+        LayoutMode: TopScrolling;
+      }
+    }
+  }
+}

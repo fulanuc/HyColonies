@@ -8,6 +8,14 @@ import com.hycolonies.core.DeterministicRandom;
 import com.hycolonies.core.ReconciliationDelta;
 import com.hycolonies.core.ThreatEventRecord;
 import com.hycolonies.core.WorldTimeCoordinator;
+import com.hycolonies.core.building.PhysicalBuilderEngine;
+import com.hycolonies.core.building.WarehouseStorageService;
+import com.hycolonies.core.request.ColonistBubbleService;
+import com.hycolonies.core.request.CourierEngine;
+import com.hycolonies.core.request.RequestManager;
+import com.hycolonies.core.request.WarehouseChestAccessor;
+import com.hycolonies.core.request.WarehouseMinimumStockService;
+import com.hycolonies.hytale.preview.CityCanePlanningTracker;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
@@ -46,10 +54,73 @@ public class WorldProximityCoordinator {
     private final SettlementBuilder settlementBuilder;
     private final ColonyEntityManager entityManager;
     private final Runnable onMutationSave;
+    private CityCanePlanningTracker planningTracker;
+    private BirdEyePlacementController birdEyePlacement;
 
     private final Set<String> announcedCaravans = new HashSet<>();
     private int lastAnnouncedThreatCount = 0;
     private final Map<String, Boolean> npcActiveByColony = new HashMap<>();
+    private final NightGatheringController nightGatheringController = new NightGatheringController();
+    private final Map<String, NativeColonistWalker> nativeWalkersByWorld = new HashMap<>();
+    private final Map<String, Long> lastBuilderTickMs = new HashMap<>();
+    private final Map<String, Integer> materializedBlockIndex = new HashMap<>();
+
+    /**
+     * Places into the world the blocks that the offline/daily simulation already built while no
+     * player was near, so a visiting player sees the current construction progress.
+     */
+    private void materializeSimulatedProgress(World world, ColonySite site) {
+        if (world == null || site == null) {
+            return;
+        }
+        com.hycolonies.core.building.BlueprintRegistry reg = com.hycolonies.core.building.BlueprintRegistry.getInstance();
+        for (com.hycolonies.core.building.ColonyBuilding b : site.getBuildings()) {
+            if (b == null) {
+                continue;
+            }
+            com.hycolonies.core.building.BuildingBlueprint bp = reg.getBlueprint(b.getType(), b.getVariantId())
+                    .orElse(reg.getDefault(b.getType()));
+            java.util.Optional<com.hycolonies.core.building.BuildOrder> order =
+                    site.getBuildOrderQueue().getActiveOrderForBuilding(b.getId());
+            int target;
+            java.util.List<com.hycolonies.core.building.PhysicalBuilderEngine.PlannedBlock> plan;
+            if (order.isPresent()) {
+                int lvl = order.get().getToLevel();
+                plan = com.hycolonies.core.building.PhysicalBuilderEngine.orderedBuildPlan(b, bp, lvl);
+                target = Math.min(plan.size(), order.get().getPlacedBlockIndex());
+            } else if (b.getLevel() > 0) {
+                plan = com.hycolonies.core.building.PhysicalBuilderEngine.orderedBuildPlan(b, bp, b.getLevel());
+                target = plan.size();
+            } else {
+                continue;
+            }
+            String key = site.getId() + "/" + b.getId() + "/" + (order.isPresent() ? order.get().getId() : "L" + b.getLevel());
+            int done = materializedBlockIndex.getOrDefault(key, order.isPresent() ? 0 : -1);
+            if (!order.isPresent() && done >= target) {
+                continue;
+            }
+            if (order.isPresent() && target <= done) {
+                continue;
+            }
+            // Only backfill blocks the simulation placed; blocks placed physically are already in the world.
+            int from = Math.max(0, done);
+            if (!order.isPresent()) {
+                from = 0;
+            }
+            for (int i = from; i < target; i++) {
+                com.hycolonies.core.building.PhysicalBuilderEngine.PlannedBlock pb = plan.get(i);
+                settlementBuilder.placeSingleBlueprintBlock(world, pb.wx(), pb.wy(), pb.wz(), pb.material(), pb.facing());
+            }
+            materializedBlockIndex.put(key, target);
+        }
+    }
+
+    private NativeColonistWalker nativeWalkerFor(World world) {
+        if (!config.useNativePathfinding) {
+            return null;
+        }
+        return nativeWalkersByWorld.computeIfAbsent(world.getName(), k -> new NativeColonistWalker(world, config));
+    }
 
     public WorldProximityCoordinator(
             WorldTimeCoordinator timeCoordinator,
@@ -70,6 +141,11 @@ public class WorldProximityCoordinator {
      * Registers a new ABANDONED_RUIN (70%) or NATIVE_VILLAGE (30%) near (px, py, pz)
      * when the player is at least {@code minSpacing} blocks away from all existing sites.
      */
+    public void setPlanningContext(CityCanePlanningTracker planningTracker, BirdEyePlacementController birdEyePlacement) {
+        this.planningTracker = planningTracker;
+        this.birdEyePlacement = birdEyePlacement;
+    }
+
     public static Optional<ColonySite> tryDiscoverNear(
             ColonyWorldRegistry registry,
             double px,
@@ -146,6 +222,20 @@ public class WorldProximityCoordinator {
             ColonyWorldRegistry registry = timeCoordinator.getRegistry();
             boolean mutated = false;
 
+            // 0. City Cane planning mode: full final-level building previews only while holding City Cane
+            if (planningTracker != null) {
+                for (PlayerPosition pp : playerPositions) {
+                    Ref<EntityStore> entityRef = pp.player().getReference();
+                    if (entityRef != null && entityRef.isValid()) {
+                        planningTracker.pollPlayer(
+                                pp.player(), entityRef, store,
+                                pp.pos().x(), pp.pos().z(),
+                                registry, birdEyePlacement
+                        );
+                    }
+                }
+            }
+
             // 1. Automatic exploration discovery
             if (config.enableAutoDiscovery) {
                 for (PlayerPosition pp : playerPositions) {
@@ -199,7 +289,7 @@ public class WorldProximityCoordinator {
                         }
                     }
 
-                    if (config.enablePhysicalBuilding) {
+                    if (config.enablePhysicalBuilding && site.getBuildings().isEmpty()) {
                         int builtBlocks = settlementBuilder.materializeIncremental(world, site, false);
                         if (builtBlocks > 0) {
                             mutated = true;
@@ -222,8 +312,88 @@ public class WorldProximityCoordinator {
                     }
                 }
 
-                // 3. Physical caravan arrivals & raid warbands for nearby colonies
+                // 3. Physical Builder (layer-by-layer with light check) + Warehouse pending flush + Night campfire gathering
                 if (playerNear && config.enableLiveNpcs) {
+                    Set<String> activeWorkers = new HashSet<>();
+                    if (config.enablePhysicalBuilding) {
+                        NativeColonistWalker walker = nativeWalkerFor(world);
+                        HytalePhysicalBuilderBridge builderBridge = new HytalePhysicalBuilderBridge(world, settlementBuilder, walker);
+                        WarehouseStorageService.ChestDepositSink chestSink = HytaleWarehouseChestBridge.createDepositSink(world);
+                        PhysicalBuilderEngine.BuilderLightConfig lightCfg = new PhysicalBuilderEngine.BuilderLightConfig(
+                                config.builderWorksAtNightWithLight,
+                                config.builderMinLightLevel,
+                                config.builderNightRequiresLight
+                        );
+                        long nowMs = System.currentTimeMillis();
+                        Long prevMs = lastBuilderTickMs.put(site.getId(), nowMs);
+                        double elapsed = prevMs == null
+                                ? Math.max(2L, config.proximityPollIntervalSeconds)
+                                : Math.max(0.0, Math.min(120.0, (nowMs - prevMs) / 1000.0));
+                        materializeSimulatedProgress(world, site);
+                        PhysicalBuilderEngine.TickResult buildTick = PhysicalBuilderEngine.tickSite(
+                                site,
+                                registry.getCurrentDay(),
+                                lightCfg,
+                                builderBridge,
+                                builderBridge,
+                                chestSink,
+                                elapsed
+                        );
+                        if (buildTick.blocksCleared() > 0 || buildTick.blocksPlaced() > 0
+                                || buildTick.status() == PhysicalBuilderEngine.TickStatus.COMPLETED_ORDER) {
+                            com.hycolonies.core.building.NativeVillageDevelopment.markPhysicallyBuilt(site, registry.getCurrentDay());
+                        }
+                        if (buildTick.isBuilderActivelyWorking() && buildTick.activeBuilderId() != null) {
+                            activeWorkers.add(buildTick.activeBuilderId());
+                        }
+                        if (buildTick.blocksCleared() > 0 || buildTick.blocksPlaced() > 0
+                                || buildTick.status() == PhysicalBuilderEngine.TickStatus.COMPLETED_ORDER) {
+                            mutated = true;
+                        }
+                        if (buildTick.playerNotice() != null && !buildTick.playerNotice().isBlank()) {
+                            for (PlayerRef p : nearby) {
+                                p.sendMessage(Message.raw("[HyColonies] " + buildTick.playerNotice()));
+                            }
+                        }
+
+                        // Auto-flush any pending items into live Warehouse chests when space exists
+                        if (!site.getPendingWarehouseStorage().isEmpty()
+                                && WarehouseStorageService.countWarehouseChests(site) > 0) {
+                            WarehouseStorageService.DepositResult flushed =
+                                    WarehouseStorageService.flushPendingStorage(site, chestSink);
+                            if (flushed.storedInWarehouse() > 0) {
+                                mutated = true;
+                                String fMsg = "[HyColonies] " + flushed.storedInWarehouse()
+                                        + " item(ns) do estoque pendente foram guardados nos baus do Armazem de "
+                                        + site.getName() + ".";
+                                for (PlayerRef p : nearby) {
+                                    p.sendMessage(Message.raw(fMsg));
+                                }
+                            }
+                        }
+                    }
+
+                    // 3b. Phase 1 Logistics: sync live Warehouse chests, evaluate minimum stock, resolve requests, tick physical Couriers & bubbles
+                    WarehouseChestAccessor liveChestAccessor = HytaleWarehouseChestBridge.createChestAccessor(world);
+                    liveChestAccessor.syncToSite(site);
+                    WarehouseMinimumStockService.evaluateColony(site, registry.getCurrentDay(), liveChestAccessor);
+                    if (RequestManager.resolveAll(site, registry.getCurrentDay(), liveChestAccessor) > 0) {
+                        mutated = true;
+                    }
+                    HytaleCourierBridge courierBridge = new HytaleCourierBridge(world, nativeWalkerFor(world));
+                    CourierEngine.TickSummary courierTick =
+                            CourierEngine.tickPhysical(site, registry.getCurrentDay(), courierBridge, liveChestAccessor);
+                    if (courierTick.pickupsCompleted() > 0 || courierTick.deliveriesCompleted() > 0) {
+                        mutated = true;
+                    }
+                    activeWorkers.addAll(courierTick.busyCourierIds());
+                    if (config.requestBubblesEnabled) {
+                        ColonistBubbleService.refreshBubbles(site);
+                        ColonistNameplateSync.syncColonyNameplates(world, site);
+                    }
+
+                    nightGatheringController.setNativeWalker(nativeWalkerFor(world));
+                    nightGatheringController.tickColonyOnWorldThread(world, site, config, activeWorkers);
                     dispatchNearbyEvents(world, registry, site, nearby);
                 }
             }

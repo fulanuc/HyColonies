@@ -1,7 +1,15 @@
 package com.hycolonies.core;
 
+import com.hycolonies.core.building.BuildingManager;
+import com.hycolonies.core.building.NativeVillageDevelopment;
 import com.hycolonies.core.colonist.ColonistDailyTick;
 import com.hycolonies.core.colonist.ColonistFactory;
+import com.hycolonies.core.growth.NpcGrowthGovernor;
+import com.hycolonies.core.request.ColonistBubbleService;
+import com.hycolonies.core.request.CourierEngine;
+import com.hycolonies.core.request.RequestManager;
+import com.hycolonies.core.request.WarehouseChestAccessor;
+import com.hycolonies.core.request.WarehouseMinimumStockService;
 
 import java.util.Objects;
 
@@ -15,6 +23,7 @@ public class WorldTimeCoordinator {
     private final RevitalizationEngine revitalizationEngine;
     private final CaravanSystem caravanSystem;
     private final ThreatDirector threatDirector;
+    private final NpcGrowthGovernor growthGovernor;
 
     public WorldTimeCoordinator(
             ColonyWorldRegistry registry,
@@ -26,6 +35,13 @@ public class WorldTimeCoordinator {
         this.revitalizationEngine = Objects.requireNonNull(revitalizationEngine, "revitalizationEngine");
         this.caravanSystem = Objects.requireNonNull(caravanSystem, "caravanSystem");
         this.threatDirector = Objects.requireNonNull(threatDirector, "threatDirector");
+        this.growthGovernor = new NpcGrowthGovernor();
+        this.revitalizationEngine.setStageAdvanceGate(growthGovernor::allowStageAdvance);
+        this.caravanSystem.setDeliveryListener(growthGovernor::onCaravanDelivered);
+    }
+
+    public NpcGrowthGovernor getGrowthGovernor() {
+        return growthGovernor;
     }
 
     public ColonyWorldRegistry getRegistry() {
@@ -38,19 +54,36 @@ public class WorldTimeCoordinator {
     public void tickOneDay() {
         long nextDay = registry.getCurrentDay() + 1L;
         registry.setCurrentDay(nextDay);
+        growthGovernor.beginDay(registry);
 
         for (ColonySite site : registry.getSites()) {
-            revitalizationEngine.tickSite(registry, site, nextDay);
+            growthGovernor.prepareBuildingCap(registry, site);
+            if (growthGovernor.allowStageTick(registry, site, nextDay)) {
+                revitalizationEngine.tickSite(registry, site, nextDay);
+            }
             if (site.getStage().isActiveSettlement()) {
-                simulateDailyEconomy(site);
-                ColonistDailyTick.tickSite(registry.getWorldSeed(), site, nextDay);
+                NpcGrowthGovernor.EconomySnapshot before = growthGovernor.snapshot(site);
+                boolean allowPopulation = growthGovernor.allowPopulationGrowth(registry, site, nextDay);
+                simulateDailyEconomy(site, allowPopulation);
+                growthGovernor.settleEconomy(registry, site, before);
+                double xpFactor = growthGovernor.skillXpFactor(registry, site);
+                ColonistDailyTick.tickSite(registry.getWorldSeed(), site, nextDay, xpFactor);
             } else if (site.getEconomy().getTotalPopulation() > 0) {
                 ColonistFactory.syncRosterToPopulation(registry.getWorldSeed(), site, nextDay);
+            }
+            growthGovernor.enforceBuildingCap(registry, site);
+            NativeVillageDevelopment.tickDaily(registry, site, growthGovernor);
+            if (site.getStage().isActiveSettlement()) {
+                WarehouseMinimumStockService.evaluateColony(site, nextDay, WarehouseChestAccessor.SIMULATION);
+                RequestManager.resolveAll(site, nextDay, WarehouseChestAccessor.SIMULATION);
+                CourierEngine.tickSimulationDay(site, nextDay, CourierEngine.DEFAULT_BASE_DELIVERIES_PER_DAY);
+                ColonistBubbleService.refreshBubbles(site);
             }
         }
 
         caravanSystem.tickDay(registry, nextDay);
         threatDirector.tickDay(registry, nextDay);
+        growthGovernor.endDay(registry);
     }
 
     /**
@@ -94,7 +127,7 @@ public class WorldTimeCoordinator {
         return site.getEconomy().drainPendingDeltas(site.getId(), day, site.getStage());
     }
 
-    private void simulateDailyEconomy(ColonySite site) {
+    private void simulateDailyEconomy(ColonySite site, boolean allowPopulationGrowth) {
         ColonyEconomyState eco = site.getEconomy();
         ColonySpecialization spec = site.getSpecialization();
         int pop = eco.getTotalPopulation();
@@ -127,7 +160,8 @@ public class WorldTimeCoordinator {
         eco.addTreasury(merchantIncome, true);
 
         // Gradual population growth when food is healthy and colony is thriving
-        if (site.getStage() == ColonyStage.THRIVING_COLONY
+        if (allowPopulationGrowth
+                && site.getStage() == ColonyStage.THRIVING_COLONY
                 && eco.getStock(Commodity.FOOD) > 90.0
                 && eco.getTotalPopulation() < 36
                 && registry.getCurrentDay() % 5 == 0) {

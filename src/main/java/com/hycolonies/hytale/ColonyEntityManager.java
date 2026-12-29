@@ -93,7 +93,7 @@ public class ColonyEntityManager {
                 for (int i = 0; i < 2; i++) {
                     int sx = dest.getX() + 12 + (i * 2);
                     int sz = dest.getZ() + 6;
-                    int sy = SettlementBuilder.resolveSurfaceY(world, sx, sz, dest.getY()) + 1;
+                    int sy = SettlementBuilder.resolveWalkableGroundY(world, dest, sx, sz, dest.getY());
                     SpawnedNpc spawned = spawnSingleNpc(store, role, sx + 0.5, sy, sz + 0.5);
                     if (spawned != null) {
                         transientEventNpcUuids.add(spawned.uuid());
@@ -125,7 +125,7 @@ public class ColonyEntityManager {
                     double angle = (i * 2.0 * Math.PI) / count;
                     int sx = (int) Math.round(target.getX() + Math.cos(angle) * 18.0);
                     int sz = (int) Math.round(target.getZ() + Math.sin(angle) * 18.0);
-                    int sy = SettlementBuilder.resolveSurfaceY(world, sx, sz, target.getY()) + 1;
+                    int sy = SettlementBuilder.resolveWalkableGroundY(world, target, sx, sz, target.getY());
                     SpawnedNpc spawned = spawnSingleNpc(store, role, sx + 0.5, sy, sz + 0.5);
                     if (spawned != null) {
                         transientEventNpcUuids.add(spawned.uuid());
@@ -241,7 +241,18 @@ public class ColonyEntityManager {
             return changed;
         }
 
-        String role = resolveNativeRole(SETTLER_ROLE_CANDIDATES, new String[]{"kweebec", "villager", "feran", "settler"});
+        String role = null;
+        try {
+            NPCPlugin colonistRoles = NPCPlugin.get();
+            if (colonistRoles != null && colonistRoles.getIndex(NativeColonistWalker.COLONIST_ROLE) >= 0) {
+                role = NativeColonistWalker.COLONIST_ROLE;
+            }
+        } catch (RuntimeException ignored) {
+            // fall back to native villager roles
+        }
+        if (role == null) {
+            role = resolveNativeRole(SETTLER_ROLE_CANDIDATES, new String[]{"kweebec", "villager", "feran", "settler"});
+        }
         if (role == null) {
             return changed;
         }
@@ -249,11 +260,10 @@ public class ColonyEntityManager {
         int toSpawn = desired - live.size();
         for (int i = 0; i < toSpawn; i++) {
             int index = live.size() + i;
-            double angle = (index * 2.0 * Math.PI) / Math.max(1, desired);
-            double radius = 5.5 + (index % 3) * 2.2;
-            int sx = (int) Math.round(site.getX() + Math.cos(angle) * radius);
-            int sz = (int) Math.round(site.getZ() + Math.sin(angle) * radius);
-            int sy = SettlementBuilder.resolveSurfaceY(world, sx, sz, site.getY()) + 1;
+            int[] spot = com.hycolonies.core.movement.ColonistGroundResolver.pickSpawnSpot(site, index, desired);
+            int sx = spot[0];
+            int sz = spot[2];
+            int sy = SettlementBuilder.resolveWalkableGroundY(world, site, sx, sz, spot[1] - 1);
             SpawnedNpc spawned = spawnSingleNpc(store, role, sx + 0.5, sy, sz + 0.5);
             if (spawned != null && site.addSpawnedNpcUuid(spawned.uuid())) {
                 Optional<ColonistRecord> colonistOpt = findFirstUnlinkedColonist(site);

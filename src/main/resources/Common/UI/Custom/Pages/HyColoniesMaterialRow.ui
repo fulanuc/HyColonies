@@ -1,0 +1,16 @@
+Group {
+  Anchor: (Height: 22);
+  LayoutMode: Left;
+
+  Label #MatName {
+    Text: "";
+    Anchor: (Width: 220, Height: 20);
+    Style: (FontSize: 12, TextColor: #f2f5f9, VerticalAlignment: Center);
+  }
+
+  Label #MatQty {
+    Text: "";
+    Anchor: (Width: 110, Height: 20);
+    Style: (FontSize: 12, TextColor: #8e9fb3, HorizontalAlignment: Right, VerticalAlignment: Center);
+  }
+}

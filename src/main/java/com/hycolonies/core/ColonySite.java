@@ -2,7 +2,21 @@ package com.hycolonies.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.hycolonies.core.building.BuildOrderQueue;
+import com.hycolonies.core.building.BuildingType;
+import com.hycolonies.core.building.BlueprintBlock;
+import com.hycolonies.core.building.BlueprintRegistry;
+import com.hycolonies.core.building.BuildingBlueprint;
+import com.hycolonies.core.building.ColonyBuilding;
+import com.hycolonies.core.building.RemovalLogEntry;
+import com.hycolonies.core.building.StoredItemEntry;
 import com.hycolonies.core.colonist.ColonistRecord;
+import com.hycolonies.core.request.ColonyRequest;
+import com.hycolonies.core.request.CourierTaskState;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -20,6 +34,7 @@ public class ColonySite {
     private ColonySpecialization specialization;
     private int x;
     private int y;
+    private boolean yAnchored;
     private int z;
     private long discoveredDay;
     private int stageProgressDays;
@@ -34,6 +49,26 @@ public class ColonySite {
     private List<String> spawnedNpcUuids = new ArrayList<>();
     private List<ColonistRecord> colonists = new ArrayList<>();
     private int nextColonistSequence = 1;
+    private double tradeProsperity;
+    private int npcHousingLevelCap = -1;
+    private int npcWorkBuildingLevelCap = -1;
+    private List<ColonyBuilding> buildings = new ArrayList<>();
+    private BuildOrderQueue buildOrderQueue = new BuildOrderQueue();
+    private Map<String, Integer> recoveredDecorItems = new LinkedHashMap<>();
+    private List<StoredItemEntry> warehouseStoredItems = new ArrayList<>();
+    private List<StoredItemEntry> pendingWarehouseStorage = new ArrayList<>();
+    private List<RemovalLogEntry> removalLog = new ArrayList<>();
+    private boolean nightGatheringActive = false;
+    private int recordedLightSources = 0;
+    private int nextBuildingSequence = 1;
+    private int nextBuildOrderSequence = 1;
+    private List<ColonyRequest> requests = new ArrayList<>();
+    private int nextRequestSequence = 1;
+    private List<CourierTaskState> courierTasks = new ArrayList<>();
+    private boolean requestDrivenBuilding = false;
+    private com.hycolonies.core.permission.ColonyPermissions permissions;
+    private com.hycolonies.core.eventlog.ColonyEventLog eventLog;
+    private com.hycolonies.core.flag.ColonyFlag flag;
 
     public ColonySite() {
         this.economy = new ColonyEconomyState();
@@ -117,6 +152,18 @@ public class ColonySite {
 
     public void setY(int y) {
         this.y = y;
+    }
+
+    public boolean isYAnchored() {
+        return yAnchored;
+    }
+
+    public void setYAnchored(boolean yAnchored) {
+        this.yAnchored = yAnchored;
+    }
+
+    public boolean hasAnchoredY() {
+        return yAnchored || (lastBuiltStage != null && (lastBuiltStage == ColonyStage.PIONEERS_ARRIVED || lastBuiltStage == ColonyStage.REBUILDING_HALL || lastBuiltStage == ColonyStage.BUILDING_WORKSHOPS || lastBuiltStage == ColonyStage.ESTABLISHING_WAREHOUSE || lastBuiltStage == ColonyStage.THRIVING_COLONY));
     }
 
     public int getZ() {
@@ -287,6 +334,297 @@ public class ColonySite {
         this.totalRaidsLost++;
     }
 
+    /** Hidden: accumulated prosperity from trades with player colonies (NPC cities only). */
+    public double getTradeProsperity() {
+        return tradeProsperity;
+    }
+
+    public void setTradeProsperity(double tradeProsperity) {
+        this.tradeProsperity = Math.max(0.0, tradeProsperity);
+    }
+
+    public int getNpcHousingLevelCap() {
+        return npcHousingLevelCap;
+    }
+
+    public void setNpcHousingLevelCap(int npcHousingLevelCap) {
+        this.npcHousingLevelCap = npcHousingLevelCap;
+    }
+
+    public int getNpcWorkBuildingLevelCap() {
+        return npcWorkBuildingLevelCap;
+    }
+
+    public void setNpcWorkBuildingLevelCap(int npcWorkBuildingLevelCap) {
+        this.npcWorkBuildingLevelCap = npcWorkBuildingLevelCap;
+    }
+
+    public void ensureBuildingsInitialized() {
+        if (buildings == null) {
+            buildings = new ArrayList<>();
+        }
+        for (ColonyBuilding b : buildings) {
+            if (b != null) {
+                b.ensureInitialized();
+            }
+        }
+        if (buildOrderQueue == null) {
+            buildOrderQueue = new BuildOrderQueue();
+        }
+        buildOrderQueue.ensureInitialized();
+        if (recoveredDecorItems == null) {
+            recoveredDecorItems = new LinkedHashMap<>();
+        }
+        if (warehouseStoredItems == null) {
+            warehouseStoredItems = new ArrayList<>();
+        }
+        if (pendingWarehouseStorage == null) {
+            pendingWarehouseStorage = new ArrayList<>();
+        }
+        if (removalLog == null) {
+            removalLog = new ArrayList<>();
+        }
+        if (nextBuildingSequence < 1) {
+            nextBuildingSequence = buildings.size() + 1;
+        }
+        if (nextBuildOrderSequence < 1) {
+            nextBuildOrderSequence = buildOrderQueue.getOrders().size() + 1;
+        }
+    }
+
+    public List<ColonyBuilding> getBuildings() {
+        ensureBuildingsInitialized();
+        return Collections.unmodifiableList(buildings);
+    }
+
+    public boolean removeBuilding(String buildingId) {
+        ensureBuildingsInitialized();
+        if (buildingId == null || buildingId.isBlank()) {
+            return false;
+        }
+        return buildings.removeIf(b -> b != null && buildingId.equals(b.getId()));
+    }
+
+    public void addBuilding(ColonyBuilding building) {
+        ensureBuildingsInitialized();
+        if (building != null) {
+            buildings.add(building);
+        }
+    }
+
+    public Optional<ColonyBuilding> findBuilding(String buildingId) {
+        ensureBuildingsInitialized();
+        if (buildingId == null || buildingId.isBlank()) {
+            return Optional.empty();
+        }
+        for (ColonyBuilding b : buildings) {
+            if (b != null && buildingId.equalsIgnoreCase(b.getId())) {
+                return Optional.of(b);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Optional<ColonyBuilding> findTownHall() {
+        ensureBuildingsInitialized();
+        for (ColonyBuilding b : buildings) {
+            if (b != null && b.getType() == BuildingType.TOWN_HALL) {
+                return Optional.of(b);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public int getTownHallLevel() {
+        return findTownHall().map(ColonyBuilding::getLevel).orElse(0);
+    }
+
+    public String nextBuildingId(BuildingType type) {
+        ensureBuildingsInitialized();
+        String prefix = type != null ? type.name().toLowerCase(Locale.ROOT) : "bld";
+        return id + "-" + prefix + "-" + (nextBuildingSequence++);
+    }
+
+    public String nextBuildOrderId() {
+        ensureBuildingsInitialized();
+        return id + "-ord-" + (nextBuildOrderSequence++);
+    }
+
+    public BuildOrderQueue getBuildOrderQueue() {
+        ensureBuildingsInitialized();
+        return buildOrderQueue;
+    }
+
+    public void recordRecoveredDecor(String blockId) {
+        ensureBuildingsInitialized();
+        if (blockId == null || blockId.isBlank()) {
+            return;
+        }
+        recoveredDecorItems.merge(blockId, 1, Integer::sum);
+    }
+
+    public Map<String, Integer> getRecoveredDecorItems() {
+        ensureBuildingsInitialized();
+        return Collections.unmodifiableMap(recoveredDecorItems);
+    }
+
+    public List<StoredItemEntry> getWarehouseStoredItems() {
+        ensureBuildingsInitialized();
+        return warehouseStoredItems;
+    }
+
+    public List<StoredItemEntry> getPendingWarehouseStorage() {
+        ensureBuildingsInitialized();
+        return pendingWarehouseStorage;
+    }
+
+    public List<RemovalLogEntry> getRemovalLog() {
+        ensureBuildingsInitialized();
+        return Collections.unmodifiableList(removalLog);
+    }
+
+    public void appendRemovalLog(RemovalLogEntry entry, int maxEntries) {
+        ensureBuildingsInitialized();
+        if (entry == null) {
+            return;
+        }
+        removalLog.add(entry);
+        int limit = Math.max(10, maxEntries);
+        while (removalLog.size() > limit) {
+            removalLog.remove(0);
+        }
+    }
+
+    public List<ColonyRequest> getRequests() {
+        ensureBuildingsInitialized();
+        return requests;
+    }
+
+    public void addRequest(ColonyRequest request) {
+        ensureBuildingsInitialized();
+        if (request != null) {
+            requests.add(request);
+        }
+    }
+
+    public Optional<ColonyRequest> findRequest(String requestId) {
+        ensureBuildingsInitialized();
+        if (requestId == null || requestId.isBlank()) {
+            return Optional.empty();
+        }
+        for (ColonyRequest r : requests) {
+            if (requestId.equals(r.getId())) {
+                return Optional.of(r);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public String nextRequestId() {
+        ensureBuildingsInitialized();
+        return id + "-req-" + (nextRequestSequence++);
+    }
+
+    public List<CourierTaskState> getCourierTasks() {
+        ensureBuildingsInitialized();
+        return courierTasks;
+    }
+
+    public Optional<CourierTaskState> findCourierTask(String courierColonistId) {
+        ensureBuildingsInitialized();
+        if (courierColonistId == null || courierColonistId.isBlank()) {
+            return Optional.empty();
+        }
+        for (CourierTaskState t : courierTasks) {
+            if (courierColonistId.equals(t.getCourierColonistId())) {
+                return Optional.of(t);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public CourierTaskState getOrCreateCourierTask(String courierColonistId) {
+        ensureBuildingsInitialized();
+        return findCourierTask(courierColonistId).orElseGet(() -> {
+            CourierTaskState created = new CourierTaskState(courierColonistId);
+            courierTasks.add(created);
+            return created;
+        });
+    }
+
+    public boolean isRequestDrivenBuilding() {
+        return requestDrivenBuilding;
+    }
+
+    public void setRequestDrivenBuilding(boolean requestDrivenBuilding) {
+        this.requestDrivenBuilding = requestDrivenBuilding;
+    }
+
+    public com.hycolonies.core.permission.ColonyPermissions getPermissions() {
+        if (permissions == null) {
+            permissions = new com.hycolonies.core.permission.ColonyPermissions();
+        }
+        permissions.ensureInitialized();
+        return permissions;
+    }
+
+    public com.hycolonies.core.eventlog.ColonyEventLog getEventLog() {
+        if (eventLog == null) {
+            eventLog = new com.hycolonies.core.eventlog.ColonyEventLog();
+        }
+        eventLog.ensureInitialized();
+        return eventLog;
+    }
+
+    /** Stored colony flag, or null when the deterministic default still applies (see FlagService.flagOf). */
+    public com.hycolonies.core.flag.ColonyFlag getFlag() {
+        return flag;
+    }
+
+    public void setFlag(com.hycolonies.core.flag.ColonyFlag flag) {
+        this.flag = flag;
+    }
+
+    public boolean isNightGatheringActive() {
+        return nightGatheringActive;
+    }
+
+    public void setNightGatheringActive(boolean nightGatheringActive) {
+        this.nightGatheringActive = nightGatheringActive;
+    }
+
+    public int getRecordedLightSources() {
+        return recordedLightSources;
+    }
+
+    public void setRecordedLightSources(int recordedLightSources) {
+        this.recordedLightSources = Math.max(0, recordedLightSources);
+    }
+
+    public boolean hasRecordedLightSources() {
+        if (recordedLightSources > 0) {
+            return true;
+        }
+        ensureBuildingsInitialized();
+        BlueprintRegistry reg = BlueprintRegistry.getInstance();
+        for (ColonyBuilding b : buildings) {
+            if (b == null || b.getLevel() <= 0) {
+                continue;
+            }
+            BuildingBlueprint bp = reg.getBlueprint(b.getType(), b.getVariantId())
+                    .orElse(reg.getDefault(b.getType()));
+            BuildingBlueprint.LevelBlueprint lv = bp.getLevel(b.getLevel());
+            if (lv != null) {
+                for (BlueprintBlock block : lv.localBlocks()) {
+                    if (block.material().isLightSource()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     public double distanceTo(ColonySite other) {
         return distanceTo(other.x, other.z);
     }
@@ -309,6 +647,9 @@ public class ColonySite {
                 && revivalAttempts == that.revivalAttempts
                 && failureCooldownDays == that.failureCooldownDays
                 && lastVisitedDay == that.lastVisitedDay
+                && Double.compare(tradeProsperity, that.tradeProsperity) == 0
+                && npcHousingLevelCap == that.npcHousingLevelCap
+                && npcWorkBuildingLevelCap == that.npcWorkBuildingLevelCap
                 && totalCaravansSent == that.totalCaravansSent
                 && totalCaravansReceived == that.totalCaravansReceived
                 && totalRaidsSurvived == that.totalRaidsSurvived
@@ -328,7 +669,7 @@ public class ColonySite {
     @Override
     public int hashCode() {
         return Objects.hash(id, name, originType, stage, lastBuiltStage, specialization, x, y, z, discoveredDay,
-                stageProgressDays, revivalAttempts, failureCooldownDays, lastVisitedDay, getEconomy(),
+                stageProgressDays, revivalAttempts, failureCooldownDays, lastVisitedDay, tradeProsperity, npcHousingLevelCap, npcWorkBuildingLevelCap, getEconomy(),
                 totalCaravansSent, totalCaravansReceived, totalRaidsSurvived, totalRaidsLost, getSpawnedNpcUuids(),
                 getColonists(), nextColonistSequence);
     }

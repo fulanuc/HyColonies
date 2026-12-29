@@ -1,0 +1,121 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Width: 820, Height: 648);
+  Background: $T.@PanelBackground;
+  LayoutMode: Top;
+  Padding: (Full: 20);
+
+  Group {
+    Anchor: (Height: 60);
+    Background: $T.@HeaderBackground;
+    LayoutMode: Top;
+    Padding: (Horizontal: 14, Vertical: 4);
+
+    Label #ListTitle {
+      Text: "Predios da Colonia";
+      Anchor: (Height: 30);
+      Style: $T.@TitleLabelStyle;
+    }
+
+    Label #ListSummary {
+      Text: "Prefeitura Nv 0/4 | Predios: 0 | Ordens ativas: 0";
+      Anchor: (Height: 22);
+      Style: $T.@SubtitleLabelStyle;
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #ListActionBar {
+    Anchor: (Height: 38);
+    LayoutMode: Left;
+
+    $T.@ButtonSecondary #BtnBack {
+      @Text = "Voltar";
+      Anchor: (Width: 110, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnTick1 {
+      @Text = "+1 Dia";
+      Anchor: (Width: 100, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnCycleType {
+      @Text = "Tipo: Casa";
+      Anchor: (Width: 170, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnCycleVariant {
+      @Text = "Planta: 1";
+      Anchor: (Width: 160, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnRotate {
+      @Text = "Girar 0";
+      Anchor: (Width: 96, Height: 34);
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnMirror {
+      @Text = "Espelho: N";
+      Anchor: (Width: 102, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 8); }
+
+  Group #PlaceBar {
+    Anchor: (Height: 38);
+    LayoutMode: Left;
+
+    $T.@ButtonPrimary #BtnPreviewHere {
+      @Text = "Pre-visualizar (Nv 4)";
+      Anchor: (Width: 210, Height: 34);
+    }
+
+    Group { Anchor: (Width: 10); }
+
+    $T.@ButtonGold #BtnPlaceHere {
+      @Text = "Posicionar Aqui";
+      Anchor: (Width: 180, Height: 34);
+    }
+
+    Group { Anchor: (Width: 10); }
+
+    $T.@ButtonDanger #BtnClearPreview {
+      @Text = "Limpar Previa";
+      Anchor: (Width: 160, Height: 34);
+    }
+  }
+
+  Label #PlaceStatus {
+    Text: "";
+    Anchor: (Height: 22);
+    Style: (FontSize: 12, TextColor: #8fcb6b);
+  }
+
+  $T.@Separator {}
+  Group { Anchor: (Height: 6); }
+
+  Label #EmptyLabel {
+    Text: "Nenhum predio construido nesta colonia ainda.";
+    Anchor: (Height: 24);
+    Style: (FontSize: 13, TextColor: #8e9fb3, HorizontalAlignment: Center);
+    Visible: false;
+  }
+
+  Group #BuildingRows {
+    Anchor: (Width: 780, Height: 390);
+    LayoutMode: TopScrolling;
+  }
+}
