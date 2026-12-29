@@ -19,6 +19,8 @@ public class ColonistRecord {
     private String name;
     private WorkerRole role;
     private String homeBuildingId;
+    /** Accumulated homelessness happiness penalty, 0..2. */
+    private double homelessPenalty;
     private String workBuildingId;
     private int housingLevel;
     private int workBuildingLevel;
@@ -111,6 +113,9 @@ public class ColonistRecord {
     public void setRole(WorkerRole role) {
         this.role = role != null ? role : WorkerRole.FARMER;
     }
+
+    public double getHomelessPenalty() { return homelessPenalty; }
+    public void setHomelessPenalty(double v) { this.homelessPenalty = Math.max(0.0, Math.min(2.0, v)); }
 
     public String getHomeBuildingId() {
         return homeBuildingId;

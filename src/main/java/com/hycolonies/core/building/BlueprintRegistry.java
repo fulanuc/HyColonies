@@ -226,6 +226,9 @@ public final class BlueprintRegistry {
                     "Invalid facing '" + faceText + "' in palette entry '" + symbol + "': \"" + value
                             + "\" of " + source + " (expected N, E, S or W)"));
         }
+        if ("NAMEPLATE".equalsIgnoreCase(matName)) {
+            matName = "SIGN";
+        }
         BlueprintMaterial mat;
         try {
             mat = BlueprintMaterial.valueOf(matName);

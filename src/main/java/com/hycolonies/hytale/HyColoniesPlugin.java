@@ -114,6 +114,7 @@ public class HyColoniesPlugin extends JavaPlugin {
             getEntityStoreRegistry().registerSystem(blockPerms.damageListener());
         }
         getEntityStoreRegistry().registerSystem(new com.hycolonies.hytale.permission.ColonyPermissionUseBlockSystem(registry));
+        getEntityStoreRegistry().registerSystem(new com.hycolonies.hytale.housing.HouseNameplateService(registry));
         getEntityStoreRegistry().registerSystem(new com.hycolonies.hytale.permission.ColonyPermissionDamageSystem(registry));
         getEntityStoreRegistry().registerSystem(new BirdEyeCombatDamageSystem(birdEyePlacement));
         getEventRegistry().register(PlayerDisconnectEvent.class, birdEyePlacement::onDisconnect);

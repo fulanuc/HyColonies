@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
 import org.joml.Vector3d;
 
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -237,12 +238,49 @@ public final class NativeColonistWalker {
                     config.roadBlockIds, config.roadSearchRadius);
             RoadRoutePlanner.Route route = RoadRoutePlanner.plan(sampler,
                     (int) Math.floor(pos.x), (int) Math.floor(pos.z), gx, gz, door, costs);
-            return route.waypoints().isEmpty() ? List.of(dest) : route.waypoints();
+            List<RoadRoutePlanner.Waypoint> planned = route.waypoints().isEmpty() ? List.of(dest) : route.waypoints();
+            return densifySlope(sampler, pos, planned);
         } catch (RuntimeException e) {
             return List.of(dest);
         }
     }
 
+
+    /**
+     * On slopes the native leash is the far destination, and a 1-block rise (stairs, half blocks,
+     * foundation steps) can stall the NPC until the 12 s stuck timer. Insert intermediate points
+     * about every 2 blocks, with Y taken from the standing height of that column, so the leash
+     * climbs the slope in short steps.
+     */
+    private static List<RoadRoutePlanner.Waypoint> densifySlope(
+            RoadRoutePlanner.SurfaceSampler sampler,
+            Vector3d pos,
+            List<RoadRoutePlanner.Waypoint> route
+    ) {
+        List<RoadRoutePlanner.Waypoint> out = new ArrayList<>();
+        double px = pos.x;
+        double pz = pos.z;
+        for (RoadRoutePlanner.Waypoint wp : route) {
+            double dx = wp.x() - px;
+            double dz = wp.z() - pz;
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            int steps = (int) Math.floor(dist / 2.0);
+            for (int i = 1; i <= steps; i++) {
+                double t = (i * 2.0) / dist;
+                if (t >= 0.98) {
+                    break;
+                }
+                double x = px + dx * t;
+                double z = pz + dz * t;
+                double y = sampler.standY((int) Math.floor(x), (int) Math.floor(z));
+                out.add(new RoadRoutePlanner.Waypoint(x, y, z));
+            }
+            out.add(wp);
+            px = wp.x();
+            pz = wp.z();
+        }
+        return out.isEmpty() ? route : out;
+    }
     public void setLeash(Ref<EntityStore> ref, double x, double y, double z) {
         try {
             NPCComponent npc = world.getEntityStore().getStore().getComponent(ref, NPCComponent.getComponentType());

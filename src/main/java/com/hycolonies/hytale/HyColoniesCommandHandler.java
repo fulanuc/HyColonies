@@ -516,6 +516,27 @@ public class HyColoniesCommandHandler {
     }
 
 
+    public String handleUnhouse(String colonyQuery, String colonistQuery) {
+        Optional<ColonySite> opt = resolveColony(colonyQuery);
+        if (opt.isEmpty()) {
+            return "[HyColonies] Colonia nao encontrada: " + colonyQuery;
+        }
+        ColonySite site = opt.get();
+        ColonistRecord found = null;
+        for (ColonistRecord c : site.getColonists()) {
+            if (c != null && (c.getId().equalsIgnoreCase(colonistQuery) || c.getName().equalsIgnoreCase(colonistQuery))) {
+                found = c;
+                break;
+            }
+        }
+        if (found == null) {
+            return "[HyColonies] Colono nao encontrado: " + colonistQuery;
+        }
+        String msg = com.hycolonies.core.housing.HousingRegistry.unassign(site, found.getId(), "jogador");
+        onMutationSave.run();
+        return "[HyColonies] " + msg;
+    }
+
     public String handleRequests(String colonyQuery) {
         return handleClipboard(colonyQuery);
     }

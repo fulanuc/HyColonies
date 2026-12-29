@@ -114,6 +114,18 @@ public final class ColonistDailyTick {
             double targetHappiness = Math.max(2.5, Math.min(9.5, 4.5 + (prosperity / 20.0) + (foodStock > 10.0 ? 1.0 : -1.0)));
             double updatedHappiness = colonist.getHappiness() + (targetHappiness - colonist.getHappiness()) * 0.25;
             colonist.setHappiness(Math.round(updatedHappiness * 100.0) / 100.0);
+            boolean housed = colonist.getHomeBuildingId() != null
+                    && site.findBuilding(colonist.getHomeBuildingId())
+                    .map(h -> com.hycolonies.core.housing.HousingRegistry.capacity(h) > 0).orElse(false);
+            if (!housed) {
+                double next = Math.min(2.0, colonist.getHomelessPenalty() + 0.5);
+                double delta = next - colonist.getHomelessPenalty();
+                colonist.setHomelessPenalty(next);
+                colonist.setHappiness(colonist.getHappiness() - delta);
+            } else if (colonist.getHomelessPenalty() > 0.0) {
+                colonist.setHappiness(colonist.getHappiness() + colonist.getHomelessPenalty());
+                colonist.setHomelessPenalty(0.0);
+            }
 
             // 3. Award daily work XP (skipped automatically if saturation <= 0)
             double specBonus = roleMatchesSpecialization(colonist.getRole(), spec) ? 1.20 : 1.0;

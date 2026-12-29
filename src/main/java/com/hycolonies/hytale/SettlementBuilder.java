@@ -231,7 +231,7 @@ public class SettlementBuilder {
         if (world == null || building == null || blueprint == null || level <= 0) {
             return 0;
         }
-        List<BlueprintBlock> blocks = blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored());
+        List<BlueprintBlock> blocks = com.hycolonies.core.building.PanelOrientation.orient(blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored()));
         if (blocks.isEmpty()) {
             return 0;
         }
@@ -247,7 +247,7 @@ public class SettlementBuilder {
         if (world == null || building == null || blueprint == null || level <= 0) {
             return 0;
         }
-        List<BlueprintBlock> blocks = blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored());
+        List<BlueprintBlock> blocks = com.hycolonies.core.building.PanelOrientation.orient(blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored()));
         if (blocks.isEmpty()) {
             return 0;
         }
@@ -311,6 +311,12 @@ public class SettlementBuilder {
                 }
             }
         }
+        if (building.getType() != null && building.getType().isResidential()) {
+            var plate = com.hycolonies.core.housing.HouseNameplateSpot.spot(building);
+            if (plate != null && !plate.fromBlueprint()) {
+                placeSingleBlueprintBlock(world, plate.x(), plate.y(), plate.z(), BlueprintMaterial.SIGN, plate.facing());
+            }
+        }
         return placed;
     }
 
@@ -345,7 +351,8 @@ public class SettlementBuilder {
             return 0;
         }
         FootprintBox box = building.getFootprint();
-        int top = baseY + Math.max(1, blueprint.getMaxHeight()) - 1;
+        int top = baseY + Math.max(1, blueprint.getMaxHeight()); // all blueprint heights plus 1 above the top
+        java.util.Set<String> solid = blueprintSolidCells(building, blueprint, level, baseY);
         ChunkStore chunkStore = world.getChunkStore();
         BlockTypeAssetMap<String, BlockType> assetMap = BlockType.getAssetMap();
         int cleared = 0;
@@ -360,15 +367,24 @@ public class SettlementBuilder {
                     if (sec == null) {
                         continue;
                     }
-                    int id = sec.get(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK);
+                    int lx = x & ChunkUtil.SIZE_MASK;
+                    int ly = y & ChunkUtil.SIZE_MASK;
+                    int lz = z & ChunkUtil.SIZE_MASK;
+                    int id = sec.get(lx, ly, lz);
                     if (id <= 0 || id == BlockType.EMPTY_ID || assetMap == null) {
                         continue;
                     }
-                    if (sec.getFiller(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK) != 0) {
+                    BlockType bt = assetMap.getAsset(id);
+                    String bid = bt != null ? bt.getId() : null;
+                    boolean vegetation = com.hycolonies.core.building.VegetationClearing.isVegetation(bid)
+                            || com.hycolonies.core.building.VegetationClearing.isPlantOrLeaves(bid);
+                    boolean airCell = !solid.contains(x + "," + y + "," + z);
+                    // Vegetation anywhere in the volume, including filler cells of tall plants and furniture.
+                    // Blueprint air cells (".") become real air: any leftover terrain block there is removed.
+                    if (!vegetation && !airCell) {
                         continue;
                     }
-                    BlockType bt = assetMap.getAsset(id);
-                    if (bt == null || !com.hycolonies.core.building.VegetationClearing.isVegetation(bt.getId())) {
+                    if (!vegetation && airCell && isColonyKeptBlock(bid)) {
                         continue;
                     }
                     if (BlockOperations.setBlock(chunkStore, sectionRef, x, y, z, BlockType.EMPTY_ID, BlockType.EMPTY, 0, 0, 0)) {
@@ -377,9 +393,145 @@ public class SettlementBuilder {
                 }
             }
         }
+        cleared += drainWaterInFootprint(world, building, blueprint, baseY);
         return cleared;
     }
 
+    /** Blocks that belong to the colony and must not be wiped from blueprint air cells (banners, rugs). */
+    private static boolean isColonyKeptBlock(String id) {
+        if (id == null) {
+            return false;
+        }
+        String low = id.toLowerCase(java.util.Locale.ROOT);
+        return low.contains("hycolonies") || low.contains("banner") || low.startsWith("plant_moss_rug");
+    }
+
+    private java.util.Set<String> blueprintSolidCells(ColonyBuilding building, BuildingBlueprint blueprint, int level, int baseY) {
+        java.util.Set<String> solid = new java.util.HashSet<>();
+        List<BlueprintBlock> blocks = com.hycolonies.core.building.PanelOrientation.orient(blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored()));
+        for (BlueprintBlock b : blocks) {
+            if (b.material() == BlueprintMaterial.AIR) {
+                continue;
+            }
+            int bx = building.getAnchorX() + b.dx();
+            int by = baseY + b.dy();
+            int bz = building.getAnchorZ() + b.dz();
+            solid.add(bx + "," + by + "," + bz);
+            if (com.hycolonies.core.building.FurnitureFootprint.isFurniture(b.material())) {
+                for (int[] c : com.hycolonies.core.building.FurnitureFootprint.occupiedOffsets(b.material(), b.facing())) {
+                    solid.add((bx + c[0]) + "," + (by + c[1]) + "," + (bz + c[2]));
+                }
+            }
+        }
+        return solid;
+    }
+
+    /**
+     * Water in Hytale 0.8.3 lives in a separate fluid layer (FluidSection), not in the block layer.
+     * Ids: Water, Water_Source, Water_Finite, Water_NoRegen, Water_Source_NoRegen.
+     */
+    public int drainWaterInFootprint(World world, ColonyBuilding building, BuildingBlueprint blueprint, int baseY) {
+        if (world == null || building == null || blueprint == null) {
+            return 0;
+        }
+        FootprintBox box = building.getFootprint();
+        int top = baseY + Math.max(1, blueprint.getMaxHeight());
+        ChunkStore chunkStore = world.getChunkStore();
+        int drained = 0;
+        for (int y = baseY - 1; y <= top; y++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                for (int x = box.minX(); x <= box.maxX(); x++) {
+                    if (clearFluid(chunkStore, x, y, z)) {
+                        drained++;
+                    }
+                }
+            }
+        }
+        return drained;
+    }
+
+    private static boolean clearFluid(ChunkStore chunkStore, int x, int y, int z) {
+        try {
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+            if (sectionRef == null || !sectionRef.isValid()) {
+                return false;
+            }
+            com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection fs =
+                    chunkStore.getStore().getComponent(sectionRef,
+                            com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection.getComponentType());
+            if (fs == null) {
+                return false;
+            }
+            int id = fs.getFluidId(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK);
+            if (id == com.hypixel.hytale.server.core.asset.type.fluid.Fluid.EMPTY_ID) {
+                return false;
+            }
+            return fs.setFluid(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK,
+                    com.hypixel.hytale.server.core.asset.type.fluid.Fluid.EMPTY, (byte) 0);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    public static boolean isWaterFluidId(String id) {
+        if (id == null) {
+            return false;
+        }
+        return id.toLowerCase(java.util.Locale.ROOT).contains("water");
+    }
+
+    private static String fluidIdAt(ChunkStore chunkStore, int x, int y, int z) {
+        try {
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+            if (sectionRef == null || !sectionRef.isValid()) {
+                return null;
+            }
+            com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection fs =
+                    chunkStore.getStore().getComponent(sectionRef,
+                            com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection.getComponentType());
+            if (fs == null) {
+                return null;
+            }
+            int id = fs.getFluidId(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK);
+            if (id == com.hypixel.hytale.server.core.asset.type.fluid.Fluid.EMPTY_ID) {
+                return null;
+            }
+            var fluid = fs.getFluid(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK);
+            return fluid != null ? fluid.getId() : "Water";
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * True when most columns of the footprint are deep water (water at the floor and at least one block below).
+     */
+    public boolean isMostlyDeepWater(World world, ColonyBuilding building, int baseY) {
+        if (world == null || building == null) {
+            return false;
+        }
+        return isMostlyDeepWater(world, building.getFootprint(), baseY);
+    }
+
+    public boolean isMostlyDeepWater(World world, FootprintBox box, int baseY) {
+        if (world == null || box == null) {
+            return false;
+        }
+        ChunkStore chunkStore = world.getChunkStore();
+        int columns = 0;
+        int deep = 0;
+        for (int z = box.minZ(); z <= box.maxZ(); z++) {
+            for (int x = box.minX(); x <= box.maxX(); x++) {
+                columns++;
+                boolean here = isWaterFluidId(fluidIdAt(chunkStore, x, baseY, z)) || isWaterFluidId(fluidIdAt(chunkStore, x, baseY + 1, z));
+                boolean below = isWaterFluidId(fluidIdAt(chunkStore, x, baseY - 1, z)) || isWaterFluidId(fluidIdAt(chunkStore, x, baseY, z));
+                if (here && below) {
+                    deep++;
+                }
+            }
+        }
+        return columns > 0 && deep * 2 > columns;
+    }
 
     static final int FOUNDATION_MAX_DEPTH = 12;
 

@@ -38,7 +38,9 @@ public final class BedSleepController {
         if (world == null || site == null) {
             return sleeping;
         }
-        if (!HytalePhysicalBuilderBridge.isWorldNightTime(world)) {
+        boolean night = HytalePhysicalBuilderBridge.isWorldNightTime(world);
+        boolean builderEarly = !night && isBuilderBedtime(world);
+        if (!night && !builderEarly) {
             wakeColony(world, site);
             return sleeping;
         }
@@ -53,6 +55,9 @@ public final class BedSleepController {
             }
             ColonistRecord c = site.findColonist(e.getKey()).orElse(null);
             if (c == null || c.getNpcUuid() == null || c.getNpcUuid().isBlank()) {
+                continue;
+            }
+            if (builderEarly && c.getRole() != com.hycolonies.core.WorkerRole.BUILDER) {
                 continue;
             }
             Ref<EntityStore> ref = resolveRef(entityStore, c.getNpcUuid());
@@ -81,7 +86,14 @@ public final class BedSleepController {
                             tc.setPosition(new Vector3d(tx, bed.y(), tz));
                         } else {
                             double step = Math.min(1.5, dist);
-                            tc.setPosition(new Vector3d(pos.x + dx / dist * step, pos.y, pos.z + dz / dist * step));
+                            double nx = pos.x + dx / dist * step;
+                            double nz = pos.z + dz / dist * step;
+                            // Follow the slope: keep the current height unless the ground is within one step.
+                            double ny = pos.y;
+                            if (Math.abs(bed.y() - pos.y) <= 1.25) {
+                                ny = bed.y();
+                            }
+                            tc.setPosition(new Vector3d(nx, ny, nz));
                         }
                         arrived = dist <= 2.5;
                     }
@@ -113,6 +125,22 @@ public final class BedSleepController {
         return sleeping;
     }
 
+
+    /** Builder goes to bed about 15 game minutes before night (night starts at 20:00). */
+    static boolean isBuilderBedtime(World world) {
+        try {
+            var time = world.getEntityStore().getStore().getResource(
+                    com.hypixel.hytale.server.core.modules.time.WorldTimeResource.getResourceType());
+            if (time == null) {
+                return false;
+            }
+            var dt = time.getGameDateTime();
+            int minutes = dt.getHour() * 60 + dt.getMinute();
+            return minutes >= 20 * 60 - 15 && minutes < 20 * 60;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
     private void wakeColony(World world, ColonySite site) {
         Set<String> prev = sleepingByColony.remove(site.getId());
         if (prev == null || prev.isEmpty()) {

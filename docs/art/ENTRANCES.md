@@ -122,3 +122,49 @@ Em `/workspace/hycolonies-renders/v8_entradas/`:
 - `padrao_entradas.png`: quadro do padrao.
 - `prefeitura_antes_depois.png`: as 3 Prefeituras, Nv1 a Nv4.
 - `casa_antes_depois.png`: as 3 casas, Nv1 a Nv4.
+
+## 11. Altura livre das entradas (vão do degrau e vão da porta)
+
+Regra do Rômulo, vale para os 16 blueprints e todos os níveis. Nenhuma entrada pode ter só 2 de altura.
+
+### 11.1 Três blocos de ar sobre o caminho
+
+Sobre o topo de cada degrau (STAIRS_STONE, SLAB_STONE), da soleira e do piso de varanda/alpendre/pórtico coberto, no caminho até a porta, ficam pelo menos 3 blocos de ar. Isso inclui beiral e telhado (ROOF_*, palha), não só viga de madeira, e conta o filler das peças shallow/steep.
+
+- Degrau com topo em y=1: y=2, y=3 e y=4 livres; o primeiro bloco acima fica em y=5 ou mais.
+- Piso/soleira em y=0: y=1, y=2 e y=3 livres; o primeiro bloco acima fica em y=4 ou mais.
+
+Quando a cobertura do pórtico era baixa, ela subiu (1 ou 2 blocos), os postes laterais foram estendidos e lanternas/cercas em cima dela subiram junto. Lanternas e placas penduradas baixas sobre o caminho subiram ou saíram. O footprint e a praça de spawn não mudaram, e nada passou de maxHeight.
+
+### 11.2 O próprio vão da porta tem 3 de altura
+
+A DOOR ocupa 2 (y=1 e y=2). A célula logo acima dela, na parede (y=3), vira ar, como bandeira de porta. O lintel/viga fica no 4º bloco acima do piso (y=4) ou mais alto.
+
+- Se y=4 já tinha bloco (parede, vidro, piso do andar de cima), ele vira o lintel.
+- Se y=4 estava livre, entra um lintel de tronco (STONE_WALL quando os batentes são de pedra).
+- Se y=3 era beiral/telhado, a fileira contínua do beiral sobre a fachada sobe 1 e vira o próprio lintel, sem bloco solto em cima do telhado. Quando só parte da fileira podia subir (lanterna ou outro bloco em y=4), subiu o trecho livre em volta do vão.
+- Na Prefeitura clássica Nv4, o beiral shallow do pórtico subiu para y=6, porque em y=5 o filler dele batia no telhado plano.
+
+A mesma regra vale para passagens internas sem porta e para vãos de pórtico: a célula y=3 do vão fica livre.
+
+Exceção conferida: em house_l_shape Nv2, as células (2,4), (3,4), (3,6), (3,3) e (3,5) em y=3 são teto interno da ala em L, não passagem. Ficaram como estavam.
+
+Não há blueprint de ferreiro/blacksmith entre os 16.
+
+### 11.3 Como aplicar
+
+```bash
+cd /workspace/hycolonies-renders/entradas_draft
+python3 apply_entrances.py \
+  --src /workspace/hycolonies/src/main/resources/Server/HyColonies/Blueprints \
+  --out /tmp/entradas_vao \
+  --clearance-only
+```
+
+`--clearance-only` copia os blueprints e aplica só estas duas regras (fix_vao.py, fix_door.py e a correção de filler sobreposto). É idempotente. Sem essa opção, o script primeiro redesenha as entradas como antes e depois aplica as regras de altura.
+
+### 11.4 Checker
+
+`/workspace/hycolonies-renders/v14_camas/check_all_016.py` agora reprova (sai com código 1) qualquer entrada com menos de 3 de altura livre, tanto no caminho (degrau, soleira, varanda) quanto no vão da porta, passagem ou pórtico (y=3 ocupado, inclusive por filler sobre a porta).
+
+Backup de antes desta mudança: `/workspace/hycolonies-renders/blueprints_backup_pre_vao_degrau/`.

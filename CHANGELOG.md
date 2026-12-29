@@ -9,6 +9,30 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.7-alpha] - 2026-12-29
+
+Fechada em 29/12/2026. `./gradlew clean test jar --max-workers=1`: 208 testes, 0 falhas. JAR `hycolonies-0.1.7-alpha.jar`: 1.350.159 bytes, SHA256 `8965b40b990eb87a3dae8bb23eb3debdba36bb84f1f1406d3b3f7858e91e2f80`. Inclui as plantas oficiais do Arteiro: cottage, l_shape e manor com N camas no nível N, e SIGN:S a 2 de altura nas 12 combinações de casa e nível. Instalada no Odyssey em 29/12/2026 às 14:07 (horário de Brasília), com backup da 0.1.6 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.6-alpha-pre-0.1.7-20261229-140729.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.7-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.
+
+### Adicionado
+- Moradia por colono. `HousingRegistry` é a fonte de verdade: cada colono tem no máximo uma casa, e a capacidade da casa é o nível (1 a 4). Os sem-casa são alojados quando uma casa fica pronta, sobe de nível ou é demolida, e quando chega colono novo. O Construtor sem casa entra primeiro; depois vale a ordem do roster. Quem já tem casa não é mudado automaticamente. Há um gancho `isGuardHousedAtPost` para quando os guardas morarem no posto.
+- Sem casa: o colono dorme na fogueira da Prefeitura e perde 0,5 de felicidade por dia, até −2,0. Ao ganhar casa, a penalidade acumulada volta.
+- Sono: o morador de índice i usa a cama i da própria casa. Quem não tem cama dorme dentro da casa. O Construtor vai dormir a partir das 19:45, 15 minutos de jogo antes da noite.
+- Tela da Prefeitura (lista de prédios): seção "Moradores" com cada casa, X/N e os nomes, e a lista de sem-casa. O clique abre o inspetor da casa.
+- Inspetor da casa: moradores com "Tirar"; sem-casa com "Alocar"; quem mora em outra casa com "Trazer".
+- Log de eventos: mudou-se para a casa (com a cama), saiu ou foi tirado por um jogador, ficou sem casa, e casa demolida com quantos moradores ficaram sem casa. A migração na carga não grava esses eventos de novo.
+- Placa: usa o SIGN da planta. Se a planta não tiver SIGN, o código coloca um ao lado da porta, a 1 bloco do batente, do lado oposto ao estandarte, a 2 blocos de altura. Interagir com a placa mostra no chat "Casa <nome> — Moradores (X/N): nomes". `NAMEPLATE:FACE` é apelido de SIGN.
+- Saves antigos: na carga, saem ids inexistentes e duplicados; quem aponta para uma casa entra na lista se houver vaga; quem está em duas casas fica na de `homeBuildingId`; casa inexistente ou não pronta deixa o colono sem casa; o excesso acima da capacidade, a partir do fim da lista, fica sem casa; depois os sem-casa são alojados, sem duplicar o log.
+- Comando `/hycolonies unhouse <colonia> <colono>`.
+- `HousingRegistryTest` cobre capacidade, Construtor primeiro, upgrade, demolição, alocação manual, reconciliação, índice da cama, felicidade, eventos, placa e camas das plantas.
+- O teste antigo `fourResidentsOneBedSleepInTheirOwnHouse`, que afirmava uma cama na cottage Nv4, virou `fourResidentsSleepInTheirOwnBeds`: 4 moradores na cottage Nv4, cada um na cama de mesmo índice, sem compartilhar cama.
+
+### Corrigido
+- Janela `GLASS` (`Furniture_Village_Window`, `VariantRotation` Wall) aparecia girada 90° em parte das paredes. A hitbox `Window` é fina em Z (Z 0.4..0.6) e ocupa X 0..1, então a rotação 0 (yaw None) deixa a janela no plano de uma parede que corre em X. A rotação 1 (yaw Ninety) deixa no plano de uma parede que corre em Z. Sem `:FACE`, a orientação agora sai dos vizinhos sólidos de parede na mesma camada, depois da rotação e do espelho da planta: vizinhos em ±X = parede em X; vizinhos em ±Z = parede em Z. `GLASS:FACE` continua valendo como override (N/S = parede em X, E/W = parede em Z).
+- Porta, placa e prateleira sem `:FACE` tinham o mesmo problema de painel. `DOOR` e `SIGN` sem FACE seguem a direção da parede. `SHELF` e `BOOKCASE` sem FACE viram a frente para longe da parede em que encostam. As plantas atuais já trazem FACE nesses móveis, então o caso real era a janela e a porta sem FACE.
+- Vegetação: a limpeza ia só até o topo da planta, pulava células de preenchimento e, no construtor físico, era pulada quando a varredura de upgrade já tinha blocos na fila. Agora cobre todas as alturas da planta mais 1 acima do topo, inclui folhas e plantas, limpa vegetação em células de preenchimento e transforma em ar as células de ar da planta dentro do footprint. Vale no debugbuild, inclusive sobre prédio já construído ou em upgrade, e no construtor físico.
+- Água: uma casa no leito do rio nascia submersa. No 0.8.3 a água fica numa camada de fluido separada (`FluidSection`), com ids `Water`, `Water_Source`, `Water_Finite`, `Water_NoRegen` e `Water_Source_NoRegen`. O debugbuild e o construtor físico drenam essa camada dentro do footprint, da altura e 1 bloco abaixo do piso. No `placebuilding` e na fundação pelo Bird-Eye, se a maior parte do footprint for água profunda, a colocação é bloqueada com mensagem.
+- Caminho em encosta: o alvo do caminho nativo era o destino final, e subidas de 1 bloco travavam o colono até o fallback de 12 s. O caminho agora ganha pontos intermediários a cada cerca de 2 blocos, com Y da altura em que se pisa naquela coluna. No fallback do sono, o passo acompanha o desnível quando ele é de até 1 bloco.
+
 ## [0.1.6-alpha] - 2026-12-29
 
 Fechada em 29/12/2026. `./gradlew clean test jar`: 191 testes, 0 falhas. JAR `hycolonies-0.1.6-alpha.jar`: 1.324.174 bytes, SHA256 `55d3caeaf012284ed34130963541864f697556792aa0dd7eff24c3c4ea477376`. Inclui os Blueprints finais do Arteiro (15 camas livres). Instalada no Odyssey em 29/12/2026 às 13:06 (horário de Brasília), com backup da 0.1.5 em `hycolonies-0.1.5-alpha-pre-0.1.6-20261229-130600.jar`. Teste offline: o servidor subiu com a 0.1.6, `Setup complete` e `Enabled plugin HyColonies:HyColonies`, sem exceção do mod.

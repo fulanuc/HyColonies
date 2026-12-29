@@ -61,6 +61,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
         addSubCommand(new HireSubCommand(handler));
         addSubCommand(new FireSubCommand(handler));
         addSubCommand(new HouseSubCommand(handler));
+        addSubCommand(new UnhouseSubCommand(handler));
         addSubCommand(new WarehouseSubCommand(handler, plugin));
         addSubCommand(new DebugSpeedSubCommand(plugin));
         addSubCommand(new DebugBuildSubCommand(plugin));
@@ -646,6 +647,15 @@ public class HyColoniesCommand extends AbstractCommandCollection {
                 context.sendMessage(Message.raw(denied));
                 return;
             }
+            var placeBp = com.hycolonies.core.building.BuildingType.parse(typeArg.get(context)).flatMap(t -> {
+                var reg = com.hycolonies.core.building.BlueprintRegistry.getInstance();
+                String v = variantArg.provided(context) ? variantArg.get(context) : null;
+                return reg.getBlueprint(t, v).or(() -> java.util.Optional.ofNullable(reg.getDefault(t)));
+            });
+            if (placeBp.isPresent() && plugin.getSettlementBuilder().isMostlyDeepWater(world, placeBp.get().footprintBounds(x, y, z, 0), y)) {
+                context.sendMessage(Message.raw("[HyColonies] Colocacao bloqueada: a maior parte do footprint esta em agua profunda."));
+                return;
+            }
             com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(playerRef);
             context.sendMessage(Message.raw(handler.handlePlaceBuilding(
                     colonyArg.get(context), typeArg.get(context), variant, x, y, z, 0, false
@@ -766,6 +776,32 @@ public class HyColoniesCommand extends AbstractCommandCollection {
             com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
             context.sendMessage(Message.raw(handler.handleHouse(
                     colonyArg.get(context), buildingArg.get(context), colonistArg.get(context))));
+        }
+    }
+
+    private static final class UnhouseSubCommand extends CommandBase {
+        private final HyColoniesCommandHandler handler;
+        private final RequiredArg<String> colonyArg;
+        private final RequiredArg<String> colonistArg;
+
+        UnhouseSubCommand(HyColoniesCommandHandler handler) {
+            super("unhouse", "Remove a colonist from their house.");
+            this.handler = handler;
+            this.colonyArg = withRequiredArg("colony", "Colony id or name", ArgTypes.STRING);
+            this.colonistArg = withRequiredArg("colonist", "Colonist id or name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(CommandContext context) {
+            String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(
+                    context, colonyArg.get(context), com.hycolonies.core.permission.ColonyAction.HIRE_FIRE);
+            if (denied != null) {
+                context.sendMessage(Message.raw(denied));
+                return;
+            }
+            com.hycolonies.hytale.permission.GovernanceCommandSupport.begin(context);
+            context.sendMessage(Message.raw(handler.handleUnhouse(
+                    colonyArg.get(context), colonistArg.get(context))));
         }
     }
 

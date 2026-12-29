@@ -98,6 +98,11 @@ public final class ColonyPersistenceCodec {
         }
         loaded.ensureInitialized();
         canonicalizePermissions(loaded);
+        for (ColonySite site : loaded.getSites()) {
+            com.hycolonies.core.housing.HousingRegistry.reconcile(site);
+            com.hycolonies.core.housing.HousingRegistry.autoAssignSilently(site);
+        }
+
         if (!json.contains("\"buildings\"")) {
             for (ColonySite site : loaded.getSites()) {
                 BuildingManager.migrateLegacySite(site);

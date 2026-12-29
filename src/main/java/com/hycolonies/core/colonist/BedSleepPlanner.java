@@ -55,46 +55,25 @@ public final class BedSleepPlanner {
         return out;
     }
 
-    /** colonistId -> bed. Residents of a house first, then colonists whose homeBuildingId is that house. */
+    /** colonistId -> bed. Resident index i uses bed i of their own house. */
     public static Map<String, BedSlot> assign(ColonySite site) {
         Map<String, BedSlot> out = new LinkedHashMap<>();
         if (site == null) {
             return out;
         }
-        Set<String> taken = new HashSet<>();
         for (ColonyBuilding house : site.getBuildings()) {
             if (house == null || !house.getType().isResidential() || house.getLevel() <= 0) {
                 continue;
             }
             List<BedSlot> beds = bedsOf(house);
-            if (beds.isEmpty()) {
-                continue;
-            }
-            List<String> residents = new ArrayList<>();
-            for (String id : house.getResidentColonistIds()) {
-                if (id != null && !residents.contains(id)) {
-                    residents.add(id);
-                }
-            }
-            for (ColonistRecord c : site.getColonists()) {
-                if (c != null && house.getId().equals(c.getHomeBuildingId()) && !residents.contains(c.getId())) {
-                    residents.add(c.getId());
-                }
-            }
-            int next = 0;
-            for (String id : residents) {
-                if (next >= beds.size()) {
-                    break;
-                }
-                if (out.containsKey(id) || site.findColonist(id).isEmpty()) {
+            List<String> residents = com.hycolonies.core.housing.HousingRegistry.residentsOf(site, house);
+            for (int i = 0; i < residents.size() && i < beds.size(); i++) {
+                String id = residents.get(i);
+                ColonistRecord c = site.findColonist(id).orElse(null);
+                if (c == null || !house.getId().equals(c.getHomeBuildingId())) {
                     continue;
                 }
-                BedSlot bed = beds.get(next++);
-                String key = bed.x() + "," + bed.y() + "," + bed.z();
-                if (!taken.add(key)) {
-                    continue;
-                }
-                out.put(id, bed);
+                out.put(id, beds.get(i));
             }
         }
         return out;
@@ -117,12 +96,7 @@ public final class BedSleepPlanner {
             if (house == null || !house.getType().isResidential() || house.getLevel() <= 0) {
                 continue;
             }
-            List<String> residents = new ArrayList<>(house.getResidentColonistIds());
-            for (ColonistRecord c : site.getColonists()) {
-                if (c != null && house.getId().equals(c.getHomeBuildingId()) && !residents.contains(c.getId())) {
-                    residents.add(c.getId());
-                }
-            }
+            List<String> residents = com.hycolonies.core.housing.HousingRegistry.residentsOf(site, house);
             int slot = 0;
             for (String id : residents) {
                 if (withBed != null && withBed.containsKey(id)) {

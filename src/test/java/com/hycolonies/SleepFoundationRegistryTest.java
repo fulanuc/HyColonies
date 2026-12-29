@@ -27,7 +27,7 @@ class SleepFoundationRegistryTest {
     }
 
     @Test
-    void fourResidentsOneBedSleepInTheirOwnHouse() {
+    void fourResidentsSleepInTheirOwnBeds() {
         ColonySite site = new ColonySite("prado", "Prado", SiteOriginType.PLAYER_COLONY,
                 ColonyStage.PIONEERS_ARRIVED, ColonySpecialization.FARMING, -1151, 123, -325, 0L);
         ColonyBuilding h = house("prado-house-3", "cottage", -1172, 115, -325);
@@ -39,21 +39,25 @@ class SleepFoundationRegistryTest {
         }
         site.addBuilding(h);
 
+        List<BedSleepPlanner.BedSlot> houseBeds = BedSleepPlanner.bedsOf(h);
+        assertEquals(4, houseBeds.size(), "cottage Nv4 has 4 beds");
+
         Map<String, BedSleepPlanner.BedSlot> beds = BedSleepPlanner.assign(site);
-        assertEquals(1, beds.size(), "cottage has one bed");
-        BedSleepPlanner.BedSlot bed = beds.values().iterator().next();
-        assertEquals("prado-house-3", bed.buildingId());
-        assertTrue(Math.abs(bed.x() - (-1172)) <= 6 && Math.abs(bed.z() - (-325)) <= 6,
-                "bed is inside the house, not the town hall: " + bed);
+        assertEquals(4, beds.size(), "each of the 4 residents gets a bed");
+        java.util.Set<String> used = new java.util.HashSet<>();
+        for (int i = 1; i <= 4; i++) {
+            String id = "prado-c" + i;
+            BedSleepPlanner.BedSlot bed = beds.get(id);
+            assertNotNull(bed, id);
+            assertEquals(houseBeds.get(i - 1), bed, "resident index " + (i - 1) + " uses bed " + (i - 1));
+            assertEquals("prado-house-3", bed.buildingId());
+            assertTrue(Math.abs(bed.x() - (-1172)) <= 6 && Math.abs(bed.z() - (-325)) <= 6,
+                    "bed is inside the house, not the town hall: " + bed);
+            assertTrue(used.add(bed.x() + "," + bed.y() + "," + bed.z()), "beds are not shared: " + bed);
+        }
 
         Map<String, BedSleepPlanner.BedSlot> inside = BedSleepPlanner.homelessInOwnHouse(site, beds);
-        assertEquals(3, inside.size());
-        for (BedSleepPlanner.BedSlot slot : inside.values()) {
-            assertEquals("prado-house-3", slot.buildingId());
-            assertTrue(Math.abs(slot.x() - (-1172)) <= 2 && Math.abs(slot.z() - (-325)) <= 2, slot.toString());
-            assertEquals(116, slot.y());
-            assertNotEquals(-1151, slot.x(), "must not be the town hall");
-        }
+        assertTrue(inside.isEmpty(), "nobody sleeps on the floor when there is a bed for each resident");
         assertEquals(4, BedSleepPlanner.housedColonists(site).size());
     }
 

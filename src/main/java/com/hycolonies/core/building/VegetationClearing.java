@@ -18,6 +18,18 @@ public final class VegetationClearing {
     private VegetationClearing() {
     }
 
+    /** Plants, leaves and tall vegetation that should not stay inside a building. */
+    public static boolean isPlantOrLeaves(String blockId) {
+        if (blockId == null || blockId.isBlank()) {
+            return false;
+        }
+        String id = blockId.trim().toLowerCase(Locale.ROOT);
+        if (id.startsWith("plant_moss_rug")) {
+            return false;
+        }
+        return id.startsWith("plant_") || id.contains("leaves") || id.contains("vine");
+    }
+
     public static boolean isVegetation(String blockId) {
         if (blockId == null || blockId.isBlank()) {
             return false;

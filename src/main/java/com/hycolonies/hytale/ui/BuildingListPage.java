@@ -268,6 +268,39 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
                     EventData.of("Action", "inspect").append("BuildingId", b.getId())
             );
         }
+        int housingRow = buildings.size();
+        commands.append("#BuildingRows", ROW_TEMPLATE_PATH);
+        String head = "#BuildingRows[" + (housingRow++) + "]";
+        commands.set(head + " #RowTitle.Text", "Moradores");
+        commands.set(head + " #RowDetails.Text", "Quem mora em cada casa");
+        commands.set(head + " #BtnInspect.Text", "");
+        for (ColonyBuilding b : buildings) {
+            if (b == null || !b.getType().isResidential()) {
+                continue;
+            }
+            var residents = com.hycolonies.core.housing.HousingRegistry.residentsOf(site, b);
+            java.util.List<String> names = new java.util.ArrayList<>();
+            for (String id : residents) {
+                site.findColonist(id).ifPresent(c -> names.add(c.getName()));
+            }
+            commands.append("#BuildingRows", ROW_TEMPLATE_PATH);
+            String sel = "#BuildingRows[" + (housingRow++) + "]";
+            commands.set(sel + " #RowTitle.Text", String.format(Locale.US, "Casa (%s) Nv %d — %d/%d",
+                    b.getVariantId(), b.getLevel(), names.size(), com.hycolonies.core.housing.HousingRegistry.capacity(b)));
+            commands.set(sel + " #RowDetails.Text", names.isEmpty() ? "vazia" : String.join(", ", names));
+            commands.set(sel + " #BtnInspect.Text", "Gerenciar");
+            events.addEventBinding(CustomUIEventBindingType.Activating, sel + " #BtnInspect",
+                    EventData.of("Action", "inspect").append("BuildingId", b.getId()));
+        }
+        java.util.List<String> homeless = new java.util.ArrayList<>();
+        for (var c : com.hycolonies.core.housing.HousingRegistry.homeless(site)) {
+            homeless.add(c.getName());
+        }
+        commands.append("#BuildingRows", ROW_TEMPLATE_PATH);
+        String hs = "#BuildingRows[" + housingRow + "]";
+        commands.set(hs + " #RowTitle.Text", "Sem casa: " + homeless.size());
+        commands.set(hs + " #RowDetails.Text", homeless.isEmpty() ? "ninguem" : String.join(", ", homeless));
+        commands.set(hs + " #BtnInspect.Text", "");
     }
 
     public static final class BuildingListEventData {

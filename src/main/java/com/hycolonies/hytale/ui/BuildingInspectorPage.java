@@ -169,8 +169,21 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
             }
             case "house" -> {
                 if (data.colonistId != null) {
-                    BuildingManager.ActionResult res = BuildingManager.assignResident(site, buildingId, data.colonistId);
-                    feedback = res.message();
+                    feedback = com.hycolonies.core.housing.HousingRegistry.assign(site, buildingId, data.colonistId, false);
+                    plugin.saveRegistryQuietly();
+                }
+                refresh();
+            }
+            case "bring" -> {
+                if (data.colonistId != null) {
+                    feedback = com.hycolonies.core.housing.HousingRegistry.assign(site, buildingId, data.colonistId, true);
+                    plugin.saveRegistryQuietly();
+                }
+                refresh();
+            }
+            case "unhouse" -> {
+                if (data.colonistId != null) {
+                    feedback = com.hycolonies.core.housing.HousingRegistry.unassign(site, data.colonistId, "jogador");
                     plugin.saveRegistryQuietly();
                 }
                 refresh();
@@ -280,29 +293,30 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
                 }
             }
         } else if (b.getType().isResidential()) {
-            commands.set("#RosterHeader.Text", "Moradores (" + b.getResidentColonistIds().size() + "/" + b.getHousingCapacity() + ")");
-            for (String cid : b.getResidentColonistIds()) {
-                Optional<ColonistRecord> optCol = site.findColonist(cid);
-                if (optCol.isEmpty()) continue;
-                ColonistRecord col = optCol.get();
+            var residents = com.hycolonies.core.housing.HousingRegistry.residentsOf(site, b);
+            commands.set("#RosterHeader.Text", "Moradores (" + residents.size() + "/" + com.hycolonies.core.housing.HousingRegistry.capacity(b) + ")");
+            for (String cid : residents) {
+                ColonistRecord col = site.findColonist(cid).orElse(null);
+                if (col == null) continue;
                 commands.append("#RosterRows", ROW_TEMPLATE_PATH);
                 String sel = "#RosterRows[" + (rowIndex++) + "]";
                 commands.set(sel + " #RowTitle.Text", col.getName());
                 commands.set(sel + " #RowDetails.Text", ColonistRecord.roleDisplayName(col.getRole()) + " | Morador");
-                commands.set(sel + " #BtnInspect.Text", "Morador");
+                commands.set(sel + " #BtnInspect.Text", "Tirar");
+                events.addEventBinding(CustomUIEventBindingType.Activating, sel + " #BtnInspect",
+                        EventData.of("Action", "unhouse").append("ColonistId", col.getId()));
             }
-            if (b.getRemainingHousingSlots() > 0) {
-                for (ColonistRecord col : site.getColonists()) {
-                    if (col == null || b.getResidentColonistIds().contains(col.getId())) continue;
-                    commands.append("#RosterRows", ROW_TEMPLATE_PATH);
-                    String sel = "#RosterRows[" + (rowIndex++) + "]";
-                    commands.set(sel + " #RowTitle.Text", "Sem casa / outro: " + col.getName());
-                    commands.set(sel + " #RowDetails.Text", ColonistRecord.roleDisplayName(col.getRole()));
-                    commands.set(sel + " #BtnInspect.Text", "Alocar");
-                    events.addEventBinding(CustomUIEventBindingType.Activating, sel + " #BtnInspect",
-                            EventData.of("Action", "house").append("ColonistId", col.getId()));
-                    if (rowIndex >= 8) break;
-                }
+            for (ColonistRecord col : site.getColonists()) {
+                if (col == null || residents.contains(col.getId())) continue;
+                boolean homeless = com.hycolonies.core.housing.HousingRegistry.homeless(site).contains(col);
+                commands.append("#RosterRows", ROW_TEMPLATE_PATH);
+                String sel = "#RosterRows[" + (rowIndex++) + "]";
+                commands.set(sel + " #RowTitle.Text", (homeless ? "Sem casa: " : "Mora em outra casa: ") + col.getName());
+                commands.set(sel + " #RowDetails.Text", ColonistRecord.roleDisplayName(col.getRole()));
+                commands.set(sel + " #BtnInspect.Text", homeless ? "Alocar" : "Trazer");
+                events.addEventBinding(CustomUIEventBindingType.Activating, sel + " #BtnInspect",
+                        EventData.of("Action", homeless ? "house" : "bring").append("ColonistId", col.getId()));
+                if (rowIndex >= 12) break;
             }
         } else {
             commands.set("#RosterHeader.Text", "Prefeitura — Centro Administrativo da Colonia");

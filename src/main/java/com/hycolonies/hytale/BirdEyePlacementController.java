@@ -351,6 +351,15 @@ public final class BirdEyePlacementController {
             playerRef.sendMessage(Message.raw("[HyColonies] " + session.getValidationMessage()));
             return false;
         }
+        var hallBp = com.hycolonies.core.building.BlueprintRegistry.getInstance()
+                .getDefault(com.hycolonies.core.building.BuildingType.TOWN_HALL);
+        if (hallBp != null && plugin.getSettlementBuilder() != null
+                && plugin.getSettlementBuilder().isMostlyDeepWater(world,
+                hallBp.footprintBounds(session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(), session.getRotationSteps()),
+                session.getAnchorY())) {
+            playerRef.sendMessage(Message.raw("[HyColonies] Colocacao bloqueada: a maior parte do footprint esta em agua profunda."));
+            return false;
+        }
 
         sessions.cancel(playerRef.getUuid());
         BirdEyeWireframePreview.clear(playerRef);

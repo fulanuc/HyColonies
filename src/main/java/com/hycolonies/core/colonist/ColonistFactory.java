@@ -130,6 +130,8 @@ public final class ColonistFactory {
                 currentNatives++;
             }
         }
+        com.hycolonies.core.housing.HousingRegistry.reconcile(site);
+        com.hycolonies.core.housing.HousingRegistry.autoAssign(site);
     }
 
     public static ColonistRecord createColonist(

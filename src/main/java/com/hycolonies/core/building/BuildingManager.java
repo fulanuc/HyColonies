@@ -745,6 +745,7 @@ public final class BuildingManager {
             if (order.hasUnclearRemovals()) {
                 clearPendingRemovalsToWarehouse(site, building, order, order.getCreatedDay(), null);
             }
+            com.hycolonies.core.housing.HousingRegistry.onDemolished(site, building);
             for (ColonistRecord c : site.getColonists()) {
                 if (building.getId().equals(c.getHomeBuildingId())) {
                     c.setHomeBuildingId(null);
@@ -756,6 +757,7 @@ public final class BuildingManager {
                 }
             }
             site.removeBuilding(building.getId());
+            com.hycolonies.core.housing.HousingRegistry.autoAssign(site);
             return;
         }
 
@@ -765,9 +767,8 @@ public final class BuildingManager {
         building.setBlockedReason(null);
 
         syncColonistBuildingLevels(site, building);
-        if (building.getType().isResidential()) {
-            autoAssignHousing(site);
-        }
+        com.hycolonies.core.housing.HousingRegistry.reconcile(site);
+        com.hycolonies.core.housing.HousingRegistry.autoAssign(site);
         if (building.getType() == BuildingType.WAREHOUSE) {
             WarehouseStorageService.flushPendingStorage(site, null);
         }
@@ -915,66 +916,18 @@ public final class BuildingManager {
     // ------------------------------------------------------------------ housing & hire/fire
 
     public static ActionResult assignResident(ColonySite site, String houseId, String colonistId) {
-        Optional<ColonyBuilding> optHouse = site.findBuilding(houseId);
-        Optional<ColonistRecord> optCol = site.findColonist(colonistId);
-        if (optHouse.isEmpty() || optCol.isEmpty()) {
-            return ActionResult.fail("Casa ou colono nao encontrado.");
-        }
-        ColonyBuilding house = optHouse.get();
-        ColonistRecord col = optCol.get();
-        if (!house.getType().isResidential()) {
-            return ActionResult.fail(house.getType().getDisplayName() + " nao e uma moradia.");
-        }
-        if (house.getLevel() <= 0) {
-            return ActionResult.fail("A casa ainda nao terminou de ser construida.");
-        }
-        if (house.getResidentColonistIds().contains(col.getId())) {
-            return ActionResult.ok(col.getName() + " ja mora em " + house.getId() + ".", house, null);
-        }
-        if (house.getRemainingHousingSlots() <= 0) {
-            return ActionResult.fail("Casa lotada (capacidade: " + house.getHousingCapacity() + ").");
-        }
-        // Remove from previous house if any
-        unassignResident(site, col.getId());
-        house.addResident(col.getId());
-        col.setHomeBuildingId(house.getId());
-        col.setHousingLevel(house.getLevel());
-        return ActionResult.ok(col.getName() + " atribuido a " + house.getId() + " (Nv " + house.getLevel() + ").", house, null);
+        String msg = com.hycolonies.core.housing.HousingRegistry.assign(site, houseId, colonistId, true);
+        boolean ok = msg.contains("mudou-se") || msg.contains("ja mora");
+        ColonyBuilding house = site.findBuilding(houseId).orElse(null);
+        return ok ? ActionResult.ok(msg, house, null) : ActionResult.fail(msg);
     }
 
     public static void unassignResident(ColonySite site, String colonistId) {
-        for (ColonyBuilding b : site.getBuildings()) {
-            if (b != null) {
-                b.removeResident(colonistId);
-            }
-        }
-        site.findColonist(colonistId).ifPresent(c -> {
-            c.setHomeBuildingId(null);
-            c.setHousingLevel(0);
-        });
+        com.hycolonies.core.housing.HousingRegistry.unassign(site, colonistId, null);
     }
 
     public static int autoAssignHousing(ColonySite site) {
-        int assigned = 0;
-        for (ColonistRecord col : site.getColonists()) {
-            if (col == null) {
-                continue;
-            }
-            if (col.getHomeBuildingId() != null && site.findBuilding(col.getHomeBuildingId()).isPresent()) {
-                continue;
-            }
-            for (ColonyBuilding b : site.getBuildings()) {
-                if (b != null && b.getType().isResidential() && b.getRemainingHousingSlots() > 0) {
-                    if (b.addResident(col.getId())) {
-                        col.setHomeBuildingId(b.getId());
-                        col.setHousingLevel(b.getLevel());
-                        assigned++;
-                        break;
-                    }
-                }
-            }
-        }
-        return assigned;
+        return com.hycolonies.core.housing.HousingRegistry.autoAssign(site).size();
     }
 
     public static ActionResult hireWorker(ColonySite site, String buildingId, String colonistId) {

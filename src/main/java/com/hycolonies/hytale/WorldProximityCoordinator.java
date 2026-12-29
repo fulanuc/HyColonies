@@ -344,6 +344,14 @@ public class WorldProximityCoordinator {
                             if (fbp != null) {
                                 int fy = SettlementBuilder.resolveBuildingAnchorYOnce(world, fb);
                                 settlementBuilder.fillFoundationAndEntranceSteps(world, fb, fbp, fl, fy);
+                                settlementBuilder.clearVegetationInFootprint(world, fb, fbp, fl, fy);
+                                if (fb.getLevel() > 0 && fb.getType() != null && fb.getType().isResidential()) {
+                                    var plate = com.hycolonies.core.housing.HouseNameplateSpot.spot(fb);
+                                    if (plate != null && !plate.fromBlueprint()) {
+                                        settlementBuilder.placeSingleBlueprintBlock(world, plate.x(), plate.y(), plate.z(),
+                                                com.hycolonies.core.building.BlueprintMaterial.SIGN, plate.facing());
+                                    }
+                                }
                             }
                         }
                         WarehouseStorageService.ChestDepositSink chestSink = HytaleWarehouseChestBridge.createDepositSink(world);

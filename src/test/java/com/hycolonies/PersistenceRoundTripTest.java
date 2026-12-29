@@ -43,6 +43,11 @@ class PersistenceRoundTripTest {
         );
         coordinator.advanceDays(15);
 
+        // Loading reconciles housing (old-save migration). Compare against the migrated state.
+        for (ColonySite site : original.getSites()) {
+            com.hycolonies.core.housing.HousingRegistry.reconcile(site);
+            com.hycolonies.core.housing.HousingRegistry.autoAssignSilently(site);
+        }
         String json = ColonyPersistenceCodec.toJson(original);
         ColonyWorldRegistry fromString = ColonyPersistenceCodec.fromJson(json);
         assertEquals(original, fromString, "JSON string round-trip must preserve exact registry state");
