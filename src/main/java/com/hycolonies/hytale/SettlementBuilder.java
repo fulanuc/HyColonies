@@ -65,7 +65,10 @@ public class SettlementBuilder {
         LEAVES,
         PATH,
         PLASTER,
-        DOOR
+        DOOR,
+        BED_CRUDE, BED, TABLE, CHAIR, STOOL, SHELF, BOOKCASE, BARREL, WARDROBE,
+        BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH, MAP, RUG, CANDLE, PLANTER,
+        STAIRS_STONE, SLAB_STONE, SIGN
     }
 
     public record BlockPlacement(int dx, int dy, int dz, BlockMaterial material) {
@@ -251,7 +254,12 @@ public class SettlementBuilder {
         Map<BlockMaterial, ResolvedBlock> palette = resolvePalette();
         ChunkStore chunkStore = world.getChunkStore();
         int placed = 0;
+        java.util.Set<String> reserved = com.hycolonies.core.building.PhysicalBuilderEngine.reservedFurnitureCells(blocks);
         for (BlueprintBlock b : blocks) {
+            if (!com.hycolonies.core.building.FurnitureFootprint.isFurniture(b.material())
+                    && reserved.contains(b.dx() + "," + b.dy() + "," + b.dz())) {
+                continue;
+            }
             BlockMaterial mat = mapBlueprintMaterial(b.material());
             ResolvedBlock resolved = palette.get(mat);
             if (resolved == null) {
@@ -468,6 +476,26 @@ public class SettlementBuilder {
             case BANNER -> BlockMaterial.BANNER;
             case PLASTER -> BlockMaterial.PLASTER;
             case DOOR -> BlockMaterial.DOOR;
+            case BED_CRUDE -> BlockMaterial.BED_CRUDE;
+            case BED -> BlockMaterial.BED;
+            case TABLE -> BlockMaterial.TABLE;
+            case CHAIR -> BlockMaterial.CHAIR;
+            case STOOL -> BlockMaterial.STOOL;
+            case SHELF -> BlockMaterial.SHELF;
+            case BOOKCASE -> BlockMaterial.BOOKCASE;
+            case BARREL -> BlockMaterial.BARREL;
+            case WARDROBE -> BlockMaterial.WARDROBE;
+            case BUILDER_BENCH -> BlockMaterial.BUILDER_BENCH;
+            case WORKBENCH -> BlockMaterial.WORKBENCH;
+            case SAW_BENCH -> BlockMaterial.SAW_BENCH;
+            case FARM_BENCH -> BlockMaterial.FARM_BENCH;
+            case MAP -> BlockMaterial.MAP;
+            case RUG -> BlockMaterial.RUG;
+            case CANDLE -> BlockMaterial.CANDLE;
+            case PLANTER -> BlockMaterial.PLANTER;
+            case STAIRS_STONE -> BlockMaterial.STAIRS_STONE;
+            case SLAB_STONE -> BlockMaterial.SLAB_STONE;
+            case SIGN -> BlockMaterial.SIGN;
         };
     }
 

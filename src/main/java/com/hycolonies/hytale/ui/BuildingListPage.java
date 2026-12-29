@@ -258,7 +258,7 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
                     b.getAnchorX(), b.getAnchorZ(), occ
             ));
             int pct = com.hycolonies.core.ui.ColonyUiData.constructionPct(site, b);
-            commands.set(rowSel + " #RowIcon.Background", com.hycolonies.core.ui.ColonyUiData.fromPages(
+            commands.set(rowSel + " #RowIcon.Background", com.hycolonies.core.ui.ColonyUiData.fromUiRoot(
                     com.hycolonies.core.ui.ColonyUiData.buildingIcon(b.getType())));
             commands.set(rowSel + " #RowProgressBar.Value", (float) (pct / 100.0));
             commands.set(rowSel + " #RowProgressText.Text", com.hycolonies.core.ui.ColonyUiData.stateLabel(b) + " " + pct + "%");

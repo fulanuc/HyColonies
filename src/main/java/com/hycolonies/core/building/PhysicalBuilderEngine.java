@@ -134,6 +134,17 @@ public final class PhysicalBuilderEngine {
     private PhysicalBuilderEngine() {
     }
 
+    /** World-relative... reserved cells (relative dx,dy,dz keys) of all multi-cell furniture in the list. */
+    public static java.util.Set<String> reservedFurnitureCells(List<BlueprintBlock> blocks) {
+        java.util.Set<String> reserved = new java.util.HashSet<>();
+        for (BlueprintBlock b : blocks) {
+            for (int[] c : FurnitureFootprint.reservedCells(b)) {
+                reserved.add(c[0] + "," + c[1] + "," + c[2]);
+            }
+        }
+        return reserved;
+    }
+
     /**
      * Produces the deterministic layer-by-layer build sequence for a blueprint level:
      * {@code FRAME -> SOLID -> DECORATE}, sorted bottom-up ({@code dy} ascending), then {@code dz}, {@code dx}.
@@ -143,8 +154,15 @@ public final class PhysicalBuilderEngine {
         if (building == null || blueprint == null || level <= 0) {
             return out;
         }
-        for (BlueprintBlock b : blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored())) {
+        List<BlueprintBlock> blocks = blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored());
+        java.util.Set<String> reserved = reservedFurnitureCells(blocks);
+        for (BlueprintBlock b : blocks) {
             if (b.material() == BlueprintMaterial.AIR) {
+                continue;
+            }
+            // Extra cells of multi-cell furniture stay free: never place another block inside the piece.
+            if (!FurnitureFootprint.isFurniture(b.material())
+                    && reserved.contains(b.dx() + "," + b.dy() + "," + b.dz())) {
                 continue;
             }
             BuildStage stage = b.stage() == BuildStage.CLEAR ? BuildStage.FRAME : b.stage();

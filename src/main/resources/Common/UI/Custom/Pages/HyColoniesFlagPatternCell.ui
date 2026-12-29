@@ -1,0 +1,31 @@
+Group {
+  Anchor: (Width: 75, Height: 80);
+  LayoutMode: Top;
+
+  Button #PatBtn {
+    Anchor: (Width: 64, Height: 60);
+    LayoutMode: Middle;
+    Style: (
+      Default: (Background: #000000(0.0)),
+      Hovered: (Background: #ffffff(0.25)),
+      Pressed: (Background: #ffffff(0.4))
+    );
+
+    Group #PatColor {
+      Anchor: (Width: 60, Height: 56);
+      Background: #f2f2f2;
+      LayoutMode: Middle;
+
+      Group #PatMask {
+        Anchor: (Width: 44, Height: 44);
+        Background: "Flags/emblem_plain_32.png";
+      }
+    }
+  }
+
+  Label #PatName {
+    Text: "";
+    Anchor: (Width: 70, Height: 16);
+    Style: (FontSize: 10, TextColor: #c4d1e0, HorizontalAlignment: Center);
+  }
+}

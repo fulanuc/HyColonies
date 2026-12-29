@@ -181,6 +181,8 @@ public class FlagEditorPage extends InteractiveCustomUIPage<FlagEditorPage.FlagE
         sendUpdate(commands, events, false);
     }
 
+    public static final String PATTERN_CELL_PATH = "Pages/HyColoniesFlagPatternCell.ui";
+
     private static String button(String id, int w, int h, String bg, boolean selected) {
         return "Button #" + id + " { Anchor: (Width: " + w + ", Height: " + h + "); Style: (Default: (Background: "
                 + bg + "), Hovered: (Background: #ffffff(0.85)), Pressed: (Background: #ffffff)); } ";
@@ -206,34 +208,25 @@ public class FlagEditorPage extends InteractiveCustomUIPage<FlagEditorPage.FlagE
         }
         commands.set("#FlagTitle.Text", "Bandeira da Colonia - " + site.getName());
 
-        // Patterns: 2 rows x 8, each a swatch of the primary colour with the untinted mask on top.
-        StringBuilder sb = new StringBuilder();
+        // Patterns: 2 rows x 8. Each cell is a .ui template appended like the other lists, so texture
+        // paths are resolved relative to Pages/ (inline texture paths are not reliable in 0.8.3).
+        commands.appendInline("#PatternGrid",
+                "Group #PatRow0 { Anchor: (Height: 82); LayoutMode: Left; } "
+                        + "Group #PatRow1 { Anchor: (Height: 82); LayoutMode: Left; } ");
         EmblemPattern[] patterns = EmblemPattern.values();
-        for (int row = 0; row < 2; row++) {
-            sb.append("Group { Anchor: (Height: 82); LayoutMode: Left; ");
-            for (int col = 0; col < 8; col++) {
-                int i = row * 8 + col;
-                if (i >= patterns.length) {
-                    break;
-                }
-                EmblemPattern p = patterns[i];
-                boolean sel = p == pattern;
-                sb.append("Group { Anchor: (Width: 72, Height: 80); LayoutMode: Top; ");
-                String mask = ColonyUiData.emblemMaskFromPages(p);
-                sb.append("Button #Pat").append(i).append(" { Anchor: (Width: 64, Height: 60); Background: ")
-                        .append(primary.hex()).append("; Style: (Default: (Background: ").append(mask)
-                        .append("), Hovered: (Background: ").append(mask)
-                        .append("), Pressed: (Background: ").append(mask).append(")); } ");
-                sb.append("Label #PatName").append(i).append(" { Text: \"").append(sel ? "> " : "").append(p.getDisplayName())
-                        .append("\"; Style: (FontSize: 10, TextColor: ").append(sel ? "#f5d07a" : "#c4d1e0")
-                        .append(", HorizontalAlignment: Center); Anchor: (Width: 70, Height: 16); } } ");
-                sb.append("Group { Anchor: (Width: 3); } ");
-            }
-            sb.append("} ");
-        }
-        commands.appendInline("#PatternGrid", sb.toString());
+        int[] inRow = new int[2];
         for (int i = 0; i < patterns.length; i++) {
-            events.addEventBinding(CustomUIEventBindingType.Activating, "#Pat" + i,
+            EmblemPattern p = patterns[i];
+            boolean sel = p == pattern;
+            int row = i < 8 ? 0 : 1;
+            String rowSel = "#PatternGrid #PatRow" + row;
+            commands.append(rowSel, PATTERN_CELL_PATH);
+            String cell = rowSel + "[" + inRow[row] + "]";
+            inRow[row]++;
+            commands.set(cell + " #PatColor.Background", primary.hex());
+            commands.set(cell + " #PatMask.Background", ColonyUiData.emblemMaskFromPages(p));
+            commands.set(cell + " #PatName.Text", (sel ? "> " : "") + p.getDisplayName());
+            events.addEventBinding(CustomUIEventBindingType.Activating, cell + " #PatBtn",
                     EventData.of("Action", "pattern").append("Target", String.valueOf(i)), false);
         }
 

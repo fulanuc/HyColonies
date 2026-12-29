@@ -157,7 +157,7 @@ public class EventLogPage extends InteractiveCustomUIPage<EventLogPage.LogEventD
             commands.set(sel + " #RowText.Text", row.title());
             commands.set(sel + " #RowTime.Text", row.timestamp());
             commands.set(sel + " #RowDetail.Text", row.detail());
-            commands.set(sel + " #RowIcon.Background", com.hycolonies.core.ui.ColonyUiData.fromPages(row.icon()));
+            commands.set(sel + " #RowIcon.Background", com.hycolonies.core.ui.ColonyUiData.fromUiRoot(row.icon()));
         }
     }
 

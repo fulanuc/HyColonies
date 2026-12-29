@@ -93,6 +93,16 @@ public final class ColonyUiData {
         return "../HyColonies/" + hyColoniesRelative;
     }
 
+    /**
+     * Path for a texture assigned at runtime with {@code commands.set("...Background", path)}.
+     * Unlike a path written inside a .ui file (relative to that file's folder), a value set by command
+     * is resolved from the Custom UI root {@code Common/UI/Custom}. Using "../HyColonies/..." there
+     * points outside the root and the client draws the missing-texture red X.
+     */
+    public static String fromUiRoot(String hyColoniesRelative) {
+        return "HyColonies/" + hyColoniesRelative;
+    }
+
     // ------------------------------------------------------------------ event log
 
     /** The five filter chips of the event log page. */
@@ -462,7 +472,8 @@ public final class ColonyUiData {
 
     /** Untinted emblem mask for the flag editor, relative to Common/UI/Custom/Pages. */
     public static String emblemMaskFromPages(EmblemPattern p) {
-        return FlagAssets.uiEmblemPath(new ColonyFlag(ColonyColor.WHITE, p == null ? EmblemPattern.PLAIN : p,
+        // Runtime set: resolved from Common/UI/Custom, so include the Pages/ folder.
+        return "Pages/" + FlagAssets.uiEmblemPath(new ColonyFlag(ColonyColor.WHITE, p == null ? EmblemPattern.PLAIN : p,
                 ColonyColor.WHITE, ColonyColor.WHITE));
     }
 

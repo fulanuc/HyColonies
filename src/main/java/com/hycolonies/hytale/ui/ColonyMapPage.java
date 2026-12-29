@@ -56,7 +56,7 @@ public class ColonyMapPage extends InteractiveCustomUIPage<ColonyMapPage.PlanEve
         String rel = com.hycolonies.core.flag.FlagAssets.uiEmblemPath(flag);
         try (java.io.InputStream in = ColonyMapPage.class.getClassLoader()
                 .getResourceAsStream("Common/UI/Custom/Pages/" + rel)) {
-            return in != null ? rel : null;
+            return in != null ? "Pages/" + rel : null;
         } catch (java.io.IOException e) {
             return null;
         }

@@ -37,11 +37,39 @@ public enum BlueprintMaterial {
     /** Door block placed in a doorway (optional "DOOR:FACE" sets the facing). */
     DOOR,
     /** Colony banner slot ("BANNER" or "BANNER:FACE"); FACE is the direction the cloth faces. */
-    BANNER;
+    BANNER,
+    // Medieval interior pack (0.1.4). FACE = direction the front of the piece points.
+    BED_CRUDE,
+    BED,
+    TABLE,
+    CHAIR,
+    STOOL,
+    SHELF,
+    BOOKCASE,
+    BARREL,
+    WARDROBE,
+    BUILDER_BENCH,
+    WORKBENCH,
+    SAW_BENCH,
+    FARM_BENCH,
+    MAP,
+    RUG,
+    CANDLE,
+    PLANTER,
+    // Entrances (0.1.4)
+    /** Stone stairs, walkable; :FACE is the direction the steps descend toward. */
+    STAIRS_STONE,
+    /** Stone slab, walkable. */
+    SLAB_STONE,
+    /** Wall/standing sign; :FACE is the direction the sign faces. */
+    SIGN;
 
     public BuildStage defaultBuildStage(int dy) {
         if (this == AIR) {
             return BuildStage.CLEAR;
+        }
+        if (FurnitureFootprint.isFurniture(this)) {
+            return BuildStage.INTERIOR;
         }
         if (dy <= 0 || this == STONE_FLOOR || this == PATH || this == WOOD_LOG) {
             return BuildStage.FRAME;
@@ -56,11 +84,11 @@ public enum BlueprintMaterial {
     }
 
     public boolean isLightSource() {
-        return this == LANTERN || this == CAMPFIRE;
+        return this == LANTERN || this == CAMPFIRE || this == CANDLE;
     }
 
     public boolean isSoftDecor() {
-        return this == BANNER || this == FLOWER_BED || this == LEAVES || this == FENCE || this == PATH || this == LANTERN || this == FARMLAND;
+        return this == STAIRS_STONE || this == SLAB_STONE || this == RUG || this == BANNER || this == FLOWER_BED || this == LEAVES || this == FENCE || this == PATH || this == LANTERN || this == FARMLAND;
     }
 
     /**

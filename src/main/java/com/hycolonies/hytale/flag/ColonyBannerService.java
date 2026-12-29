@@ -71,9 +71,9 @@ public final class ColonyBannerService {
     }
 
     private static BannerSpot spot(ColonyBuilding b) {
-        FootprintBox f = b.getFootprint();
-        // Just outside the reserved footprint, centred on the south face (front).
-        return new BannerSpot(b.getId(), b.getAnchorX(), b.getAnchorY(), f.maxZ() + 2);
+        // Blueprint BANNER if present; otherwise beside the door axis, outside the front face.
+        int[] p = com.hycolonies.core.flag.ColonyBannerSpot.spot(b);
+        return new BannerSpot(b.getId(), p[0], p[1], p[2]);
     }
 
     /** Updates banners for every colony. Must run on the world thread. Returns blocks changed. */

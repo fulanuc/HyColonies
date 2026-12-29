@@ -1,0 +1,124 @@
+# HyColonies - Entradas de destaque (ART-11)
+
+Estado: rascunho pronto para aplicar. Os blueprints oficiais em `src/main/resources/Server/HyColonies/Blueprints/` **nao foram alterados** (SHA256 conferido).
+O script le os oficiais na hora de aplicar, entao pode rodar depois da correcao de telhado e empena das Prefeituras.
+
+## 1. Problema
+
+As entradas eram so uma porta de 1x2, sem moldura, sem soleira marcada e sem caminho claro. Nos prints do jogo:
+
+- `v3_21_aurelia_l2_ground.png`: o estandarte da colonia fica em pe no eixo central, bem na frente da porta da Prefeitura, e tapa parte da entrada.
+- `v3_37_campina_l4_front.png` e `v3_38_campina_l4_door_close.png`: colonos amontoados na frente e entrada dificil de ler.
+- `v3_42_armazem_fazenda_l4.png` e `v3_41_casa_l4_front_clean.png`: de longe a entrada quase nao se destaca.
+
+## 2. Referencias (so estudo, nada copiado)
+
+- **MineColonies** (medieval_oak, arquivos .nbt): casa com porta dupla e degraus/varanda na frente; armazem com escada de acesso e porta dupla emoldurada por troncos; correio com porta dupla, degraus e postes de cerca. Predios publicos tem porta mais larga, degraus e postes.
+- **Vilas do Hytale (prefabs vanilla)**: a Prefeitura do Encounter tem varanda na frente da porta, laterais de pedra e postes dos lados; portas tem 2 de altura. Casa da floresta 005 tem porta dupla lado a lado e varanda com troncos. Casas costumam ter soleira ou moldura de pedra.
+- **Capas de mods "Medieval house" da CurseForge** (Todos os Direitos Reservados, so olhar): varandas cobertas, degraus de pedra, frente com empena e arco de portao.
+
+## 3. O que o motor permite hoje
+
+`BlueprintMaterial` tem: DOOR (Furniture_Tavern_Door, aceita :FACE), PLASTER, LANTERN (Deco_Lantern), BANNER (:FACE), FLOWER_BED, FENCE, PATH, STONE_FLOOR, STONE_WALL, WOOD_LOG, WOOD_PLANK e pecas de telhado.
+Nao ha escada, laje, placa, porta dupla nem poste de lanterna proprio.
+
+Limites respeitados:
+
+- **Deteccao de porta** (`BuildingEntrances.localDoor`): a porta precisa de parede dos dois lados. Duas portas lado a lado ou um vao de 3 nao sao detectados como porta. Por isso a versao aplicavel mantem a porta de 1 de largura e faz o destaque com moldura, portico, lanternas e estandarte.
+- **Praca de spawn** (`ColonistGroundResolver.pickSpawnSpot`): fica ao sul da Prefeitura, fora do footprint. Toda decoracao nova fica dentro do footprint.
+- **Estandarte automatico** (`ColonyBannerService.spot`): fica em `(anchorX, anchorY, footprint.maxZ()+2)`, ou seja, no eixo central, 2 blocos ao sul do footprint. Nenhum blueprint tinha BANNER.
+- **Telhado**: o script nunca escreve peca de telhado e nunca troca uma celula que ja e telhado.
+- **Fazenda**: o canteiro e a celula FARMLAND no solo, com o bloco de cima livre. O script nunca mexe em FARMLAND nem em nada acima dela.
+
+## 4. Padrao por tipo e nivel
+
+| Tipo | Nv1 | Nv2 | Nv3 | Nv4 |
+|---|---|---|---|---|
+| Casa | soleira de pedra e caminho ate a borda | soleira, caminho, lanterna ao lado | portico de tronco (pilares + verga) na frente, ou na frente da varanda existente | portico, lanternas e estandarte lateral |
+| Prefeitura | soleira de pedra, caminho e uma lanterna | portico largo (vao de 3) com lanternas sob a verga e estandarte lateral | portico ou portao que ja existe, destacado, estandarte lateral | portico/portao, lanternas e estandarte lateral |
+| Armazem, Construtor, Entregador | soleira de pedra e caminho de 3 | portico ou postes com lanterna, estandarte lateral | portico largo com lanternas, estandarte lateral | portico largo, lanternas e estandarte lateral |
+| Fazenda e Lenhador | caminho ate a borda, sem mexer no canteiro | postes de tronco com lanterna no portao | soleira de pedra e caminho de 3 | postes com lanterna e estandarte lateral |
+
+Pecas do padrao:
+
+- **Soleira**: STONE_FLOOR na frente da porta.
+- **Caminho**: PATH do lado de fora da soleira ate a borda sul do footprint. Largura 1 nas casas, 3 nos predios publicos a partir do Nv3.
+- **Portico**: dois pilares (WOOD_LOG, ou STONE_WALL nos predios de pedra) com verga de WOOD_LOG em y=3. Predios publicos usam pilares a 2 blocos do eixo (vao de 3); casas usam 1 bloco (vao de 1, igual a porta). Se a linha logo na frente da porta estiver ocupada (varanda existente), o portico vai uma linha mais para o sul. Sem telhadinho, para nao mexer em telhado.
+- **Lanternas**: LANTERN no chao ao lado da porta, ou pendurada sob a verga do portico, ou em cima de poste de tronco.
+- **Estandarte do blueprint**: BANNER:S na lateral, a 2 a 4 blocos do eixo, nunca no eixo. Se o chao estiver vazio, ganha base de STONE_FLOOR. Nao e colocado ao lado de bau, caixa ou movel funcional.
+- **Limpeza**: folhagem e floreiras que tapam a frente da entrada sao tiradas.
+- **Verga acima da porta**: fica. Tirar a verga para abrir 3 de altura quebrava o enxaimel, entao isso nao e feito.
+- **Porta**: gravada como DOOR:S (virada para o sul).
+
+Casos especiais:
+
+- Prefeitura classic Nv3/Nv4 ja tem varanda coberta com postes e lanternas. Recebe so o estandarte lateral dentro da varanda.
+- Prefeitura fortified Nv3/Nv4 ja tem portao de pedra. Recebe estandarte lateral.
+- farm_orchard Nv1, lumber_camp_sawmill Nv1 e Nv2: sem fachada de entrada, ficam como estao.
+
+## 5. Paleta
+
+| Uso | Material do blueprint | Bloco vanilla |
+|---|---|---|
+| Soleira, base de pilar e de estandarte | STONE_FLOOR | piso de pedra ja usado |
+| Caminho | PATH | Soil_Pathway |
+| Pilar e verga | WOOD_LOG | tronco ja usado |
+| Pilar de pedra | STONE_WALL | pedra ja usada |
+| Lanterna | LANTERN | Deco_Lantern |
+| Estandarte | BANNER:S | Furniture_Human_Ruins_Banner |
+| Floreira | FLOWER_BED | Plant_Flower_Bushy_Yellow |
+| Porta | DOOR:S | Furniture_Tavern_Door |
+
+## 6. Versoes
+
+- **Aplicavel agora** (`entradas_draft/draft_aplicavel/`): so materiais que o enum ja aceita.
+- **Completa** (`entradas_draft/draft_completa/`): igual, mais degraus `STAIRS_STONE:N` na frente da soleira (a partir do Nv2) e placa `SIGN:S` ao lado da porta (principalmente Nv1/Nv2). Depende dos pedidos abaixo.
+- Compatibilidade com a proposta de interiores: `draft_aplicavel_sobre_interior_full/` e `draft_completa_sobre_interior_full/`.
+
+## 7. Pedidos ao Codeiro (nada de Java foi alterado)
+
+1. **Estandarte automatico fora do eixo da porta.** `ColonyBannerService.spot` usa `(anchorX, maxZ+2)`. Pedido: se o blueprint tiver BANNER, usar essa posicao; senao, colocar o estandarte ao lado, por exemplo `(anchorX+3, maxZ+2)` ou `(anchorX-3, maxZ+2)`, fora do footprint e fora do eixo da porta, respeitando a rotacao do predio.
+2. **STAIRS_STONE**: `Rock_Stone_Cobble_Stairs`, com :FACE N/E/S/W (nos rascunhos, `:N`, subindo para o predio). Precisa entrar no enum, na paleta nativa e aceitar :FACE no parser e no `RoofFacingAndToolIdsTest`. Deve contar como caminhavel.
+3. **SLAB_STONE**: `Rock_Stone_Cobble_Half` (reservado, nao usado nos rascunhos).
+4. **SIGN**: `Furniture_Village_Sign` (placa lateral) ou `Furniture_Tavern_Sign`, com :FACE S na fachada sul.
+5. **Porta dupla / porta larga**: `Furniture_Human_Ruins_Door_Large` tem 2 de largura e 4 de altura, alta demais para nossas fachadas. Alternativa: duas DOOR lado a lado. Nos dois casos `BuildingEntrances.localDoor` precisa aceitar vao de 2 como porta. Por isso a porta dupla nao esta nos rascunhos.
+
+## 8. Como aplicar
+
+Depois que a correcao de telhado e empena das Prefeituras terminar:
+
+```bash
+cd /workspace/hycolonies-renders/entradas_draft
+python3 apply_entrances.py \
+  --src /workspace/hycolonies/src/main/resources/Server/HyColonies/Blueprints \
+  --out /workspace/hycolonies-renders/entradas_draft/aplicar_agora \
+  --mode aplicavel
+cp /workspace/hycolonies-renders/entradas_draft/aplicar_agora/*.json \
+  /workspace/hycolonies/src/main/resources/Server/HyColonies/Blueprints/
+```
+
+O script recusa gravar se `--out` for a mesma pasta de `--src`. Por isso o comando acima gera primeiro numa pasta separada; depois e so copiar os JSON gerados para os oficiais. Ele le cada arquivo de `--src` na hora e so mexe na fachada de entrada e no patio da frente.
+
+Para conferir antes:
+
+```bash
+python3 apply_entrances.py --src <oficiais> --out /tmp/entradas_check --mode aplicavel
+```
+
+## 9. Testes
+
+- Copia do projeto em `/tmp/hyc-entradas` com a versao aplicavel: `./gradlew test` passou, 178 testes, 0 falhas.
+- Telhado: nenhuma celula de telhado mudou. Validador de telhados: 0 erros na versao aplicavel, mesmos 20 avisos que os oficiais ja tinham.
+- Footprint, altura maxima, tipo e variante iguais aos oficiais.
+- FARMLAND e celulas acima dela: nenhuma mudanca.
+- Deteccao de porta: nenhuma porta sul deixou de ser detectada. Em house_cottage Nv3/Nv4, house_manor Nv3/Nv4 e lumber_camp_timberyard Nv3, o ponto detectado anda 1 ou 2 blocos para o sul, para o vao do portico, ainda no mesmo eixo e virado para o sul.
+- Moveis alcancaveis: nenhum movel novo ficou sem caminho, tanto sobre os oficiais quanto sobre a proposta de interiores. Na versao completa isso vale considerando a escada como caminhavel.
+
+## 10. Imagens
+
+Em `/workspace/hycolonies-renders/v8_entradas/`:
+
+- `contact_sheet.png`: os 16 predios, antes e depois, Nv1 e Nv4.
+- `padrao_entradas.png`: quadro do padrao.
+- `prefeitura_antes_depois.png`: as 3 Prefeituras, Nv1 a Nv4.
+- `casa_antes_depois.png`: as 3 casas, Nv1 a Nv4.

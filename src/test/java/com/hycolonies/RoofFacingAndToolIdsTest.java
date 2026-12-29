@@ -80,7 +80,11 @@ class RoofFacingAndToolIdsTest {
                         // :FACE is allowed on roof pieces and on oriented props (DOOR, BANNER).
                         assertTrue(b.material().name().startsWith("ROOF")
                                         || b.material() == BlueprintMaterial.DOOR
-                                        || b.material() == BlueprintMaterial.BANNER,
+                                        || b.material() == BlueprintMaterial.BANNER
+                                        || com.hycolonies.core.building.FurnitureFootprint.isFurniture(b.material())
+                                        || b.material() == BlueprintMaterial.STAIRS_STONE
+                                        || b.material() == BlueprintMaterial.SLAB_STONE
+                                        || b.material() == BlueprintMaterial.SIGN,
                                 bp.getVariantId() + " lv" + lv + " facing on non-orientable " + b.material());
                         assertTrue(b.nativeRotationIndex() >= 0 && b.nativeRotationIndex() <= 3);
                         assertEquals(b.facing().nativeRoofRotationIndex(), b.nativeRotationIndex());

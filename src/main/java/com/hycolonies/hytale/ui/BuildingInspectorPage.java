@@ -223,7 +223,7 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
         commands.set("#FeedbackText.Text", feedback);
 
         int pct = com.hycolonies.core.ui.ColonyUiData.constructionPct(site, b);
-        commands.set("#BldIcon.Background", com.hycolonies.core.ui.ColonyUiData.fromPages(
+        commands.set("#BldIcon.Background", com.hycolonies.core.ui.ColonyUiData.fromUiRoot(
                 com.hycolonies.core.ui.ColonyUiData.buildingIcon(b.getType())));
         commands.set("#BldTypeText.Text", b.getType().getDisplayName() + " | " + com.hycolonies.core.ui.ColonyUiData.stateLabel(b));
         commands.set("#BldProgressText.Text", "Progresso da obra: " + pct + "%");

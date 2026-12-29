@@ -1,0 +1,131 @@
+package com.hycolonies.hytale;
+
+import com.hycolonies.core.ColonySite;
+import com.hycolonies.core.colonist.BedSleepPlanner;
+import com.hycolonies.core.colonist.ColonistRecord;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.MovementStates;
+import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import org.joml.Vector3d;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * At night, colonists with a bed in their finished house walk to the standing spot beside the bed
+ * and sleep there (native {@link MovementStates#sleeping}) until dawn. Colonists without a bed keep
+ * the night gathering behaviour.
+ */
+public final class BedSleepController {
+
+    private final Map<String, Set<String>> sleepingByColony = new HashMap<>();
+    private NativeColonistWalker walker;
+
+    public void setNativeWalker(NativeColonistWalker walker) {
+        this.walker = walker;
+    }
+
+    /** @return NPC uuids currently sleeping, to exclude them from the night gathering. */
+    public Set<String> tickColonyOnWorldThread(World world, ColonySite site, Set<String> busyColonistIds) {
+        Set<String> sleeping = new HashSet<>();
+        if (world == null || site == null) {
+            return sleeping;
+        }
+        if (!HytalePhysicalBuilderBridge.isWorldNightTime(world)) {
+            wakeColony(world, site);
+            return sleeping;
+        }
+        Map<String, BedSleepPlanner.BedSlot> beds = BedSleepPlanner.assign(site);
+        EntityStore entityStore = world.getEntityStore();
+        Store<EntityStore> store = entityStore.getStore();
+        for (Map.Entry<String, BedSleepPlanner.BedSlot> e : beds.entrySet()) {
+            if (busyColonistIds != null && busyColonistIds.contains(e.getKey())) {
+                continue;
+            }
+            ColonistRecord c = site.findColonist(e.getKey()).orElse(null);
+            if (c == null || c.getNpcUuid() == null || c.getNpcUuid().isBlank()) {
+                continue;
+            }
+            Ref<EntityStore> ref = resolveRef(entityStore, c.getNpcUuid());
+            if (ref == null) {
+                continue;
+            }
+            BedSleepPlanner.BedSlot bed = e.getValue();
+            boolean arrived = false;
+            if (walker != null && walker.isEnabled()) {
+                arrived = walker.walkTo(site, c.getNpcUuid(), bed.standX() + 0.5, bed.standY(), bed.standZ() + 0.5, 1.4)
+                        == NativeColonistWalker.WalkStatus.ARRIVED;
+            } else {
+                TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+                if (tc != null) {
+                    tc.setPosition(new Vector3d(bed.standX() + 0.5, bed.standY(), bed.standZ() + 0.5));
+                    arrived = true;
+                }
+            }
+            if (arrived) {
+                setSleeping(store, ref, true);
+                sleeping.add(c.getNpcUuid());
+            }
+        }
+        Set<String> prev = sleepingByColony.get(site.getId());
+        if (prev != null) {
+            for (String uuid : prev) {
+                if (!sleeping.contains(uuid)) {
+                    Ref<EntityStore> ref = resolveRef(entityStore, uuid);
+                    if (ref != null) {
+                        setSleeping(store, ref, false);
+                    }
+                }
+            }
+        }
+        sleepingByColony.put(site.getId(), sleeping);
+        return sleeping;
+    }
+
+    private void wakeColony(World world, ColonySite site) {
+        Set<String> prev = sleepingByColony.remove(site.getId());
+        if (prev == null || prev.isEmpty()) {
+            return;
+        }
+        EntityStore entityStore = world.getEntityStore();
+        Store<EntityStore> store = entityStore.getStore();
+        for (String uuid : prev) {
+            Ref<EntityStore> ref = resolveRef(entityStore, uuid);
+            if (ref != null) {
+                setSleeping(store, ref, false);
+            }
+        }
+    }
+
+    private static void setSleeping(Store<EntityStore> store, Ref<EntityStore> ref, boolean sleeping) {
+        try {
+            MovementStatesComponent msc = store.getComponent(ref, MovementStatesComponent.getComponentType());
+            if (msc != null && msc.getMovementStates() != null) {
+                MovementStates ms = new MovementStates(msc.getMovementStates());
+                ms.sleeping = sleeping;
+                if (sleeping) {
+                    ms.sitting = false;
+                }
+                msc.setMovementStates(ms);
+            }
+        } catch (RuntimeException ignored) {
+            // best effort: the colonist still stays beside the bed
+        }
+    }
+
+    private static Ref<EntityStore> resolveRef(EntityStore entityStore, String uuidStr) {
+        try {
+            Ref<EntityStore> ref = entityStore.getRefFromUUID(UUID.fromString(uuidStr));
+            return ref != null && ref.isValid() ? ref : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+}

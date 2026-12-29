@@ -8,7 +8,9 @@ public enum BuildStage {
     FRAME(1, "Estrutura"),
     SOLID(2, "Paredes"),
     DECORATE(3, "Acabamento"),
-    COMPLETE(4, "Concluido");
+    /** Interior furniture, placed after walls and roof. */
+    INTERIOR(4, "Interior"),
+    COMPLETE(5, "Concluido");
 
     private final int order;
     private final String label;
@@ -31,7 +33,8 @@ public enum BuildStage {
             case CLEAR -> FRAME;
             case FRAME -> SOLID;
             case SOLID -> DECORATE;
-            case DECORATE, COMPLETE -> COMPLETE;
+            case DECORATE -> INTERIOR;
+            case INTERIOR, COMPLETE -> COMPLETE;
         };
     }
 }

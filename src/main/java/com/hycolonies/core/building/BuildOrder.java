@@ -131,8 +131,8 @@ public class BuildOrder {
         if (completed || stage == BuildStage.COMPLETE) {
             return 1.0;
         }
-        double base = stage.getOrder() / 4.0;
-        return Math.min(0.99, base + (Math.max(0.0, Math.min(1.0, stageProgress)) / 4.0));
+        double base = stage.getOrder() / 5.0;
+        return Math.min(0.99, base + (Math.max(0.0, Math.min(1.0, stageProgress)) / 5.0));
     }
 
     public String getId() { return id; }

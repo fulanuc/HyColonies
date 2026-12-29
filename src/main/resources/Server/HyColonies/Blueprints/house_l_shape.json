@@ -52,7 +52,24 @@
     "F": "ROOF_FLAT",
     "X": "ROOF_SLATE_FLAT",
     "u": "PLASTER",
-    "d": "DOOR"
+    "d": "DOOR",
+    "i": "BED_CRUDE:S",
+    "j": "BED:S",
+    "q": "TABLE:S",
+    "H": "BARREL",
+    "y": "STOOL",
+    "Z": "MAP:S",
+    "z": "SHELF:W",
+    "0": "RUG",
+    "9": "CANDLE:S",
+    "G": "BOOKCASE:S",
+    "M": "WARDROBE:N",
+    "x": "CHAIR:W",
+    "?": "PLANTER",
+    "O": "DOOR:S",
+    "T": "STAIRS_STONE:N",
+    "V": "SIGN:S",
+    "Y": "BANNER:S"
   },
   "levels": [
     {
@@ -71,9 +88,9 @@
             ".ffffff..",
             ".fffppp..",
             ".fffppp..",
-            ".fffppp..",
-            ".........",
-            "........."
+            ".fffpfp..",
+            ".....p...",
+            ".....p..."
           ]
         },
         {
@@ -82,7 +99,7 @@
             ".........",
             ".lslsll..",
             ".s...kl..",
-            ".lhl.ll..",
+            ".lil.ll..",
             ".l.l.....",
             ".l.l.t...",
             ".lll.....",
@@ -149,10 +166,10 @@
             ".fwwwwwf.",
             ".fwwwwwf.",
             ".fwwffff.",
-            ".fwwfpp..",
+            ".fwwffp..",
             ".fwwfpp..",
             ".ffffppp.",
-            "........."
+            ".....p..."
           ]
         },
         {
@@ -160,11 +177,11 @@
           "rows": [
             ".........",
             ".lsssssl.",
-            ".s..w.ks.",
-            ".sh....s.",
-            ".s..ldll.",
-            ".s.ns..e.",
-            ".sc.s..b.",
+            ".s....ks.",
+            ".sj...Hs.",
+            ".sq.lOll.",
+            ".s..s.t..",
+            ".s.ysT...",
             ".lsslnns.",
             "........."
           ]
@@ -177,7 +194,7 @@
             ".l.....n.",
             ".l.....l.",
             ".u..l.ll.",
-            ".l..n....",
+            ".l..n.V..",
             ".l..l....",
             ".unll..t.",
             "........."
@@ -230,21 +247,21 @@
             "fwwwffff.",
             "fwwwfff..",
             "fwwwfff.p",
-            "fffff.ffp",
-            "........."
+            "fffffpffp",
+            ".....p..."
           ]
         },
         {
           "y": 1,
           "rows": [
             "lssssssl.",
-            "s..w..ks.",
-            "sh....csb",
+            "s..q..ks.",
+            "sj...0zsb",
             "s......s.",
-            "s...ldll.",
-            "s...sb.e.",
-            "sc.ns.cb.",
-            "lsssle.s.",
+            "s...lOll.",
+            "s.0ts.t..",
+            "sH.ysTc.Y",
+            "lsssl..s.",
             "..b......"
           ]
         },
@@ -253,10 +270,10 @@
           "rows": [
             "lsllllll.",
             "l......l.",
-            "l......v.",
+            "l..Z...v.",
             "l......l.",
             "l...l.ll.",
-            "l...v....",
+            "l...v.V..",
             "l...l....",
             "llvll..t.",
             "........."
@@ -339,21 +356,21 @@
             "fwwwffff.",
             "fwwwffff.",
             "fwwwfffff",
-            "fffff..ff"
+            "fffffp.ff"
           ]
         },
         {
           "y": 1,
           "rows": [
             "lsssssssl",
-            "s..w...cs",
-            "sh.....ks",
-            "s.....c.s",
-            "s...ldlsl",
-            "sb..sb..e",
-            "s..ns.c.e",
-            "sc..s.t.n",
-            "lsssleens"
+            "s..q...Gs",
+            "sj...0.ks",
+            "s.....M.s",
+            "s...lOlsl",
+            "s?0.s.tte",
+            "s..xsTc.e",
+            "sH..s.t.n",
+            "lsssl..ns"
           ]
         },
         {
@@ -361,10 +378,10 @@
           "rows": [
             "llsllllll",
             "l.......l",
-            "l.......v",
+            "l..Z9...v",
             "l.......l",
             "l...l.lll",
-            "l...v....",
+            "l...v.V..",
             "l...l....",
             "l...l....",
             "llvll...l"

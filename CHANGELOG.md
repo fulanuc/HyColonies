@@ -9,6 +9,30 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.4-alpha] - 2026-12-29
+
+Fechada em 29/12/2026 às 12:01 (horário de Brasília). `./gradlew clean test jar`: 183 testes, 0 falhas. JAR `hycolonies-0.1.4-alpha.jar`: 1.315.040 bytes, SHA256 `c58cb0e47bde4928d0607d438d90ddd7e3953b9123ae81f01fe0a8e7d8c0ab21`. Inclui os Blueprints finais do Arteiro (telhado e empena, interiores da draft_full, entradas com STAIRS_STONE, SIGN e BANNER lateral).
+
+### Corrigido
+- `/hyc flag` desconectava o cliente ("Failed to parse or resolve document for Custom UI AppendInline command. Selector: #PatternGrid"). A grade de padrões era montada inline com `Background` de primeiro nível no Button e caminho de textura sem aspas. Agora cada padrão é uma célula do modelo `Pages/HyColoniesFlagPatternCell.ui`, adicionada com Append como as outras listas, e a cor e a máscara são definidas com `set`.
+- Ícones das telas Prédios e Registro de eventos apareciam como X vermelho, e o mesmo valia para o ícone do inspetor de prédio e para as máscaras de emblema definidas em tempo de execução. Um caminho definido por `set` é resolvido a partir de `Common/UI/Custom`, não da pasta `Pages/`. Novo `ColonyUiData.fromUiRoot` gera `HyColonies/Icons/...`, e as máscaras passam a usar `Pages/Flags/...`.
+- `UiInlineAndTexturePathTest` (4 testes) confere os documentos inline gerados em Java (sem `Background` de primeiro nível em Button, sem textura sem aspas) e os caminhos usados em `set`.
+
+### Adicionado
+- Móveis do pack de interiores: BED_CRUDE, BED, TABLE, CHAIR, STOOL, SHELF, BOOKCASE, BARREL, WARDROBE, BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH, MAP, RUG, CANDLE e PLANTER, com ids vanilla 0.8.3 e alternativas.
+- `:FACE` (N, E, S, W) aceito nesses móveis.
+- Células extras dos móveis maiores que 1 bloco (e a célula acima dos móveis de altura 2) ficam reservadas: o construtor não coloca nada nelas, e `FurnitureFootprint.findOverlaps` acusa sobreposição.
+- Nova etapa de obra INTERIOR, depois de DECORATE, para os móveis.
+- RUG é pisável e não conta como parede na detecção de portas.
+- Sono: à noite, o colono com cama (BED ou BED_CRUDE) na casa terminada vai até o lado do pé da cama e dorme até o amanhecer; quem não tem cama segue a reunião noturna.
+- `InteriorFurnitureTest` (9 testes) e `docs/art/INTERIOR_MATERIALS_SPEC.md` com o formato para as plantas.
+- Entradas: STAIRS_STONE (`Rock_Stone_Cobble_Stairs`, com :FACE), SLAB_STONE (`Rock_Stone_Cobble_Half`) e SIGN (`Furniture_Village_Sign`, alternativa `Furniture_Tavern_Sign`, com :FACE). Escada e laje são caminháveis e não contam como parede.
+- Porta dupla: duas aberturas lado a lado com parede fora do par contam como uma entrada só em `BuildingEntrances.localDoor`.
+- `EntranceMaterialsTest` (6 testes): ids e :FACE das entradas, escada e laje caminháveis, porta simples, porta dupla e estandarte fora do eixo da porta, inclusive com o prédio girado.
+
+### Alterado
+- Estandarte automático: usa a célula BANNER da planta quando existe; senão fica 2 blocos fora da frente e 3 ao lado do eixo da porta, respeitando a rotação e pulando células ocupadas ou reservadas. Antes ficava em (anchorX, maxZ+2), na frente da porta.
+
 ## [0.1.3-alpha] - 2026-12-29
 
 ### Adicionado

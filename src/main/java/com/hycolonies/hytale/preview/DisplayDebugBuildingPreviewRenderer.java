@@ -408,6 +408,13 @@ public final class DisplayDebugBuildingPreviewRenderer implements BuildingPrevie
             case BANNER -> COLOR_ACCENT;
             case PLASTER -> COLOR_PLASTER;
             case DOOR -> COLOR_WOOD;
+            case BED_CRUDE, BED, TABLE, CHAIR, STOOL, SHELF, BOOKCASE, BARREL, WARDROBE,
+                 BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH -> COLOR_WOOD;
+            case MAP, RUG -> COLOR_ACCENT;
+            case CANDLE -> COLOR_LANTERN;
+            case PLANTER -> COLOR_FLOWER;
+            case STAIRS_STONE, SLAB_STONE -> COLOR_STONE;
+            case SIGN -> COLOR_WOOD;
         };
     }
 }

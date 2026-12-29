@@ -102,6 +102,29 @@ public final class NativeBlockPalette {
         // Banner prop. The logistics id stays the vanilla hanging banner; at placement time
         // SettlementBuilder swaps in the colony's pre-tinted HyColonies_Colony_Banner state when that
         // custom block is loaded, and keeps this vanilla banner otherwise.
+        // Medieval interior pack (0.1.4). Primary ids and alternatives from docs/art/MEDIEVAL_INTERIOR_PACK.md;
+        // every primary id exists in vanilla 0.8.3.
+        put("BED_CRUDE", "Furniture_Crude_Bed", "Furniture_Kweebec_Bed", "Furniture_Kweebec_Bed");
+        put("BED", "Furniture_Village_Bed", "Furniture_Tavern_Bed", "Furniture_Tavern_Bed");
+        put("TABLE", "Furniture_Village_Table", "Furniture_Tavern_Table", "Furniture_Tavern_Table");
+        put("CHAIR", "Furniture_Village_Chair", "Furniture_Tavern_Chair", "Furniture_Tavern_Chair");
+        put("STOOL", "Furniture_Village_Stool", "Furniture_Crude_Stool", "Furniture_Crude_Stool");
+        put("SHELF", "Furniture_Village_Shelf_Full", "Furniture_Tavern_Shelf", "Furniture_Tavern_Shelf");
+        put("BOOKCASE", "Furniture_Village_Bookcase", "Furniture_Bookshelf_Single", "Furniture_Bookshelf_Single");
+        put("BARREL", "Furniture_Tavern_Barrel", "Furniture_Ancient_Barrel", "Furniture_Ancient_Barrel");
+        put("WARDROBE", "Furniture_Village_Wardrobe", "Furniture_Tavern_Wardrobe", "Furniture_Tavern_Wardrobe");
+        put("BUILDER_BENCH", "Bench_Builders", "Bench_WorkBench", "Bench_WorkBench");
+        put("WORKBENCH", "Bench_WorkBench", "Bench_Builders", "Bench_Builders");
+        put("SAW_BENCH", "Bench_Lumbermill", "Bench_WorkBench", "Bench_WorkBench");
+        put("FARM_BENCH", "Bench_Farming", "Bench_WorkBench", "Bench_WorkBench");
+        put("MAP", "Deco_Map", "Deco_Book_Pile_Small", "Deco_Book_Pile_Small");
+        put("RUG", "Plant_Moss_Rug_Red", "Plant_Moss_Rug_Green", "Plant_Moss_Rug_Green");
+        put("CANDLE", "Furniture_Tavern_Candle", "Furniture_Crude_Candle", "Furniture_Crude_Candle");
+        put("PLANTER", "Furniture_Village_Planter", "Furniture_Village_Pot", "Furniture_Village_Pot");
+        // Entrances (0.1.4)
+        put("STAIRS_STONE", "Rock_Stone_Cobble_Stairs", "Rock_Stone_Cobble", "Rock_Stone_Brick_Stairs", "Rock_Stone_Cobble");
+        put("SLAB_STONE", "Rock_Stone_Cobble_Half", "Rock_Stone_Cobble", "Rock_Stone_Brick_Half", "Rock_Stone_Cobble");
+        put("SIGN", "Furniture_Village_Sign", "Furniture_Tavern_Sign", "Furniture_Tavern_Sign");
         put(BANNER, "Furniture_Human_Ruins_Banner", "Wood_Oak_Trunk", "Furniture_Outlander_Banner", "Wood_Oak_Trunk");
 
         // Ids used by earlier HyColonies builds (never existed in vanilla, or were the wrong block).

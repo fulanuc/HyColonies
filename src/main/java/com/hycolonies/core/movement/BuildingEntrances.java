@@ -70,8 +70,23 @@ public final class BuildingEntrances {
             // door: wall neighbours on two opposite sides (gap in a wall line)
             boolean gapX = walls.contains(key(dx - 1, dz)) && walls.contains(key(dx + 1, dz));
             boolean gapZ = walls.contains(key(dx, dz - 1)) && walls.contains(key(dx, dz + 1));
-            if (!gapX && !gapZ) {
+            // Double door: two openings side by side, walls just outside the pair.
+            boolean dblX = !gapX && (
+                    (!walls.contains(key(dx + 1, dz)) && floor.contains(key(dx + 1, dz))
+                            && walls.contains(key(dx - 1, dz)) && walls.contains(key(dx + 2, dz)))
+                    || (!walls.contains(key(dx - 1, dz)) && floor.contains(key(dx - 1, dz))
+                            && walls.contains(key(dx + 1, dz)) && walls.contains(key(dx - 2, dz))));
+            boolean dblZ = !gapZ && (
+                    (!walls.contains(key(dx, dz + 1)) && floor.contains(key(dx, dz + 1))
+                            && walls.contains(key(dx, dz - 1)) && walls.contains(key(dx, dz + 2)))
+                    || (!walls.contains(key(dx, dz - 1)) && floor.contains(key(dx, dz - 1))
+                            && walls.contains(key(dx, dz + 1)) && walls.contains(key(dx, dz - 2))));
+            if (!gapX && !gapZ && !dblX && !dblZ) {
                 continue;
+            }
+            if (!gapX && !gapZ) {
+                gapX = dblX;
+                gapZ = dblZ && !dblX;
             }
             int outDx = 0;
             int outDz = 0;

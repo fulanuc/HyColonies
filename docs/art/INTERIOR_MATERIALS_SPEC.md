@@ -1,0 +1,79 @@
+# HyColonies 0.1.4 — formato dos móveis de interior para as plantas
+
+Para o Arteiro. O código da 0.1.4 aceita os 17 materiais novos. Blueprints/ não foi editado pelo Codeiro.
+
+## 1. Materiais e ids
+
+| Material | Char sugerido (draft_full) | Id vanilla usado | Alternativa se o principal faltar | Tamanho com FACE S |
+|---|---|---|---|---|
+| BED_CRUDE | i | Furniture_Crude_Bed | Furniture_Kweebec_Bed | 1x2: (0,0) e (0,-1) |
+| BED | j | Furniture_Village_Bed | Furniture_Tavern_Bed | 1x2: (0,0) e (0,-1) |
+| TABLE | q | Furniture_Village_Table | Furniture_Tavern_Table | 2x2: (0,0), (1,0), (0,1), (1,1) |
+| CHAIR | x | Furniture_Village_Chair | Furniture_Tavern_Chair | 1x1 |
+| STOOL | y | Furniture_Village_Stool | Furniture_Crude_Stool | 1x1 |
+| SHELF | z | Furniture_Village_Shelf_Full | Furniture_Tavern_Shelf | 1x1 |
+| BOOKCASE | G | Furniture_Village_Bookcase | Furniture_Bookshelf_Single | 1x1, altura 2 |
+| BARREL | H | Furniture_Tavern_Barrel | Furniture_Ancient_Barrel | 1x1 |
+| WARDROBE | M | Furniture_Village_Wardrobe | Furniture_Tavern_Wardrobe | 2x1: (0,0) e (-1,0), altura 2 |
+| BUILDER_BENCH | O | Bench_Builders | Bench_WorkBench | 2x1: (0,0) e (-1,0), altura 2 |
+| WORKBENCH | T | Bench_WorkBench | Bench_Builders | 2x1: (0,0) e (-1,0) |
+| SAW_BENCH | V | Bench_Lumbermill | Bench_WorkBench | 2x1: (0,0) e (-1,0) |
+| FARM_BENCH | Y | Bench_Farming | Bench_WorkBench | 2x1: (0,0) e (-1,0), altura 2 |
+| MAP | Z | Deco_Map | Deco_Book_Pile_Small | 1x1, sobre a mesa (y+1) |
+| RUG | 0 | Plant_Moss_Rug_Red | Plant_Moss_Rug_Green | 1x1, pisável |
+| CANDLE | 9 | Furniture_Tavern_Candle | Furniture_Crude_Candle | 1x1, sobre mesa |
+| PLANTER | ? | Furniture_Village_Planter | Furniture_Village_Pot | 1x1 |
+
+Todos os ids principais existem em vanilla_block_ids_0.8.3.txt. A alternativa só entra se o principal não estiver carregado no jogo.
+
+Os chars são só sugestão: cada arquivo define a própria paleta, e o mesmo char pode significar coisas diferentes em arquivos diferentes (no draft_full, `i` é BED, CHAIR, SAW_BENCH ou SHELF conforme o arquivo). O que vale é o valor da paleta.
+
+## 2. FACE
+
+- Sintaxe: `MATERIAL:FACE`, FACE = N, E, S ou W (também NORTH/EAST/SOUTH/WEST), sem diferenciar maiúsculas na face. O nome do material diferencia maiúsculas.
+- Sem sufixo = S.
+- FACE é a direção para onde a frente do móvel aponta.
+- A rotação e o espelhamento do prédio giram o FACE e as células reservadas junto.
+- Giro do footprint a partir de FACE S: E leva (dx,dz) para (dz,-dx); N leva para (-dx,-dz); W leva para (-dz,dx). É a mesma regra do furniture.py.
+
+## 3. Células reservadas
+
+- Não existe marcador novo. Escreva só a célula âncora do móvel; as células extras ficam `.` (AIR).
+- O construtor não coloca nada nas células reservadas, mesmo que a planta tenha um bloco ali.
+- A validação acusa sobreposição quando uma célula reservada contém outro bloco.
+- Altura 2 (BOOKCASE, WARDROBE, BUILDER_BENCH, FARM_BENCH): a célula acima da âncora e acima de cada célula extra também é reservada.
+- MAP e CANDLE ficam sobre a mesa, então vão na camada y+1 da mesa.
+
+## 4. Regras novas
+
+- Os móveis entram na etapa INTERIOR, depois de FRAME, SOLID e DECORATE (paredes e telhado).
+- RUG é pisável: não conta como parede na detecção de portas.
+- Cama: à noite, o colono cuja casa terminada tem BED ou BED_CRUDE vai até o lado do pé da cama e dorme ali até o amanhecer. Uma cama por colono; quem não tem cama segue a reunião noturna.
+- Atenção no draft_full atual: duas células reservadas estão ocupadas.
+  - lumber_camp_sawmill.json Nv4: SAW_BENCH:E em (8,1,2), célula extra (8,3) com WOOD_LOG.
+  - lumber_camp_timberyard.json Nv4: SAW_BENCH:N em (2,1,3), célula extra (3,3) com RUG.
+  O teste shippedBlueprintsHaveNoFurnitureOverlap falha se esses arquivos forem aplicados assim.
+
+## 5. Entradas (0.1.4)
+
+| Material | Id vanilla | Alternativa | :FACE | Regra |
+|---|---|---|---|---|
+| STAIRS_STONE | Rock_Stone_Cobble_Stairs | Rock_Stone_Brick_Stairs | sim, N/E/S/W | caminhável; não conta como parede na detecção de portas. Nos rascunhos, STAIRS_STONE:N sobe para o prédio |
+| SLAB_STONE | Rock_Stone_Cobble_Half | Rock_Stone_Brick_Half | aceito, opcional | caminhável; não conta como parede |
+| SIGN | Furniture_Village_Sign | Furniture_Tavern_Sign | sim, N/E/S/W | placa ao lado da porta; SIGN:S na fachada sul |
+| BANNER | Furniture_Human_Ruins_Banner | Furniture_Outlander_Banner | sim | se a planta tiver BANNER, o estandarte da colônia usa essa célula |
+
+Chars: livres por arquivo, como nos móveis. Sugestão: escada, laje e placa com chars ainda não usados naquele arquivo.
+
+### Estandarte automático
+
+- Se o blueprint do nível atual tiver BANNER, o estandarte fica nessa célula, já com rotação e espelhamento.
+- Se não tiver, fica 2 blocos fora da face da frente, 3 blocos ao lado do eixo da porta (lado + primeiro, depois lado -). A frente é a direção para fora da porta detectada, então acompanha a rotação.
+- Candidatos que caem em bloco da planta ou em célula reservada de móvel são pulados; tenta então 4 blocos ao lado.
+- Não fica mais em (anchorX, maxZ+2), no eixo da porta.
+
+### Porta dupla
+
+- Duas aberturas lado a lado, com parede logo fora do par, contam como uma entrada só.
+- O ponto de entrada é uma das duas células, a escolhida pela mesma preferência de antes (face sul primeiro), e o lado de fora é a célula logo além dela.
+- Porta simples continua igual.
