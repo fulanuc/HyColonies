@@ -9,6 +9,17 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.15-alpha] - 2026-12-29
+
+### Adicionado
+- Segunda rodada de fachadas do Arteiro: 16 diagramas com enxaimel em PLASTER e WOOD_LOG, telhado Redwood, WINDOW_TAVERN, floreiras, pilares e cascalho.
+
+### Corrigido
+- Vigas horizontais em pé: os diagramas da fachada gravam WOOD_LOG e WOOD_BEAM sem `:X`/`:Z`, e a rotação padrão é vertical (índice 0). O runtime já aplicava 5/4 quando o eixo vinha no diagrama. Agora, sem eixo explícito, um tronco ou viga numa fileira reta deita no eixo da fileira (5 em X, 4 em Z). Cantos e postes isolados continuam verticais.
+- `RoofFacingAndToolIdsTest` compara eixo e TOP com a rotação própria desses materiais, e aceita `:FACE` em WINDOW_TAVERN, BEAM_GOLDENWOOD, RUNIC_TEAL_HALF e STAIRS_RUNIC_TEAL.
+- Telhado Redwood íngreme: `ROOF_REDWOOD_STEEP` ocupa a célula de cima, como os outros telhados íngremes. Sem isso, a célula extra era tratada como obstáculo na melhoria e o teste da Prefeitura clássica falhava.
+- Sem-casa na fogueira: ao chegar, o estado `Sit` não é mais trocado por `Idle` no mesmo tick, e a pose `Sit` entra no slot Status, além do flag `sitting` e do emote. Se a animação não existir, continua o sentar anterior.
+
 ## [0.1.14-alpha] - 2026-12-29
 
 ### Corrigido

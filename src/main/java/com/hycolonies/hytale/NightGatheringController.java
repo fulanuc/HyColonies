@@ -119,7 +119,9 @@ public class NightGatheringController {
 
             if (nativeEnabled()) {
                 nativeWalker.ensureColonistRole(ref);
-                nativeWalker.setRoleState(colonist.getNpcUuid(), "Idle");
+                if (dist > 1.2) {
+                    nativeWalker.setRoleState(colonist.getNpcUuid(), "Idle");
+                }
                 dawnReturnByColony.computeIfAbsent(site.getId(), k -> new HashMap<>())
                         .putIfAbsent(colonist.getNpcUuid(), new double[]{pos.x, pos.y, pos.z});
                 returningNpcUuids.remove(colonist.getNpcUuid());
@@ -253,6 +255,14 @@ public class NightGatheringController {
             AnimationUtils.playAnimation(ref, AnimationSlot.Emote, sitAnim, store);
         } catch (RuntimeException ignored) {
             // Best-effort emote animation
+        }
+        // Player-model colonists ignore the sitting flag the same way sleeping ignored the sleep flag.
+        // Status "Sit" is the pose the model set already uses for a seated body; standing stays the fallback
+        // if the animation is missing.
+        try {
+            AnimationUtils.playAnimation(ref, AnimationSlot.Status, "Sit", store);
+        } catch (RuntimeException ignored) {
+            // Model without a Sit set keeps the sitting flag and the emote.
         }
     }
 

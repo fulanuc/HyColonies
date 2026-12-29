@@ -23,7 +23,8 @@ public final class RoofPieceFootprint {
     }
 
     public static boolean isSteep(BlueprintMaterial m) {
-        return m == BlueprintMaterial.ROOF_STEEP || m == BlueprintMaterial.ROOF_SLATE_STEEP;
+        return m == BlueprintMaterial.ROOF_STEEP || m == BlueprintMaterial.ROOF_SLATE_STEEP
+                || m == BlueprintMaterial.ROOF_REDWOOD_STEEP;
     }
 
     public static boolean isShallow(BlueprintMaterial m) {

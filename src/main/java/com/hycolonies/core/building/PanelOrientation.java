@@ -26,7 +26,8 @@ public final class PanelOrientation {
     }
 
     public static boolean isPanel(BlueprintMaterial m) {
-        return m == BlueprintMaterial.GLASS || m == BlueprintMaterial.DOOR || m == BlueprintMaterial.SIGN;
+        return m == BlueprintMaterial.GLASS || m == BlueprintMaterial.DOOR || m == BlueprintMaterial.SIGN
+                || m == BlueprintMaterial.WINDOW_TAVERN;
     }
 
     public static boolean isWallShelf(BlueprintMaterial m) {
@@ -55,6 +56,11 @@ public final class PanelOrientation {
         }
         List<BlueprintBlock> out = new ArrayList<>(blocks.size());
         for (BlueprintBlock b : blocks) {
+            if (b.facing() == null && isHorizontalTimber(b.material())) {
+                BlockFacing axis = timberAxis(at, b);
+                out.add(axis == null ? b : new BlueprintBlock(b.dx(), b.dy(), b.dz(), b.material(), b.stage(), axis));
+                continue;
+            }
             if (b.facing() != null || !(isPanel(b.material()) || isWallShelf(b.material()))) {
                 out.add(b);
                 continue;
@@ -65,6 +71,33 @@ public final class PanelOrientation {
             out.add(f == null ? b : new BlueprintBlock(b.dx(), b.dy(), b.dz(), b.material(), b.stage(), f));
         }
         return out;
+    }
+
+    static boolean isHorizontalTimber(BlueprintMaterial m) {
+        return m == BlueprintMaterial.WOOD_LOG || m == BlueprintMaterial.WOOD_BEAM
+                || m == BlueprintMaterial.BEAM_GOLDENWOOD;
+    }
+
+    private static boolean timber(Map<Long, BlueprintMaterial> at, int x, int y, int z) {
+        BlueprintMaterial m = at.get(key(x, y, z));
+        return m != null && isHorizontalTimber(m);
+    }
+
+    /**
+     * Facade belts are written as plain WOOD_LOG/WOOD_BEAM. A straight run has timber
+     * neighbours on exactly one horizontal axis, so lay that piece along the run.
+     * Corners (both axes) and isolated posts stay vertical.
+     */
+    static BlockFacing timberAxis(Map<Long, BlueprintMaterial> at, BlueprintBlock b) {
+        int x = b.dx();
+        int y = b.dy();
+        int z = b.dz();
+        boolean alongX = timber(at, x - 1, y, z) || timber(at, x + 1, y, z);
+        boolean alongZ = timber(at, x, y, z - 1) || timber(at, x, y, z + 1);
+        if (alongX == alongZ) {
+            return null;
+        }
+        return alongX ? BlockFacing.AXIS_X : BlockFacing.AXIS_Z;
     }
 
     private static boolean solid(Map<Long, BlueprintMaterial> at, int x, int y, int z) {

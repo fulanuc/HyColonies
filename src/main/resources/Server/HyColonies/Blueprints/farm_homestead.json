@@ -80,7 +80,14 @@
     "(": "VINE_WALL:S",
     ")": "VINE_WALL:W",
     "-": "WOOD_BRANCH:W",
-    "_": "WOOD_BRANCH:E"
+    "_": "WOOD_BRANCH:E",
+    "+": "GRAVEL",
+    ",": "GRAVEL_MOSSY",
+    "/": "FLOWER_RED",
+    ":": "WINDOW_TAVERN",
+    ";": "FLOWER_YELLOW",
+    "<": "STAIRS_WOOD:W_INV",
+    "=": "STAIRS_WOOD:E_INV"
   },
   "levels": [
     {
@@ -188,11 +195,11 @@
             "..fwwwwwf..",
             "..fffffff..",
             "..gggfggg..",
-            "..gggpggg..",
-            "..gggpggg..",
-            "..gggpggg..",
+            "..ggg+ggg..",
+            "..ggg+ggg..",
+            "..ggg+ggg..",
             ".....p.....",
-            ".....p....."
+            ".....+....."
           ]
         },
         {
@@ -202,7 +209,7 @@
             ".Zl@sssslZ.",
             "..@Vy..ksb.",
             ".Zs....Hs..",
-            "..l#lxlsl..",
+            "..l##x#sl..",
             ".nhh...k.n.",
             ".n.......n.",
             ".n.......n.",
@@ -215,10 +222,10 @@
           "y": 2,
           "rows": [
             "..!....!...",
-            "..l$$$$$l..",
-            "..$.....v..",
-            "..$.....l..",
-            "..l$l.l$l..",
+            "..luuulul..",
+            "..u.....v..",
+            "..u.....u..",
+            "..luu.uul..",
             "...........",
             "...........",
             "...........",
@@ -277,12 +284,12 @@
             ".fwwwwwwwf.",
             ".fwwwwwwwf.",
             ".fffffffff.",
-            ".gpppppppg.",
+            ".g+,+p,ppg.",
+            ".gggg+gggg.",
+            ".gggg,gggg.",
             ".ggggpgggg.",
             ".ggggpgggg.",
-            ".ggggpgggg.",
-            ".ggggpgggg.",
-            "....ppp...."
+            "....p++...."
           ]
         },
         {
@@ -290,7 +297,7 @@
           "rows": [
             "...%.Z%.%!.",
             ".l@ss@sssl.",
-            "Zs.YHz...@b",
+            "Zs.YHz...@/",
             ".@y...q..s9",
             "nls#...ssln",
             "nhhc...hk^n",
@@ -305,10 +312,10 @@
           "y": 2,
           "rows": [
             ".........!.",
-            ".lllllllll.",
-            ".l.......v.",
-            ".l.......l9",
-            ".lll...lll.",
+            ".luluuluul.",
+            ".u.......:.",
+            ".u.......u9",
+            ".luu...uul.",
             ".h.......^.",
             "...........",
             "...........",
@@ -321,10 +328,10 @@
           "y": 3,
           "rows": [
             ".........!.",
-            ".l$$$v$$$l.",
-            ".$.......l.",
-            ".$.......l9",
-            ".l$$...$$l.",
+            ".lulu:luul.",
+            ".u.......u.",
+            ".u.......u9",
+            ".luu...uul.",
             "...........",
             "...........",
             "...........",
@@ -367,19 +374,19 @@
             ".fwwwwwwwf.",
             ".fwwwwwwwf.",
             ".fffffffff.",
-            ".ppppppppp.",
-            ".ggggpgggg.",
-            ".ggggpgggg.",
-            ".ggggpgggg.",
-            ".ggggpgggg.",
-            "....pppf..."
+            ".p+pp+,+++.",
+            ".gggg,gggg.",
+            ".gggg,gggg.",
+            ".gggg,gggg.",
+            ".gggg,gggg.",
+            "....+,pf..."
           ]
         },
         {
           "y": 1,
           "rows": [
             "%l@ss#@@@l*",
-            "Z@..i(b.T@%",
+            "Z@..i(;.T@%",
             ")s....Y.k#b",
             "&@b..0..H@9",
             "nlss...@sln",
@@ -394,11 +401,11 @@
         {
           "y": 2,
           "rows": [
-            ".lllllllll.",
-            ".l...(...l.",
-            ")l.......v.",
-            ".l.......l9",
-            ".lvl...lvl.",
+            ".luluuluul.",
+            ".u...(...u.",
+            ")u.......:.",
+            ".u.......u9",
+            ".l:u...u:l.",
             ".ch.....h..",
             "...........",
             "...........",
@@ -410,11 +417,11 @@
         {
           "y": 3,
           "rows": [
-            "-lllllllll_",
-            ".l...(...l.",
-            ".$.......l.",
-            ".l.......l9",
-            ".lll...lll.",
+            "-lululluul_",
+            ".u...(...u.",
+            ".u.......u.",
+            ".u.......u9",
+            "<luu...uul=",
             "...........",
             "...........",
             "...........",

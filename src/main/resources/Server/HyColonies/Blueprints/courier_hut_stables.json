@@ -66,7 +66,11 @@
     "T": "FERN",
     "V": "WOOD_BRANCH:W",
     "Y": "WOOD_BRANCH:E",
-    "Z": "VINE_HANG"
+    "Z": "VINE_HANG",
+    "0": "GRAVEL",
+    "9": "GRAVEL_MOSSY",
+    "!": "WINDOW_TAVERN",
+    "#": "FLOWER_YELLOW"
   },
   "levels": [
     {
@@ -163,10 +167,10 @@
             ".fwwwwwf.",
             ".fwwwwwf.",
             ".fffffff.",
-            ".ppppppp.",
-            ".ppppppp.",
-            ".ppfffppf",
-            "...ppp..."
+            ".000p90p.",
+            ".000ppp0.",
+            ".00fff0pf",
+            "...000..."
           ]
         },
         {
@@ -179,7 +183,7 @@
             ".s..s..sM",
             ".n.....n.",
             ".nh...cn.",
-            ".nll.llnd",
+            ".nsl.lsnd",
             "........."
           ]
         },
@@ -187,10 +191,10 @@
           "y": 2,
           "rows": [
             ".y.......",
-            ".lOOOOOl.",
-            ".Oh....v.",
-            ".O.....l.",
-            ".O..O..OM",
+            ".luluuul.",
+            ".uh....v.",
+            ".l.....l.",
+            ".u..u..uM",
             ".........",
             ".........",
             "..lt.tl..",
@@ -237,15 +241,15 @@
         {
           "y": 0,
           "rows": [
-            "ppppppppp",
-            "pfffffffp",
+            "p0p99p00p",
+            "0fffffffp",
             "pfwwwwwfp",
             "pfwwwwwfp",
-            "pfffffffp",
-            "ppppppppp",
-            "ppppppppp",
-            "pppfffppp",
-            "ppppppppp"
+            "9fffffff9",
+            "pp9900ppp",
+            "00p0p0ppp",
+            "pp9fff0p9",
+            "pp9090p00"
           ]
         },
         {
@@ -266,10 +270,10 @@
           "y": 2,
           "rows": [
             ".........",
-            ".lllllll.",
-            ".lh...xv.",
+            ".luluuul.",
+            ".uh...x!.",
             ".l.....l.",
-            ".O..O..O.",
+            ".u..u..u.",
             ".........",
             ".h....l..",
             "..l......",
@@ -280,10 +284,10 @@
           "y": 3,
           "rows": [
             ".........",
-            ".lOOvOOl.",
-            ".Ox...xl.",
-            ".O.....O.",
-            ".O..O..O.",
+            ".lul!uul.",
+            ".ux...xu.",
+            ".l.....l.",
+            ".u..u..u.",
             ".........",
             "......t..",
             "..t......",
@@ -317,14 +321,14 @@
           "y": 0,
           "rows": [
             "pfffffffp",
-            "pfffffffp",
+            "9fffffff0",
+            "9fwwwwwf0",
             "pfwwwwwfp",
-            "pfwwwwwfp",
             "pfffffffp",
-            "ppppppppp",
-            "ppppppppp",
-            "pppfffppp",
-            "ppppppppp"
+            "9p99pp0pp",
+            "00pp099p0",
+            "09pfff0pp",
+            "pp0900p0p"
           ]
         },
         {
@@ -332,7 +336,7 @@
           "rows": [
             "elsGssqle",
             ".Ghhxkkq.",
-            ".GM...csb",
+            ".GM...cs#",
             ".Gz.c.Hs.",
             "ns..s..qn",
             "n......kn",
@@ -344,11 +348,11 @@
         {
           "y": 2,
           "rows": [
-            ".lllllll.",
-            ".lh.x..l.",
-            ".lM....v.",
+            ".luluuul.",
+            ".uh.x..u.",
+            ".uM....!.",
             ".l.....l.",
-            ".O..O..O.",
+            ".u..u..u.",
             ".........",
             ".h.....c.",
             "..l...l..",
@@ -358,11 +362,11 @@
         {
           "y": 3,
           "rows": [
-            ".lllllll.",
-            ".l..x..l.",
-            ".OM....l.",
+            ".luluuul.",
+            ".u..x..u.",
+            ".uM....u.",
             ".l.....l.",
-            ".l..l..l.",
+            ".u..l..u.",
             ".........",
             ".........",
             "..t...t..",

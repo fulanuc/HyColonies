@@ -73,7 +73,15 @@
     "@": "FERN",
     "#": "PLASTER_TIMBER",
     "$": "WOOD_BEAM",
-    "%": "GRASS_TALL"
+    "%": "GRASS_TALL",
+    "&": "GRAVEL_MOSSY",
+    "(": "GRAVEL",
+    ")": "PILLAR_STONE_BASE",
+    "*": "PILLAR_STONE_MIDDLE",
+    "+": "FLOWER_YELLOW",
+    ",": "WINDOW_TAVERN",
+    "-": "FLOWER_RED",
+    "/": "STAIRS_STONE:W_INV"
   },
   "levels": [
     {
@@ -155,22 +163,22 @@
             ".fffffff.",
             ".fwwwwwf.",
             ".fffffff.",
-            ".pppfppp.",
-            ".pppppppf",
-            ".ppppppp.",
-            ".ppppppp.",
-            "..f.p.f.."
+            ".&(pf(&(.",
+            ".pp((pp&f",
+            ".(pppp&p.",
+            ".&((pppp.",
+            "..f.&.f.."
           ]
         },
         {
           "y": 1,
           "rows": [
             "...V.V...",
-            "VlllYlll.",
-            ".l.O..zl.",
-            "Vlllilll.",
+            "VlssYYM).",
+            ".M.O..zY.",
+            "VlMMissl.",
             ".nn...nn.",
-            ".nl...snq",
+            ".ns...snq",
             ".ns...Mn.",
             ".nl...ln.",
             "..c...k.."
@@ -180,9 +188,9 @@
           "y": 2,
           "rows": [
             ".........",
-            ".lllllll.",
-            "Zl.....l9",
-            ".lll.lll.",
+            ".*sYssY*.",
+            "ZM.....s9",
+            ".*sY.YY*.",
             ".........",
             "..l...o..",
             ".........",
@@ -231,25 +239,25 @@
         {
           "y": 0,
           "rows": [
-            "ppppppppp",
-            "pfffffffp",
+            "p(p&p(((p",
+            "(fffffff(",
+            "(fwwwwwfp",
             "pfwwwwwfp",
-            "pfwwwwwfp",
-            "pfwfffwfp",
-            "pfffffffp",
-            "pfffffffp",
-            "pfffffffp",
-            "ppppppppp"
+            "pfwfffwf&",
+            "(fffffff(",
+            "pfffffff(",
+            "pfffffff(",
+            "&ppp(&p(("
           ]
         },
         {
           "y": 1,
           "rows": [
             ".........",
-            ".lMsMssl.",
-            ".s.Ox!zMb",
+            ".)MsMss).",
+            ".s.Ox!zM+",
             ".sc...ys.",
-            ".lM...Ylq",
+            ".)M...Ylq",
             "n.k...c@n",
             "nll...lln",
             "nll...lln",
@@ -260,12 +268,12 @@
           "y": 2,
           "rows": [
             ".........",
-            ".lllllll.",
-            ".l...!.v.",
-            ".l.....l.",
-            ".ll...ll.",
+            ".*MYYss*.",
+            ".s...!.,.",
+            ".s.....s.",
+            ".*Y...sl.",
             ".......!.",
-            ".ll...oc.",
+            ".Ms...oc.",
             "......t..",
             "t.......t"
           ]
@@ -274,10 +282,10 @@
           "y": 3,
           "rows": [
             ".........",
-            ".lllllll.",
-            ".l...!.l.",
-            ".l.....l.",
-            ".l#...#l.",
+            ".*uluuu*.",
+            ".u...!.u.",
+            ".u.....u.",
+            ".*u...ul.",
             ".......!.",
             "..t......",
             ".........",
@@ -291,7 +299,7 @@
             ".........",
             ".........",
             ".QQQQQQQ.",
-            ".###v###.",
+            ".###,###.",
             ".......!.",
             ".........",
             ".........",
@@ -316,10 +324,10 @@
             "ffwwwwwff",
             "ffwfffwff",
             "fffffffff",
+            "pfffffff(",
             "pfffffffp",
-            "pfffffffp",
-            "pfffffffp",
-            "pfffffffp"
+            "(fffffffp",
+            "pfffffff&"
           ]
         },
         {
@@ -327,11 +335,11 @@
           "rows": [
             "$lMMMsYl@",
             "xs.OH!zs%",
-            "%sc..0ysb",
+            "%sc..0ys-",
             "VlM...Mlq",
-            "nkk....ln",
+            "nkk....Mn",
             "nGc.....n",
-            "nll...lln",
+            "nll...)ln",
             "nll...lln",
             "snn...nnY"
           ]
@@ -340,12 +348,12 @@
           "y": 2,
           "rows": [
             "$lYssssl9",
-            ".s...!.l.",
-            ".Y.....v.",
-            ".ls...sl.",
-            ".......l.",
+            ".s...!.s.",
+            ".Y.....,.",
+            ".*s...sl.",
+            ".......s.",
             ".G.......",
-            ".ll...ol.",
+            ".sM...ol.",
             "......t..",
             "t.......t"
           ]
@@ -353,11 +361,11 @@
         {
           "y": 3,
           "rows": [
-            "$lllllll9",
-            ".l...!.l.",
-            ".l.....l.",
-            ".ll...ll.",
-            ".......#.",
+            "$luluuul9",
+            ".u...!.u.",
+            ".u.....u.",
+            ".*u...uu.",
+            ".......u.",
             ".G.......",
             ".lt......",
             ".........",
@@ -385,7 +393,7 @@
             ".........",
             ".........",
             ".........",
-            "....c..#.",
+            "....c./u.",
             ".........",
             ".........",
             ".........",
@@ -399,7 +407,7 @@
             ".........",
             ".........",
             ".........",
-            "....####.",
+            "....uulu.",
             ".........",
             ".........",
             ".........",

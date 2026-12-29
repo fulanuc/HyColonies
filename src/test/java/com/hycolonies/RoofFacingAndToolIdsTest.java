@@ -94,11 +94,23 @@ class RoofFacingAndToolIdsTest {
                                         || b.material() == BlueprintMaterial.WOOD_BEAM
                                         || b.material() == BlueprintMaterial.WOOD_BRANCH
                                         || b.material() == BlueprintMaterial.WOOD_HALF
-                                        || b.material() == BlueprintMaterial.VINE_WALL,
+                                        || b.material() == BlueprintMaterial.VINE_WALL
+                                        || b.material() == BlueprintMaterial.WINDOW_TAVERN
+                                        || b.material() == BlueprintMaterial.BEAM_GOLDENWOOD
+                                        || b.material() == BlueprintMaterial.RUNIC_TEAL_HALF
+                                        || b.material() == BlueprintMaterial.STAIRS_RUNIC_TEAL,
                                 bp.getVariantId() + " lv" + lv + " facing on non-orientable " + b.material());
                         assertTrue(b.nativeRotationIndex() >= 0 && b.nativeRotationIndex() <= 11);
-                        if (b.material() == BlueprintMaterial.STAIRS_STONE || b.material() == BlueprintMaterial.STAIRS_WOOD) {
+                        if (b.material() == BlueprintMaterial.STAIRS_STONE || b.material() == BlueprintMaterial.STAIRS_WOOD
+                                || b.material() == BlueprintMaterial.STAIRS_RUNIC_TEAL) {
                             assertEquals(b.facing().nativeStairRotationIndex(), b.nativeRotationIndex());
+                        } else if (b.material() == BlueprintMaterial.WOOD_LOG || b.material() == BlueprintMaterial.WOOD_BEAM
+                                || b.material() == BlueprintMaterial.BEAM_GOLDENWOOD) {
+                            int expected = b.facing() == BlockFacing.AXIS_X ? 5
+                                    : b.facing() == BlockFacing.AXIS_Z ? 4 : 0;
+                            assertEquals(expected, b.nativeRotationIndex());
+                        } else if (b.material() == BlueprintMaterial.WOOD_HALF || b.material() == BlueprintMaterial.RUNIC_TEAL_HALF) {
+                            assertEquals(b.facing() == BlockFacing.TOP ? 8 : 0, b.nativeRotationIndex());
                         } else {
                             assertEquals(b.facing().nativeRoofRotationIndex(), b.nativeRotationIndex());
                         }
