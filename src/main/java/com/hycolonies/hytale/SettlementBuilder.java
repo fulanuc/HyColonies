@@ -37,6 +37,14 @@ import java.util.Map;
  */
 public class SettlementBuilder {
 
+    private com.hycolonies.core.ColonyWorldRegistry colonyRegistry;
+    private final java.util.Set<String> embankmentColumns = new java.util.HashSet<>();
+
+    public void setColonyRegistry(com.hycolonies.core.ColonyWorldRegistry registry) {
+        this.colonyRegistry = registry;
+    }
+
+
     public enum BlockMaterial {
         AIR,
         STONE_FLOOR,
@@ -408,7 +416,7 @@ public class SettlementBuilder {
         return low.contains("hycolonies") || low.contains("banner") || low.startsWith("plant_moss_rug");
     }
 
-    private java.util.Set<String> blueprintSolidCells(ColonyBuilding building, BuildingBlueprint blueprint, int level, int baseY) {
+    public static java.util.Set<String> blueprintSolidCells(ColonyBuilding building, BuildingBlueprint blueprint, int level, int baseY) {
         java.util.Set<String> solid = new java.util.HashSet<>();
         List<BlueprintBlock> blocks = com.hycolonies.core.building.PanelOrientation.orient(blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored()));
         for (BlueprintBlock b : blocks) {
@@ -419,10 +427,12 @@ public class SettlementBuilder {
             int by = baseY + b.dy();
             int bz = building.getAnchorZ() + b.dz();
             solid.add(bx + "," + by + "," + bz);
-            if (com.hycolonies.core.building.FurnitureFootprint.isFurniture(b.material())) {
-                for (int[] c : com.hycolonies.core.building.FurnitureFootprint.occupiedOffsets(b.material(), b.facing())) {
-                    solid.add((bx + c[0]) + "," + (by + c[1]) + "," + (bz + c[2]));
-                }
+            // Furniture occupancy (the cell above a bed, beside a lantern) is not a blueprint block.
+            // Marking those cells solid left the old roof in place after an upgrade or debugbuild.
+            // Only the placed block and the filler cell of a multi-cell roof piece stay.
+            int[] filler = com.hycolonies.core.building.RoofPieceFootprint.fillerCell(b);
+            if (filler != null) {
+                solid.add((building.getAnchorX() + filler[0]) + "," + (baseY + filler[1]) + "," + (building.getAnchorZ() + filler[2]));
             }
         }
         return solid;
@@ -659,8 +669,209 @@ public class SettlementBuilder {
                 }
             }
         }
+        placed += buildEmbankment(world, building, baseY);
         placed += buildEntranceSteps(world, chunkStore, palette, building, blueprint, level, baseY);
         return placed;
+    }
+
+
+    /**
+     * Embankment around the footprint after the stone foundation.
+     * Rings 1..margin are filled up to the floor (baseY) with dirt, capped by the neighbouring biome surface.
+     * Then the top drops toward natural ground. Free of material cost.
+     */
+    int buildEmbankment(World world, ColonyBuilding building, int baseY) {
+        if (world == null || building == null) {
+            return 0;
+        }
+        ChunkStore chunkStore = world.getChunkStore();
+        FootprintBox box = building.getFootprint();
+        String surface = sampleBiomeSurface(chunkStore, box, baseY);
+        boolean tight = outerRingsBlocked(world, building, box, baseY);
+        int margin = com.hycolonies.core.building.TerrainFillPlan.chooseMargin(tight);
+        int step = com.hycolonies.core.building.TerrainFillPlan.chooseStep(tight);
+        int placed = 0;
+        String prefix = building.getId() + ":";
+        embankmentColumns.removeIf(k -> k.startsWith(prefix));
+        for (int ring = 1; ring <= com.hycolonies.core.building.TerrainFillPlan.MAX_RINGS; ring++) {
+            int target = com.hycolonies.core.building.TerrainFillPlan.targetTop(baseY, ring, margin, step);
+            boolean any = false;
+            for (int z = box.minZ() - ring; z <= box.maxZ() + ring; z++) {
+                for (int x = box.minX() - ring; x <= box.maxX() + ring; x++) {
+                    if (com.hycolonies.core.building.TerrainFillPlan.ringOf(box, x, z) != ring) {
+                        continue;
+                    }
+                    if (blockedForEmbankment(world, building, x, z, baseY, target)) {
+                        continue;
+                    }
+                    int naturalTop = naturalTop(chunkStore, x, z, baseY);
+                    if (naturalTop != Integer.MIN_VALUE && naturalTop >= target) {
+                        continue;
+                    }
+                    int from = naturalTop == Integer.MIN_VALUE ? target - com.hycolonies.core.building.TerrainFillPlan.MAX_DEPTH + 1 : naturalTop + 1;
+                    if (target - from > com.hycolonies.core.building.TerrainFillPlan.MAX_DEPTH) {
+                        from = target - com.hycolonies.core.building.TerrainFillPlan.MAX_DEPTH + 1;
+                    }
+                    boolean wrote = false;
+                    for (int y = from; y <= target; y++) {
+                        String id = readBlockId(chunkStore, x, y, z);
+                        if (!isOpenForFoundation(id) && !com.hycolonies.core.building.VegetationClearing.isPlantOrLeaves(id)) {
+                            continue;
+                        }
+                        if (hasFluid(world, x, y, z)) {
+                            clearFluid(chunkStore, x, y, z);
+                        }
+                        String placeId = y == target ? surface : "Soil_Dirt";
+                        if (placeBlockId(chunkStore, placeId, x, y, z)) {
+                            placed++;
+                            wrote = true;
+                        }
+                    }
+                    if (wrote) {
+                        any = true;
+                        embankmentColumns.add(prefix + x + "," + z + "," + target);
+                    }
+                }
+            }
+            if (!any && ring > margin) {
+                break;
+            }
+        }
+        return placed;
+    }
+
+    private boolean outerRingsBlocked(World world, ColonyBuilding building, FootprintBox box, int baseY) {
+        int blocked = 0;
+        int total = 0;
+        for (int ring = 2; ring <= 3; ring++) {
+            for (int z = box.minZ() - ring; z <= box.maxZ() + ring; z++) {
+                for (int x = box.minX() - ring; x <= box.maxX() + ring; x++) {
+                    if (com.hycolonies.core.building.TerrainFillPlan.ringOf(box, x, z) != ring) {
+                        continue;
+                    }
+                    total++;
+                    if (blockedForEmbankment(world, building, x, z, baseY, baseY)) {
+                        blocked++;
+                    }
+                }
+            }
+        }
+        return total > 0 && blocked * 3 >= total;
+    }
+
+    private boolean blockedForEmbankment(World world, ColonyBuilding building, int x, int z, int baseY, int target) {
+        if (insideOtherBuilding(building, x, z)) {
+            return true;
+        }
+        // Deep water: fluid at the target and at least one block below.
+        if (com.hycolonies.core.building.TerrainFillPlan.isDeepWater(hasFluid(world, x, target, z), hasFluid(world, x, target - 1, z))) {
+            return true;
+        }
+        ChunkStore chunkStore = world.getChunkStore();
+        for (int y = target; y >= target - 1; y--) {
+            String id = readBlockId(chunkStore, x, y, z);
+            if (isPlayerBuilt(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean insideOtherBuilding(ColonyBuilding self, int x, int z) {
+        if (colonyRegistry == null) {
+            return false;
+        }
+        for (ColonySite site : colonyRegistry.getSites()) {
+            if (site == null) {
+                continue;
+            }
+            for (ColonyBuilding b : site.getBuildings()) {
+                if (b == null || b == self || (self.getId() != null && self.getId().equals(b.getId()))) {
+                    continue;
+                }
+                if (b.getFootprint().containsXZ(x, z)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isPlayerBuilt(String id) {
+        if (id == null || isOpenForFoundation(id)) {
+            return false;
+        }
+        String low = id.toLowerCase(java.util.Locale.ROOT);
+        if (low.startsWith("soil_") || low.startsWith("rock_") || low.startsWith("sand_") || low.contains("grass")
+                || low.startsWith("plant_") || low.contains("snow") || low.contains("gravel")) {
+            return false;
+        }
+        return true;
+    }
+
+    private int naturalTop(ChunkStore chunkStore, int x, int z, int baseY) {
+        for (int y = baseY + 2; y >= baseY - com.hycolonies.core.building.TerrainFillPlan.MAX_DEPTH; y--) {
+            String id = readBlockId(chunkStore, x, y, z);
+            if (!isOpenForFoundation(id) && !com.hycolonies.core.building.VegetationClearing.isVegetation(id)
+                    && !com.hycolonies.core.building.VegetationClearing.isPlantOrLeaves(id)) {
+                return y;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    private String sampleBiomeSurface(ChunkStore chunkStore, FootprintBox box, int baseY) {
+        int ring = com.hycolonies.core.building.TerrainFillPlan.MAX_RINGS + 1;
+        for (int z = box.minZ() - ring; z <= box.maxZ() + ring; z++) {
+            for (int x = box.minX() - ring; x <= box.maxX() + ring; x++) {
+                if (com.hycolonies.core.building.TerrainFillPlan.ringOf(box, x, z) != ring) {
+                    continue;
+                }
+                int top = naturalTop(chunkStore, x, z, baseY);
+                if (top == Integer.MIN_VALUE) {
+                    continue;
+                }
+                String id = readBlockId(chunkStore, x, top, z);
+                if (id != null && !isOpenForFoundation(id) && !isPlayerBuilt(id)) {
+                    return com.hycolonies.core.building.TerrainFillPlan.surfaceBlock(id);
+                }
+            }
+        }
+        return com.hycolonies.core.building.TerrainFillPlan.surfaceBlock(null);
+    }
+
+    private boolean placeBlockId(ChunkStore chunkStore, String id, int x, int y, int z) {
+        try {
+            BlockTypeAssetMap<String, BlockType> assetMap = BlockType.getAssetMap();
+            if (assetMap == null || id == null) {
+                return false;
+            }
+            int index = assetMap.getIndex(id);
+            BlockType type = assetMap.getAsset(id);
+            if (index < 0 || type == null) {
+                return false;
+            }
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+            if (sectionRef == null || !sectionRef.isValid()) {
+                return false;
+            }
+            return BlockOperations.setBlock(chunkStore, sectionRef, x, y, z, index, type, 0, 0, 0);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private boolean embankmentSupports(ColonyBuilding building, int x, int z, int stepY) {
+        String prefix = building.getId() + ":" + x + "," + z + ",";
+        for (String k : embankmentColumns) {
+            if (k.startsWith(prefix)) {
+                int top = Integer.parseInt(k.substring(prefix.length()));
+                if (top >= stepY) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private int buildEntranceSteps(World world, ChunkStore chunkStore, Map<BlockMaterial, ResolvedBlock> palette,
@@ -699,6 +910,9 @@ public class SettlementBuilder {
             int stepY = st.y();
             int x = doorX + ox * step;
             int z = doorZ + oz * step;
+            if (!com.hycolonies.core.building.TerrainFillPlan.needsEntranceStep(embankmentSupports(building, x, z, stepY))) {
+                continue;
+            }
             int groundTop = ground[step - 1];
             if (isOpenForFoundation(readBlockId(chunkStore, x, stepY, z))) {
                 if (placeResolved(chunkStore, palette, BlockMaterial.STAIRS_STONE, x, stepY, z, rotation)) {

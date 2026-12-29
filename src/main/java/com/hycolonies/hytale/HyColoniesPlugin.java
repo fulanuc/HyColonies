@@ -90,6 +90,7 @@ public class HyColoniesPlugin extends JavaPlugin {
         );
         this.coordinator.getGrowthGovernor().setSettings(config.toNpcGrowthSettings());
         this.settlementBuilder = new SettlementBuilder();
+        this.settlementBuilder.setColonyRegistry(registry);
         this.npcRemovalQueue = new NpcRemovalQueue();
         this.entityManager = new ColonyEntityManager(npcRemovalQueue);
         getEntityStoreRegistry().registerSystem(new NpcRemovalTickSystem(npcRemovalQueue));

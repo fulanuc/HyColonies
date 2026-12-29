@@ -9,6 +9,20 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.10-alpha] - 2026-12-29
+
+`./gradlew test jar --max-workers=1`: 198 testes, 0 falhas. JAR `hycolonies-0.1.10-alpha.jar`: 1.371.204 bytes, SHA256 `418638e85cd009f0826d0f188b6aff85eeef5510169dd00f19314053013c9895`. Instalada no Odyssey em 29/12/2026 às 15:22 (horário de Brasília), com backup da 0.1.9 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.9-alpha-pre-0.1.10-20261229-152244.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.10-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.
+
+### Adicionado
+- Aterro em volta da fundação, em barranco. Depois da fundação de pedra, os anéis 1 a 3 em volta do footprint são preenchidos até o piso (y0) com `Soil_Dirt`, e o topo recebe o bloco de superfície do terreno natural vizinho. Dos anéis seguintes, o topo desce 1 bloco por anel até encontrar o terreno, no máximo 12 anéis. Se pelo menos um terço dos anéis 2 e 3 estiver bloqueado, a margem cai para 1 e a rampa desce 2 blocos por anel.
+- O aterro não entra em água funda (fluido no topo e logo abaixo), nem no footprint de outro prédio da colônia, nem substitui bloco construído pelo jogador. Água rasa da margem é drenada e aterrada.
+- Os degraus automáticos da porta só são colocados onde o aterro não alcança a altura do degrau.
+- Vale no construtor físico, na mesma etapa da fundação, no debugbuild (inclusive prédio já construído) e no upgrade. O aterro não cobra material.
+- A limpeza de vegetação continua só dentro do footprint. No aterro, a vegetação por cima da coluna pode ser removida para colocar a terra.
+
+### Corrigido
+- Sobra de telhado antigo dentro do volume novo: no debugbuild e no upgrade, a limpeza marcava como ocupadas as células extras dos móveis (em cima da cama e ao lado dela). Um bloco de palha do telhado velho nessas células não era removido, como na ribeira-house-3 no Nv4. Agora só ficam os blocos da planta nova e a célula de preenchimento das peças de telhado de várias células. Célula do volume novo sem bloco na planta nova vira ar, inclusive acima das camas e atrás das lanternas. Blocos do jogador fora do footprint não são tocados.
+
 ## [0.1.9-alpha] - 2026-12-29
 
 Fechada em 29/12/2026. `./gradlew clean test jar --max-workers=1`: 191 testes, 0 falhas. JAR `hycolonies-0.1.9-alpha.jar`: 1.366.798 bytes, SHA256 `90c02255567e4149f99d9ed46f3fec3aa8e9d30bd4c1db151af9b4db4a7df49c`. Inclui a poda da suíte de testes feita depois da 0.1.8 e as escadas internas `STAIRS_WOOD` das plantas do Arteiro (cottage, l_shape e manor, níveis 3 e 4). Instalada no Odyssey em 29/12/2026 às 15:09 (horário de Brasília), com backup da 0.1.8 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.8-alpha-pre-0.1.9-20261229-150909.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.9-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.
