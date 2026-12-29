@@ -103,4 +103,50 @@ public final class BedSleepPlanner {
     public static Optional<BedSlot> bedFor(ColonySite site, String colonistId) {
         return Optional.ofNullable(assign(site).get(colonistId));
     }
+
+    /**
+     * Residents of a finished house who did not get a bed: they sleep inside their own house
+     * (anchor cell, one above the floor), never at the Town Hall gathering.
+     */
+    public static Map<String, BedSlot> homelessInOwnHouse(ColonySite site, Map<String, BedSlot> withBed) {
+        Map<String, BedSlot> out = new LinkedHashMap<>();
+        if (site == null) {
+            return out;
+        }
+        for (ColonyBuilding house : site.getBuildings()) {
+            if (house == null || !house.getType().isResidential() || house.getLevel() <= 0) {
+                continue;
+            }
+            List<String> residents = new ArrayList<>(house.getResidentColonistIds());
+            for (ColonistRecord c : site.getColonists()) {
+                if (c != null && house.getId().equals(c.getHomeBuildingId()) && !residents.contains(c.getId())) {
+                    residents.add(c.getId());
+                }
+            }
+            int slot = 0;
+            for (String id : residents) {
+                if (withBed != null && withBed.containsKey(id)) {
+                    continue;
+                }
+                if (out.containsKey(id) || site.findColonist(id).isEmpty()) {
+                    continue;
+                }
+                int dx = (slot % 3) - 1;
+                int dz = (slot / 3) % 3 - 1;
+                slot++;
+                out.put(id, new BedSlot(house.getId(),
+                        house.getAnchorX() + dx, house.getAnchorY() + 1, house.getAnchorZ() + dz,
+                        house.getAnchorX() + dx, house.getAnchorY() + 1, house.getAnchorZ() + dz));
+            }
+        }
+        return out;
+    }
+
+    /** Every colonist who lives in a finished house (bed or not). */
+    public static Set<String> housedColonists(ColonySite site) {
+        Set<String> out = new HashSet<>();
+        out.addAll(assign(site).keySet());
+        out.addAll(homelessInOwnHouse(site, assign(site)).keySet());
+        return out;
+    }
 }

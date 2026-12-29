@@ -40,7 +40,7 @@ public class ColonyWorldRegistry {
         this.currentDay = 0L;
     }
 
-    public void ensureInitialized() {
+    public synchronized void ensureInitialized() {
         if (sites == null) {
             sites = new LinkedHashMap<>();
         }
@@ -65,28 +65,28 @@ public class ColonyWorldRegistry {
         }
     }
 
-    public long getWorldSeed() {
+    public synchronized long getWorldSeed() {
         return worldSeed;
     }
 
-    public void setWorldSeed(long worldSeed) {
+    public synchronized void setWorldSeed(long worldSeed) {
         this.worldSeed = worldSeed;
     }
 
     /** Real-world epoch millis of the last save (0 = unknown / legacy save). */
-    public long getLastSavedEpochMillis() {
+    public synchronized long getLastSavedEpochMillis() {
         return lastSavedEpochMillis;
     }
 
-    public void setLastSavedEpochMillis(long lastSavedEpochMillis) {
+    public synchronized void setLastSavedEpochMillis(long lastSavedEpochMillis) {
         this.lastSavedEpochMillis = Math.max(0L, lastSavedEpochMillis);
     }
 
-    public long getCurrentDay() {
+    public synchronized long getCurrentDay() {
         return currentDay;
     }
 
-    public void setCurrentDay(long currentDay) {
+    public synchronized void setCurrentDay(long currentDay) {
         this.currentDay = Math.max(0L, currentDay);
     }
 
@@ -106,7 +106,7 @@ public class ColonyWorldRegistry {
         return values[DeterministicRandom.boundedInt(hash, values.length)];
     }
 
-    public ColonySite registerAbandonedRuin(
+    public synchronized ColonySite registerAbandonedRuin(
             String id,
             String name,
             int x,
@@ -118,7 +118,7 @@ public class ColonyWorldRegistry {
                 pickSpecializationDeterministically(worldSeed, x, z));
     }
 
-    public ColonySite registerAbandonedRuin(
+    public synchronized ColonySite registerAbandonedRuin(
             String id,
             String name,
             int x,
@@ -143,7 +143,7 @@ public class ColonyWorldRegistry {
         return site;
     }
 
-    public ColonySite registerNativeVillage(
+    public synchronized ColonySite registerNativeVillage(
             String id,
             String name,
             int x,
@@ -166,7 +166,7 @@ public class ColonyWorldRegistry {
         return site;
     }
 
-    public ColonySite registerPlayerColony(
+    public synchronized ColonySite registerPlayerColony(
             String id,
             String name,
             int x,
@@ -189,7 +189,7 @@ public class ColonyWorldRegistry {
         return site;
     }
 
-    public Optional<ColonistRecord> findColonistById(String colonistId) {
+    public synchronized Optional<ColonistRecord> findColonistById(String colonistId) {
         ensureInitialized();
         if (colonistId == null || colonistId.isBlank()) {
             return Optional.empty();
@@ -203,7 +203,7 @@ public class ColonyWorldRegistry {
         return Optional.empty();
     }
 
-    public Optional<ColonySite> findSiteForColonist(String colonistId) {
+    public synchronized Optional<ColonySite> findSiteForColonist(String colonistId) {
         ensureInitialized();
         if (colonistId == null || colonistId.isBlank()) {
             return Optional.empty();
@@ -216,7 +216,7 @@ public class ColonyWorldRegistry {
         return Optional.empty();
     }
 
-    public Optional<ColonySite> findSite(String id) {
+    public synchronized Optional<ColonySite> findSite(String id) {
         ensureInitialized();
         if (id == null) {
             return Optional.empty();
@@ -233,31 +233,32 @@ public class ColonyWorldRegistry {
         return Optional.empty();
     }
 
-    public Collection<ColonySite> getSites() {
+    public synchronized Collection<ColonySite> getSites() {
         ensureInitialized();
-        return Collections.unmodifiableCollection(sites.values());
+        // Snapshot: callers iterate outside the registry lock while other threads add sites.
+        return new ArrayList<>(sites.values());
     }
 
-    public Map<String, ColonySite> getSiteMap() {
+    public synchronized Map<String, ColonySite> getSiteMap() {
         ensureInitialized();
-        return Collections.unmodifiableMap(sites);
+        return Collections.unmodifiableMap(new LinkedHashMap<>(sites));
     }
 
-    public List<CaravanRecord> getCaravans() {
+    public synchronized List<CaravanRecord> getCaravans() {
         ensureInitialized();
         return caravans;
     }
 
-    public String allocateCaravanId() {
+    public synchronized String allocateCaravanId() {
         return "caravan-" + (nextCaravanSequence++);
     }
 
-    public List<ThreatEventRecord> getRecentThreats() {
+    public synchronized List<ThreatEventRecord> getRecentThreats() {
         ensureInitialized();
-        return recentThreats;
+        return new ArrayList<>(recentThreats);
     }
 
-    public void recordThreat(ThreatEventRecord event) {
+    public synchronized void recordThreat(ThreatEventRecord event) {
         ensureInitialized();
         recentThreats.add(event);
         if (recentThreats.size() > MAX_THREAT_HISTORY) {
@@ -265,22 +266,22 @@ public class ColonyWorldRegistry {
         }
     }
 
-    public DiplomacyManager getDiplomacy() {
+    public synchronized DiplomacyManager getDiplomacy() {
         ensureInitialized();
         return diplomacy;
     }
 
-    public long countByStage(ColonyStage stage) {
+    public synchronized long countByStage(ColonyStage stage) {
         ensureInitialized();
         return sites.values().stream().filter(s -> s.getStage() == stage).count();
     }
 
-    public long countReviving() {
+    public synchronized long countReviving() {
         ensureInitialized();
         return sites.values().stream().filter(s -> s.getStage().isReviving()).count();
     }
 
-    public String generateSlugId(String name) {
+    public synchronized String generateSlugId(String name) {
         ensureInitialized();
         String baseSlug = name.toLowerCase()
                 .replaceAll("[^a-z0-9]+", "-")
@@ -297,7 +298,7 @@ public class ColonyWorldRegistry {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public synchronized boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ColonyWorldRegistry that)) return false;
         ensureInitialized();
@@ -312,7 +313,7 @@ public class ColonyWorldRegistry {
     }
 
     @Override
-    public int hashCode() {
+    public synchronized int hashCode() {
         ensureInitialized();
         return Objects.hash(worldSeed, currentDay, sites, caravans, recentThreats, diplomacy, nextCaravanSequence);
     }

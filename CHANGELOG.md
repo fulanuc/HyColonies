@@ -9,6 +9,17 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.6-alpha] - 2026-12-29
+
+Fechada em 29/12/2026. `./gradlew clean test jar`: 191 testes, 0 falhas. JAR `hycolonies-0.1.6-alpha.jar`: 1.324.174 bytes, SHA256 `55d3caeaf012284ed34130963541864f697556792aa0dd7eff24c3c4ea477376`. Inclui os Blueprints finais do Arteiro (15 camas livres). Instalada no Odyssey em 29/12/2026 às 13:06 (horário de Brasília), com backup da 0.1.5 em `hycolonies-0.1.5-alpha-pre-0.1.6-20261229-130600.jar`. Teste offline: o servidor subiu com a 0.1.6, `Setup complete` e `Enabled plugin HyColonies:HyColonies`, sem exceção do mod.
+
+### Corrigido
+- `FurnitureFootprint`: a área reservada das camas ia no sentido oposto ao FACE. Com FACE S, a BED e a BED_CRUDE reservavam (0,0) e (0,-1). As hitboxes reais vão no sentido do FACE: `Bed_Crude` ocupa (0,0) e (0,+1); `Bed_Village` ocupa x 0..1 e z 0..2, com altura 2. A reserva agora segue a hitbox, então a cabeceira pode encostar na parede atrás da âncora.
+- Altura reservada: CHAIR passa a reservar a célula acima (hitbox até Y 1.25) e BOOKCASE deixa de reservar a célula acima (hitbox até Y 1).
+- Sono: às 22h os colonos com casa iam para a fogueira da Prefeitura. O `BedSleepController` nunca era chamado, e a reunião noturna mandava todo mundo para a fogueira. Agora o sono roda antes da reunião, e quem mora numa casa pronta fica fora da reunião. Quem tem cama vai para a cama da própria casa. Com 4 colonos e 1 cama, quem fica sem cama dorme dentro da própria casa, não na Prefeitura.
+- Fundação: em barranco ou beira de rio, a frente do prédio ficava suspensa porque a altura da âncora vem do terreno no centro. O debugbuild e o construtor físico preenchem as colunas vazias abaixo da camada 0 até o chão, com piso de pedra, no máximo 12 blocos. Se o terreno na frente da porta estiver mais baixo que o piso, são gerados degraus `STAIRS_STONE` da porta até o chão, com FACE na direção da subida.
+- `Proximity poll error`: `ConcurrentModificationException` ao percorrer o mapa de colônias do Gson (`LinkedTreeMap`) em `ColonyWorldRegistry.ensureInitialized`, chamado pelo observador de eventos das caravanas, enquanto outra thread alterava as colônias. Os métodos do registro passaram a ser sincronizados, e `getSites`, `getSiteMap` e `getRecentThreats` devolvem cópias.
+
 ## [0.1.5-alpha] - 2026-12-29
 
 Fechada em 29/12/2026 às 12:41 (horário de Brasília). `./gradlew clean test jar`: 187 testes, 0 falhas. JAR `hycolonies-0.1.5-alpha.jar`: 1.318.301 bytes, SHA256 `9a458fe7b9ff44a16bdd72a7924a9962b0e09d78115507a973db07b60eb25df5`.

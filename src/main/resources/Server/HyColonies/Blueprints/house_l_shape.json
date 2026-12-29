@@ -69,7 +69,9 @@
     "O": "DOOR:S",
     "T": "STAIRS_STONE:N",
     "V": "SIGN:S",
-    "Y": "BANNER:S"
+    "Y": "BANNER:S",
+    "!": "BED:N",
+    "#": "BED_CRUDE:E"
   },
   "levels": [
     {
@@ -177,11 +179,11 @@
           "rows": [
             ".........",
             ".lsssssl.",
-            ".s....ks.",
-            ".sj...Hs.",
-            ".sq.lOll.",
-            ".s..s.t..",
-            ".s.ysT...",
+            ".s#.k.Hs.",
+            ".s....ys.",
+            ".s..lOll.",
+            ".sq.s.t..",
+            ".s..sT...",
             ".lssl.ns.",
             "........."
           ]
@@ -256,8 +258,8 @@
           "rows": [
             "lssssssl.",
             "s..q..ks.",
-            "sj...0zsb",
-            "s......s.",
+            "s....0zsb",
+            "s.!....s.",
             "s...lOll.",
             "s.0ts.t..",
             "sH.ysTc.Y",

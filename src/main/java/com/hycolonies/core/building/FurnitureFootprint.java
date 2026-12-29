@@ -7,8 +7,10 @@ import java.util.List;
  * Interior furniture of the medieval pack (0.1.4).
  *
  * <p>FACE is the direction the front of the piece points; no suffix means South. Footprints below are
- * for FACE South, in blueprint coordinates (North = -Z, South = +Z, East = +X, West = -X), and are the
- * same ones used by the Arteiro generator ({@code furniture.py}). Turning the face turns the footprint:
+ * for FACE South, in blueprint coordinates (North = -Z, South = +Z, East = +X, West = -X), taken from
+ * the real vanilla 0.8.3 hitboxes (the cells the engine fills with filler blocks). Since 0.1.6 the beds
+ * extend in the FACE direction: the head is at the anchor and the body runs toward FACE. Turning the
+ * face turns the footprint the same way the engine rotates the hitbox (yaw Ninety: (x, z) -&gt; (z, -x)):
  * S -&gt; E maps (dx, dz) to (dz, -dx); S -&gt; N to (-dx, -dz); S -&gt; W to (-dz, dx).</p>
  *
  * <p>The anchor cell is the blueprint cell itself. Extra cells are reserved: the builder places nothing
@@ -39,18 +41,25 @@ public final class FurnitureFootprint {
         return m == BlueprintMaterial.RUG;
     }
 
-    /** Height in blocks (2 = also occupies the cell above). */
+    /**
+     * Height in blocks (2 = also occupies the cell above), from the hitbox top.
+     * Bed_Village reaches Y 1.5 and Chair Y 1.25, so both occupy the cell above.
+     * Bookcase and shelf use Block_Vertical_Half (Y up to 1), so they are 1 high.
+     */
     public static int height(BlueprintMaterial m) {
         return switch (m) {
-            case BOOKCASE, WARDROBE, BUILDER_BENCH, FARM_BENCH -> 2;
+            case BED, CHAIR, WARDROBE, BUILDER_BENCH, FARM_BENCH -> 2;
             default -> 1;
         };
     }
 
-    /** Footprint offsets (dx, dz) for FACE South, anchor first. */
+    /** Footprint offsets (dx, dz) for FACE South, anchor first, from the real hitbox cells. */
     static int[][] baseFootprint(BlueprintMaterial m) {
         return switch (m) {
-            case BED, BED_CRUDE -> new int[][]{{0, 0}, {0, -1}};
+            // Bed_Crude: Z 0..1.95, one column.
+            case BED_CRUDE -> new int[][]{{0, 0}, {0, 1}};
+            // Bed_Village: X 0.35..1.70, Z 0.15..2.35 -> 2 columns by 3 rows toward +Z.
+            case BED -> new int[][]{{0, 0}, {0, 1}, {0, 2}, {1, 0}, {1, 1}, {1, 2}};
             case TABLE -> new int[][]{{0, 0}, {1, 0}, {0, 1}, {1, 1}};
             case WARDROBE, BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH -> new int[][]{{0, 0}, {-1, 0}};
             default -> new int[][]{{0, 0}};

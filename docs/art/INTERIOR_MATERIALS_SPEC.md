@@ -6,8 +6,8 @@ Para o Arteiro. O código da 0.1.4 aceita os 17 materiais novos. Blueprints/ nã
 
 | Material | Char sugerido (draft_full) | Id vanilla usado | Alternativa se o principal faltar | Tamanho com FACE S |
 |---|---|---|---|---|
-| BED_CRUDE | i | Furniture_Crude_Bed | Furniture_Kweebec_Bed | 1x2: (0,0) e (0,-1) |
-| BED | j | Furniture_Village_Bed | Furniture_Tavern_Bed | 1x2: (0,0) e (0,-1) |
+| BED_CRUDE | i | Furniture_Crude_Bed | Furniture_Kweebec_Bed | ver seção 6 (0.1.6) |
+| BED | j | Furniture_Village_Bed | Furniture_Tavern_Bed | ver seção 6 (0.1.6) |
 | TABLE | q | Furniture_Village_Table | Furniture_Tavern_Table | 2x2: (0,0), (1,0), (0,1), (1,1) |
 | CHAIR | x | Furniture_Village_Chair | Furniture_Tavern_Chair | 1x1 |
 | STOOL | y | Furniture_Village_Stool | Furniture_Crude_Stool | 1x1 |
@@ -41,7 +41,7 @@ Os chars são só sugestão: cada arquivo define a própria paleta, e o mesmo ch
 - Não existe marcador novo. Escreva só a célula âncora do móvel; as células extras ficam `.` (AIR).
 - O construtor não coloca nada nas células reservadas, mesmo que a planta tenha um bloco ali.
 - A validação acusa sobreposição quando uma célula reservada contém outro bloco.
-- Altura 2 (BOOKCASE, WARDROBE, BUILDER_BENCH, FARM_BENCH): a célula acima da âncora e acima de cada célula extra também é reservada.
+- Altura 2 (BED, CHAIR, WARDROBE, BUILDER_BENCH, FARM_BENCH; desde a 0.1.6 a BOOKCASE tem altura 1): a célula acima da âncora e acima de cada célula extra também é reservada.
 - MAP e CANDLE ficam sobre a mesa, então vão na camada y+1 da mesa.
 
 ## 4. Regras novas
@@ -77,3 +77,53 @@ Chars: livres por arquivo, como nos móveis. Sugestão: escada, laje e placa com
 - Duas aberturas lado a lado, com parede logo fora do par, contam como uma entrada só.
 - O ponto de entrada é uma das duas células, a escolhida pela mesma preferência de antes (face sul primeiro), e o lado de fora é a célula logo além dela.
 - Porta simples continua igual.
+
+## 6. Hitbox real por móvel (0.1.6)
+
+Extraído do Assets.zip do Hytale 0.8.3. As células são as que o motor preenche a partir da hitbox, com FACE S = rotação 0. Coordenadas da planta: +Z = sul, +X = leste. A âncora é (0,0).
+
+| Material | Id | Hitbox | Caixa da hitbox (rotação 0) | Células com FACE S | Altura | Sentido em relação ao FACE |
+|---|---|---|---|---|---|---|
+| BED_CRUDE | Furniture_Crude_Bed | Bed_Crude | X 0.10..0.90, Y 0..0.15, Z 0..1.95 | (0,0), (0,+1) | 1 | no sentido do FACE (para o sul) |
+| BED | Furniture_Village_Bed | Bed_Village | X 0.35..1.70, Y 0..1.50, Z 0.15..2.35 | x 0..1, z 0..2 (6 células) | 2 | no sentido do FACE, e uma coluna para +X (leste) |
+| TABLE | Furniture_Village_Table | Table | X 0..2, Y 0..1, Z 0..2 | (0,0), (1,0), (0,1), (1,1) | 1 | no sentido do FACE e para +X |
+| CHAIR | Furniture_Village_Chair | Chair | X 0.10..0.90, Y 0..1.25, Z 0.05..0.90 | (0,0) | 2 | uma célula |
+| STOOL | Furniture_Village_Stool | Furniture_Stool | X 0.10..0.90, Y 0..0.50, Z 0.10..0.90 | (0,0) | 1 | uma célula |
+| SHELF | Furniture_Village_Shelf_Full | Block_Vertical_Half | X 0..1, Y 0..1, Z 0..0.50 | (0,0) | 1 | uma célula, encostada no lado norte |
+| BOOKCASE | Furniture_Village_Bookcase | Block_Vertical_Half | X 0..1, Y 0..1, Z 0..0.50 | (0,0) | 1 | uma célula |
+| BARREL | Furniture_Tavern_Barrel | Chest_Small | X 0.10..0.90, Y 0..1, Z 0.10..0.90 | (0,0) | 1 | uma célula |
+| WARDROBE | Furniture_Village_Wardrobe | Wardrobe | X -1..1, Y 0..2, Z 0..1 | (0,0), (-1,0) | 2 | para a esquerda de quem olha no sentido do FACE (oeste quando FACE S) |
+| BUILDER_BENCH | Bench_Builders | Bench_Architect | X -1..1, Y 0..1.80, Z 0..1 | (0,0), (-1,0) | 2 | para -X quando FACE S |
+| WORKBENCH | Bench_WorkBench | Bench_Workbench | X -1..1, Y 0..1, Z 0..1 | (0,0), (-1,0) | 1 | para -X quando FACE S |
+| SAW_BENCH | Bench_Lumbermill | Bench_Lumbermill | X -0.90..1, Y 0..0.80, Z 0.10..0.90 | (0,0), (-1,0) | 1 | para -X quando FACE S |
+| FARM_BENCH | Bench_Farming | Bench_Farming | X -1..1, Y 0..2, Z 0..1 | (0,0), (-1,0) | 2 | para -X quando FACE S |
+| MAP | Deco_Map | Block_Flat | X 0..1, Y 0..0.05, Z 0..1 | (0,0) | 1 | uma célula |
+| RUG | Plant_Moss_Rug_Red | Block_Quarter | X 0..1, Y 0..0.25, Z 0..1 | (0,0) | 1 | uma célula |
+| CANDLE | Furniture_Tavern_Candle | Plant_Full | X 0.15..0.85, Y 0..1, Z 0.15..0.85 | (0,0) | 1 | uma célula |
+| PLANTER | Furniture_Village_Planter | sem hitbox (modelo 1x1 centrado) | modelo X -0.5..0.5, Z -0.5..0.5 | (0,0) | 1 | uma célula |
+| SIGN | Furniture_Village_Sign | Sign_Side | X 0..1, Y 0.10..0.90, Z 0.40..0.60 | (0,0) | 1 | uma célula |
+
+Até a 0.1.5 a cama reservava (0,0) e (0,-1) com FACE S, ou seja, no sentido oposto ao FACE. A hitbox real vai no sentido do FACE: a cabeceira fica na âncora e o corpo segue para o FACE. Por isso a cabeceira pode encostar na parede que fica atrás da âncora, no lado oposto ao FACE.
+
+### Direção das camas
+
+BED_CRUDE, células relativas à âncora `A`:
+
+```
+FACE S        FACE N        FACE E        FACE W
+  A             v             A v           v A
+  v             A
+```
+
+BED (vila), 2x3:
+
+```
+FACE S        FACE N        FACE E          FACE W
+  A #           # #         # # #           A #
+  # #           # #         A # #           # #
+  # #           A #                         # #
+```
+
+`#` é célula reservada. Com FACE S a cama ocupa x 0 e +1 e z 0, +1 e +2. Com FACE N ocupa x 0 e -1 e z 0, -1 e -2. Com FACE E ocupa x 0, +1 e +2 e z 0 e -1. Com FACE W ocupa x 0, -1 e -2 e z 0 e +1. As duas camadas (y e y+1) são reservadas na BED; a BED_CRUDE só ocupa y.
+
+Giro a partir de FACE S, igual ao da rotação do motor: E leva (dx,dz) para (dz,-dx); N leva para (-dx,-dz); W leva para (-dz,dx).

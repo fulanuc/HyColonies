@@ -256,6 +256,7 @@ public class SettlementBuilder {
         ChunkStore chunkStore = world.getChunkStore();
         int placed = 0;
         clearVegetationInFootprint(world, building, blueprint, level, baseY);
+        fillFoundationAndEntranceSteps(world, building, blueprint, level, baseY);
         java.util.Set<String> reserved = com.hycolonies.core.building.PhysicalBuilderEngine.reservedFurnitureCells(blocks);
         // Beds go last: a later block written into one of the bed's filler cells makes the engine
         // remove the bed root, which left the Casa Nv4 bed cell empty in 0.1.4.
@@ -377,6 +378,158 @@ public class SettlementBuilder {
             }
         }
         return cleared;
+    }
+
+
+    static final int FOUNDATION_MAX_DEPTH = 12;
+
+    private String readBlockId(ChunkStore chunkStore, int x, int y, int z) {
+        try {
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+            if (sectionRef == null || !sectionRef.isValid()) {
+                return "Empty";
+            }
+            BlockSection sec = chunkStore.getStore().getComponent(sectionRef, BlockSection.getComponentType());
+            if (sec == null) {
+                return "Empty";
+            }
+            int id = sec.get(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK);
+            BlockTypeAssetMap<String, BlockType> assetMap = BlockType.getAssetMap();
+            if (id <= 0 || id == BlockType.EMPTY_ID || assetMap == null) {
+                return "Empty";
+            }
+            BlockType bt = assetMap.getAsset(id);
+            return bt != null && bt.getId() != null ? bt.getId() : "Empty";
+        } catch (RuntimeException e) {
+            return "Empty";
+        }
+    }
+
+    private static boolean isOpenForFoundation(String id) {
+        return id == null || "Empty".equals(id) || "Empty".equalsIgnoreCase(id)
+                || com.hycolonies.core.building.VegetationClearing.isVegetation(id)
+                || id.toLowerCase(java.util.Locale.ROOT).contains("water");
+    }
+
+    private boolean placeResolved(ChunkStore chunkStore, Map<BlockMaterial, ResolvedBlock> palette, BlockMaterial mat,
+                                  int x, int y, int z, int rotation) {
+        ResolvedBlock r = palette.get(mat);
+        if (r == null) {
+            return false;
+        }
+        Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+        if (sectionRef == null || !sectionRef.isValid()) {
+            return false;
+        }
+        return BlockOperations.setBlock(chunkStore, sectionRef, x, y, z, r.index(), r.blockType(), rotation, 0, 0);
+    }
+
+    /**
+     * Fills empty columns under the footprint (below layer 0) down to the ground, up to
+     * {@link #FOUNDATION_MAX_DEPTH} blocks, so a building on a slope or river bank is not left floating.
+     * Then, if the ground in front of the door is lower than the floor, builds STAIRS_STONE steps from
+     * the door down to that ground. Stair :FACE is the climb direction, toward the door.
+     */
+    public int fillFoundationAndEntranceSteps(World world, ColonyBuilding building, BuildingBlueprint blueprint,
+                                              int level, int baseY) {
+        if (world == null || building == null || blueprint == null) {
+            return 0;
+        }
+        ChunkStore chunkStore = world.getChunkStore();
+        Map<BlockMaterial, ResolvedBlock> palette = resolvePalette();
+        FootprintBox box = building.getFootprint();
+        int placed = 0;
+        for (int z = box.minZ(); z <= box.maxZ(); z++) {
+            for (int x = box.minX(); x <= box.maxX(); x++) {
+                int solidTop = Integer.MIN_VALUE;
+                for (int y = baseY - 1; y >= baseY - FOUNDATION_MAX_DEPTH; y--) {
+                    if (!isOpenForFoundation(readBlockId(chunkStore, x, y, z))) {
+                        solidTop = y;
+                        break;
+                    }
+                }
+                for (int y : com.hycolonies.core.building.FoundationPlan.fillYs(baseY, solidTop)) {
+                    if (placeResolved(chunkStore, palette, BlockMaterial.STONE_FLOOR, x, y, z, 0)) {
+                        placed++;
+                    }
+                }
+            }
+        }
+        placed += buildEntranceSteps(world, chunkStore, palette, building, blueprint, level, baseY);
+        return placed;
+    }
+
+    private int buildEntranceSteps(World world, ChunkStore chunkStore, Map<BlockMaterial, ResolvedBlock> palette,
+                                   ColonyBuilding building, BuildingBlueprint blueprint, int level, int baseY) {
+        int[] local = com.hycolonies.core.movement.BuildingEntrances.localDoor(blueprint, level);
+        if (local == null) {
+            return 0;
+        }
+        int[] outside = transformDoorOutside(local, building.getRotationSteps(), building.isMirrored());
+        int ox = outside[2];
+        int oz = outside[3];
+        if (ox == 0 && oz == 0) {
+            return 0;
+        }
+        int doorX = building.getAnchorX() + outside[0];
+        int doorZ = building.getAnchorZ() + outside[1];
+        // Walk outward from the cell just outside the door until the ground reaches the floor level.
+        int placed = 0;
+        BlockFacing climb = facingOf(-ox, -oz);
+        int rotation = BlockFacing.nativeStairRotationIndex(climb);
+        int[] ground = new int[FOUNDATION_MAX_DEPTH];
+        for (int step = 1; step <= FOUNDATION_MAX_DEPTH; step++) {
+            int x = doorX + ox * step;
+            int z = doorZ + oz * step;
+            int groundTop = Integer.MIN_VALUE;
+            for (int y = baseY; y >= baseY - FOUNDATION_MAX_DEPTH - 1; y--) {
+                if (!isOpenForFoundation(readBlockId(chunkStore, x, y, z))) {
+                    groundTop = y;
+                    break;
+                }
+            }
+            ground[step - 1] = groundTop;
+        }
+        for (com.hycolonies.core.building.FoundationPlan.Step st : com.hycolonies.core.building.FoundationPlan.entranceSteps(baseY, ground)) {
+            int step = st.outward();
+            int stepY = st.y();
+            int x = doorX + ox * step;
+            int z = doorZ + oz * step;
+            int groundTop = ground[step - 1];
+            if (isOpenForFoundation(readBlockId(chunkStore, x, stepY, z))) {
+                if (placeResolved(chunkStore, palette, BlockMaterial.STAIRS_STONE, x, stepY, z, rotation)) {
+                    placed++;
+                }
+            }
+            for (int y : com.hycolonies.core.building.FoundationPlan.fillYs(stepY, groundTop)) {
+                if (isOpenForFoundation(readBlockId(chunkStore, x, y, z))) {
+                    placeResolved(chunkStore, palette, BlockMaterial.STONE_FLOOR, x, y, z, 0);
+                }
+            }
+        }
+        return placed;
+    }
+
+    private static BlockFacing facingOf(int dx, int dz) {
+        if (dz < 0) return BlockFacing.NORTH;
+        if (dz > 0) return BlockFacing.SOUTH;
+        if (dx > 0) return BlockFacing.EAST;
+        if (dx < 0) return BlockFacing.WEST;
+        return BlockFacing.NORTH;
+    }
+
+    /** {outsideX, outsideZ, outDx, outDz} in world-relative offsets, door transformed with the building. */
+    private static int[] transformDoorOutside(int[] local, int rotationSteps, boolean mirrored) {
+        int dx = mirrored ? -local[0] : local[0];
+        int dz = local[1];
+        int ox = mirrored ? -local[2] : local[2];
+        int oz = local[3];
+        int rot = Math.floorMod(rotationSteps, 4);
+        for (int i = 0; i < rot; i++) {
+            int ndx = -dz; dz = dx; dx = ndx;
+            int nox = -oz; oz = ox; ox = nox;
+        }
+        return new int[]{dx, dz, ox, oz};
     }
 
     /**

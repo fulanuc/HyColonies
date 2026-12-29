@@ -8,6 +8,7 @@ import com.hycolonies.core.DeterministicRandom;
 import com.hycolonies.core.ReconciliationDelta;
 import com.hycolonies.core.ThreatEventRecord;
 import com.hycolonies.core.WorldTimeCoordinator;
+import com.hycolonies.core.building.ColonyBuilding;
 import com.hycolonies.core.building.PhysicalBuilderEngine;
 import com.hycolonies.core.building.WarehouseStorageService;
 import com.hycolonies.core.request.ColonistBubbleService;
@@ -61,6 +62,8 @@ public class WorldProximityCoordinator {
     private int lastAnnouncedThreatCount = 0;
     private final Map<String, Boolean> npcActiveByColony = new HashMap<>();
     private final NightGatheringController nightGatheringController = new NightGatheringController();
+    private final BedSleepController bedSleepController = new BedSleepController();
+    private final Set<String> foundationDone = new HashSet<>();
     private final Map<String, NativeColonistWalker> nativeWalkersByWorld = new HashMap<>();
     private final Map<String, Long> lastBuilderTickMs = new HashMap<>();
     private final Map<String, Integer> materializedBlockIndex = new HashMap<>();
@@ -322,6 +325,27 @@ public class WorldProximityCoordinator {
                     if (config.enablePhysicalBuilding) {
                         NativeColonistWalker walker = nativeWalkerFor(world);
                         HytalePhysicalBuilderBridge builderBridge = new HytalePhysicalBuilderBridge(world, settlementBuilder, walker);
+                        // Physical builder: foundation under the footprint and entrance steps, once per building level.
+                        for (ColonyBuilding fb : site.getBuildings()) {
+                            if (fb == null || fb.getTargetLevel() <= fb.getLevel() && fb.getLevel() <= 0) {
+                                continue;
+                            }
+                            int fl = Math.max(fb.getLevel(), fb.getTargetLevel());
+                            if (fl <= 0) {
+                                continue;
+                            }
+                            String fkey = site.getId() + "/" + fb.getId() + "/" + fl;
+                            if (!foundationDone.add(fkey)) {
+                                continue;
+                            }
+                            var fbp = com.hycolonies.core.building.BlueprintRegistry.getInstance()
+                                    .getBlueprint(fb.getType(), fb.getVariantId())
+                                    .orElse(com.hycolonies.core.building.BlueprintRegistry.getInstance().getDefault(fb.getType()));
+                            if (fbp != null) {
+                                int fy = SettlementBuilder.resolveBuildingAnchorYOnce(world, fb);
+                                settlementBuilder.fillFoundationAndEntranceSteps(world, fb, fbp, fl, fy);
+                            }
+                        }
                         WarehouseStorageService.ChestDepositSink chestSink = HytaleWarehouseChestBridge.createDepositSink(world);
                         PhysicalBuilderEngine.BuilderLightConfig lightCfg = new PhysicalBuilderEngine.BuilderLightConfig(
                                 config.builderWorksAtNightWithLight,
@@ -426,7 +450,12 @@ public class WorldProximityCoordinator {
                     }
 
                     nightGatheringController.setNativeWalker(nativeWalkerFor(world));
-                    nightGatheringController.tickColonyOnWorldThread(world, site, config, activeWorkers);
+                    // Housed colonists sleep in their own house; the rest gather at the Town Hall campfire.
+                    bedSleepController.setNativeWalker(nativeWalkerFor(world));
+                    bedSleepController.tickColonyOnWorldThread(world, site, activeWorkers);
+                    Set<String> gatheringExcluded = new HashSet<>(activeWorkers);
+                    gatheringExcluded.addAll(com.hycolonies.core.colonist.BedSleepPlanner.housedColonists(site));
+                    nightGatheringController.tickColonyOnWorldThread(world, site, config, gatheringExcluded);
                     dispatchNearbyEvents(world, registry, site, nearby);
                 }
             }

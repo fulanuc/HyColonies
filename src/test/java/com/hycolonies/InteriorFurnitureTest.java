@@ -87,13 +87,23 @@ class InteriorFurnitureTest {
 
     @Test
     void footprintsMatchTheArteiroConventionAndRotateWithFace() {
-        // Bed FACE south: anchor and (0,-1)
+        // Village bed FACE south: real Bed_Village hitbox, 2 columns (x 0..1) by 3 rows toward +Z (z 0..2), height 2.
         List<int[]> bed = FurnitureFootprint.occupiedOffsets(BlueprintMaterial.BED, null);
-        assertEquals(2, bed.size());
-        assertArrayEquals(new int[]{0, -1}, new int[]{bed.get(1)[0], bed.get(1)[2]});
-        // Bed FACE east: (0,-1) -> (-1, 0)
+        assertEquals(12, bed.size());
+        assertTrue(has(bed, 1, 0, 2));
+        assertTrue(has(bed, 0, 1, 0));
+        assertFalse(has(bed, 0, 0, -1), "the bed no longer reserves the cell opposite FACE");
+        // Crude bed FACE south: anchor and (0,+1), toward FACE.
+        List<int[]> crude = FurnitureFootprint.occupiedOffsets(BlueprintMaterial.BED_CRUDE, BlockFacing.SOUTH);
+        assertEquals(2, crude.size());
+        assertArrayEquals(new int[]{0, 1}, new int[]{crude.get(1)[0], crude.get(1)[2]});
+        // Crude bed FACE east: (0,+1) -> (1, 0)
         List<int[]> bedE = FurnitureFootprint.occupiedOffsets(BlueprintMaterial.BED_CRUDE, BlockFacing.EAST);
-        assertArrayEquals(new int[]{-1, 0}, new int[]{bedE.get(1)[0], bedE.get(1)[2]});
+        assertArrayEquals(new int[]{1, 0}, new int[]{bedE.get(1)[0], bedE.get(1)[2]});
+        // Village bed FACE north: extends toward -Z and -X.
+        List<int[]> bedN = FurnitureFootprint.occupiedOffsets(BlueprintMaterial.BED, BlockFacing.NORTH);
+        assertTrue(has(bedN, -1, 0, -2));
+        assertFalse(has(bedN, 1, 0, 1));
         // Table 2x2
         assertEquals(4, FurnitureFootprint.occupiedOffsets(BlueprintMaterial.TABLE, BlockFacing.SOUTH).size());
         // Wardrobe south: (0,0), (-1,0); plus the cell above each (height 2)
@@ -102,7 +112,9 @@ class InteriorFurnitureTest {
         // Wardrobe east: (-1,0) -> (0,1)
         List<int[]> wrE = FurnitureFootprint.occupiedOffsets(BlueprintMaterial.WARDROBE, BlockFacing.EAST);
         assertArrayEquals(new int[]{0, 1}, new int[]{wrE.get(1)[0], wrE.get(1)[2]});
-        assertEquals(1, FurnitureFootprint.occupiedOffsets(BlueprintMaterial.CHAIR, BlockFacing.WEST).size());
+        // Chair hitbox reaches Y 1.25: the cell above is reserved.
+        assertEquals(2, FurnitureFootprint.occupiedOffsets(BlueprintMaterial.CHAIR, BlockFacing.WEST).size());
+        assertEquals(1, FurnitureFootprint.occupiedOffsets(BlueprintMaterial.BOOKCASE, BlockFacing.SOUTH).size());
     }
 
     @Test
@@ -111,7 +123,7 @@ class InteriorFurnitureTest {
                 new BlueprintBlock(0, 1, 0, BlueprintMaterial.BED, BuildStage.INTERIOR, BlockFacing.SOUTH));
         assertTrue(FurnitureFootprint.findOverlaps(ok).isEmpty());
         List<BlueprintBlock> bad = new ArrayList<>(ok);
-        bad.add(new BlueprintBlock(0, 1, -1, BlueprintMaterial.CRATE, BuildStage.DECORATE));
+        bad.add(new BlueprintBlock(0, 1, 1, BlueprintMaterial.CRATE, BuildStage.DECORATE));
         assertEquals(1, FurnitureFootprint.findOverlaps(bad).size());
     }
 
@@ -167,5 +179,14 @@ class InteriorFurnitureTest {
         ColonySite site = registry.registerPlayerColony("sono", "Sono", 0, 64, 0, ColonySpecialization.FARMING);
         assertTrue(BedSleepPlanner.assign(site).isEmpty());
         assertTrue(BedSleepPlanner.bedsOf(null).isEmpty());
+    }
+
+    private static boolean has(List<int[]> cells, int dx, int dy, int dz) {
+        for (int[] c : cells) {
+            if (c[0] == dx && c[1] == dy && c[2] == dz) {
+                return true;
+            }
+        }
+        return false;
     }
 }

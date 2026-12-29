@@ -42,7 +42,9 @@ public final class BedSleepController {
             wakeColony(world, site);
             return sleeping;
         }
-        Map<String, BedSleepPlanner.BedSlot> beds = BedSleepPlanner.assign(site);
+        Map<String, BedSleepPlanner.BedSlot> beds = new java.util.LinkedHashMap<>(BedSleepPlanner.assign(site));
+        // Residents without a bed still sleep inside their own house.
+        beds.putAll(BedSleepPlanner.homelessInOwnHouse(site, beds));
         EntityStore entityStore = world.getEntityStore();
         Store<EntityStore> store = entityStore.getStore();
         for (Map.Entry<String, BedSleepPlanner.BedSlot> e : beds.entrySet()) {
