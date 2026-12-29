@@ -87,7 +87,11 @@ class RoofFacingAndToolIdsTest {
                                         || b.material() == BlueprintMaterial.SIGN,
                                 bp.getVariantId() + " lv" + lv + " facing on non-orientable " + b.material());
                         assertTrue(b.nativeRotationIndex() >= 0 && b.nativeRotationIndex() <= 3);
-                        assertEquals(b.facing().nativeRoofRotationIndex(), b.nativeRotationIndex());
+                        if (b.material() == BlueprintMaterial.STAIRS_STONE) {
+                            assertEquals(b.facing().nativeStairRotationIndex(), b.nativeRotationIndex());
+                        } else {
+                            assertEquals(b.facing().nativeRoofRotationIndex(), b.nativeRotationIndex());
+                        }
                         facedRoofBlocks++;
                         seen.add(b.facing());
                     }

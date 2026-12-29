@@ -177,7 +177,8 @@ public final class PhysicalBuilderEngine {
             ));
         }
         out.sort(Comparator
-                .comparingInt((PlannedBlock p) -> p.stage().getOrder())
+                .comparingInt((PlannedBlock p) -> FurnitureFootprint.isBed(p.material()) ? 1 : 0)
+                .thenComparingInt((PlannedBlock p) -> p.stage().getOrder())
                 .thenComparingInt(PlannedBlock::dy)
                 .thenComparingInt(PlannedBlock::wz)
                 .thenComparingInt(PlannedBlock::wx));
@@ -510,6 +511,23 @@ public final class PhysicalBuilderEngine {
         for (BuildingManager.CollectedDecor d : scan.softDecor()) {
             order.getPendingRemovals().add(
                     new BuildOrder.PendingRemoval(d.x(), d.y(), d.z(), d.blockId(), List.of()));
+        }
+        // Terrain vegetation inside the footprint (grass, flowers, bushes...) is cleared too, including
+        // cells the blueprint leaves as air. The upgrade scan treats it as natural and skips it.
+        FootprintBox box = building.getFootprint();
+        java.util.Set<String> queued = new java.util.HashSet<>();
+        for (BuildOrder.PendingRemoval pr : order.getPendingRemovals()) {
+            queued.add(pr.getX() + "," + pr.getY() + "," + pr.getZ());
+        }
+        for (int y = box.minY(); y <= box.maxY(); y++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                for (int x = box.minX(); x <= box.maxX(); x++) {
+                    String id = world.getBlockId(x, y, z);
+                    if (VegetationClearing.isVegetation(id) && queued.add(x + "," + y + "," + z)) {
+                        order.getPendingRemovals().add(new BuildOrder.PendingRemoval(x, y, z, id, List.of()));
+                    }
+                }
+            }
         }
     }
 

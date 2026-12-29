@@ -124,6 +124,27 @@ public enum BlockFacing {
         };
     }
 
+    /**
+     * Native rotation index for a stair whose {@code :FACE} is the direction the steps climb toward
+     * (0.1.5 convention). The default stair model is tall on the -Z (north) half, so walking north
+     * goes up: default index 0 climbs toward North. Yaw Ninety maps the north vector (0,-1) to
+     * (-1,0) = West, so index 1 climbs West, index 2 climbs South and index 3 climbs East.
+     * N -> 0, W -> 1, S -> 2, E -> 3.
+     */
+    public int nativeStairRotationIndex() {
+        return switch (this) {
+            case NORTH -> 0;
+            case WEST -> 1;
+            case SOUTH -> 2;
+            case EAST -> 3;
+        };
+    }
+
+    /** Stair rotation for a (possibly absent) facing; {@code null} keeps the default (climbs north). */
+    public static int nativeStairRotationIndex(BlockFacing facing) {
+        return facing == null ? NATIVE_ROTATION_DEFAULT : facing.nativeStairRotationIndex();
+    }
+
     /** Native rotation index for a (possibly absent) facing; {@code null} keeps the default orientation. */
     public static int nativeRoofRotationIndex(BlockFacing facing) {
         return facing == null ? NATIVE_ROTATION_DEFAULT : facing.nativeRoofRotationIndex();

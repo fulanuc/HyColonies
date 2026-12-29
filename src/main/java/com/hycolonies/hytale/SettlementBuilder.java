@@ -9,6 +9,7 @@ import com.hycolonies.core.building.NativeBlockPalette;
 import com.hycolonies.core.building.RoofPieceFootprint;
 import com.hycolonies.core.building.BuildingManager;
 import com.hycolonies.core.building.ColonyBuilding;
+import com.hycolonies.core.building.FootprintBox;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hycolonies.core.ColonySpecialization;
 import com.hycolonies.core.ColonyStage;
@@ -254,8 +255,21 @@ public class SettlementBuilder {
         Map<BlockMaterial, ResolvedBlock> palette = resolvePalette();
         ChunkStore chunkStore = world.getChunkStore();
         int placed = 0;
+        clearVegetationInFootprint(world, building, blueprint, level, baseY);
         java.util.Set<String> reserved = com.hycolonies.core.building.PhysicalBuilderEngine.reservedFurnitureCells(blocks);
+        // Beds go last: a later block written into one of the bed's filler cells makes the engine
+        // remove the bed root, which left the Casa Nv4 bed cell empty in 0.1.4.
+        List<BlueprintBlock> ordered = new java.util.ArrayList<>(blocks.size());
+        List<BlueprintBlock> beds = new java.util.ArrayList<>();
         for (BlueprintBlock b : blocks) {
+            if (com.hycolonies.core.building.FurnitureFootprint.isBed(b.material())) {
+                beds.add(b);
+            } else {
+                ordered.add(b);
+            }
+        }
+        ordered.addAll(beds);
+        for (BlueprintBlock b : ordered) {
             if (!com.hycolonies.core.building.FurnitureFootprint.isFurniture(b.material())
                     && reserved.contains(b.dx() + "," + b.dy() + "," + b.dz())) {
                 continue;
@@ -286,7 +300,7 @@ public class SettlementBuilder {
                         bx, by, bz,
                         placeIndex,
                         placeType,
-                        rotationIndex, 0, 0
+                        rotationIndex, 0, placementSettings(b.material())
                 );
                 if (ok) {
                     placed++;
@@ -297,6 +311,72 @@ public class SettlementBuilder {
             }
         }
         return placed;
+    }
+
+
+    /** setBlock settings bit 8: do not write the block's filler cells. */
+    static final int SETTINGS_NO_FILLERS = 8;
+
+    /**
+     * Beds are placed without filler cells. The village bed hitbox spans about 2x3 columns and 2 rows
+     * of height, far beyond the 1x2 footprint the blueprints reserve, so its fillers would overwrite
+     * neighbouring furniture and walls, and any later write into a filler removes the bed itself.
+     * The model still renders at full size from the anchor cell.
+     */
+    public static int placementSettings(BlueprintMaterial material) {
+        return com.hycolonies.core.building.FurnitureFootprint.isBed(material) ? SETTINGS_NO_FILLERS : 0;
+    }
+
+    static int nativeRotationIndex(BlueprintMaterial material, BlockFacing facing) {
+        if (material == BlueprintMaterial.STAIRS_STONE) {
+            return BlockFacing.nativeStairRotationIndex(facing);
+        }
+        return BlockFacing.nativeRoofRotationIndex(facing);
+    }
+
+    /**
+     * Removes terrain vegetation (grass, flowers, bushes, ferns, saplings, moss, crops...) inside the
+     * building footprint and its height, including blueprint air cells, before blocks are placed.
+     * Never touches cells outside the footprint. Runs on the world thread.
+     */
+    int clearVegetationInFootprint(World world, ColonyBuilding building, BuildingBlueprint blueprint, int level, int baseY) {
+        if (world == null || building == null || blueprint == null) {
+            return 0;
+        }
+        FootprintBox box = building.getFootprint();
+        int top = baseY + Math.max(1, blueprint.getMaxHeight()) - 1;
+        ChunkStore chunkStore = world.getChunkStore();
+        BlockTypeAssetMap<String, BlockType> assetMap = BlockType.getAssetMap();
+        int cleared = 0;
+        for (int y = baseY; y <= top; y++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                for (int x = box.minX(); x <= box.maxX(); x++) {
+                    Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+                    if (sectionRef == null || !sectionRef.isValid()) {
+                        continue;
+                    }
+                    BlockSection sec = chunkStore.getStore().getComponent(sectionRef, BlockSection.getComponentType());
+                    if (sec == null) {
+                        continue;
+                    }
+                    int id = sec.get(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK);
+                    if (id <= 0 || id == BlockType.EMPTY_ID || assetMap == null) {
+                        continue;
+                    }
+                    if (sec.getFiller(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK) != 0) {
+                        continue;
+                    }
+                    BlockType bt = assetMap.getAsset(id);
+                    if (bt == null || !com.hycolonies.core.building.VegetationClearing.isVegetation(bt.getId())) {
+                        continue;
+                    }
+                    if (BlockOperations.setBlock(chunkStore, sectionRef, x, y, z, BlockType.EMPTY_ID, BlockType.EMPTY, 0, 0, 0)) {
+                        cleared++;
+                    }
+                }
+            }
+        }
+        return cleared;
     }
 
     /**
@@ -337,7 +417,7 @@ public class SettlementBuilder {
         }
         boolean ok = BlockOperations.setBlock(
                 chunkStore, sectionRef, bx, by, bz,
-                placeIndex, placeType, BlockFacing.nativeRoofRotationIndex(facing), 0, 0
+                placeIndex, placeType, nativeRotationIndex(material, facing), 0, placementSettings(material)
         );
         if (ok && RoofPieceFootprint.isRoof(material)) {
             refreshConnectedRoof(chunkStore, sectionRef, bx, by, bz, resolved.index(),

@@ -224,7 +224,7 @@
             ".ppppppppp.",
             ".ppppppppp.",
             ".ppppppppp.",
-            ".pppfffppp.",
+            ".pppfffpppf",
             "....ppp.f.."
           ]
         },
@@ -240,7 +240,7 @@
             "...........",
             ".llll.klll.",
             ".llll.clll.",
-            ".llllt.lbs.",
+            ".llll..lbst",
             "....ddd.i.."
           ]
         },
@@ -343,10 +343,10 @@
             ".s..llllll.",
             ".s..lllll..",
             ".l.ll..l.l.",
-            "n....kc...n",
+            "n..t.kc...n",
             "nllll..llln",
             "nllll..llln",
-            "nllllt.llln",
+            "nllll..llln",
             "se.ldddli.s"
           ]
         },
@@ -386,7 +386,7 @@
           "y": 4,
           "rows": [
             "...........",
-            "55555555555",
+            "5s555555555",
             "...........",
             ".u.......l.",
             "...........",

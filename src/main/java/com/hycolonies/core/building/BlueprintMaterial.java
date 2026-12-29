@@ -57,7 +57,7 @@ public enum BlueprintMaterial {
     CANDLE,
     PLANTER,
     // Entrances (0.1.4)
-    /** Stone stairs, walkable; :FACE is the direction the steps descend toward. */
+    /** Stone stairs, walkable; :FACE is the direction the steps climb toward. */
     STAIRS_STONE,
     /** Stone slab, walkable. */
     SLAB_STONE,

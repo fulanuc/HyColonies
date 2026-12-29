@@ -59,13 +59,35 @@ public final class BedSleepController {
             }
             BedSleepPlanner.BedSlot bed = e.getValue();
             boolean arrived = false;
+            // Go to the blueprint bed cell itself: the standing spot beside the bed can be occupied by
+            // furniture (the Casa Nv4 stool sits on the foot side), and sleep must work even if the bed
+            // block is missing.
+            double tx = bed.x() + 0.5;
+            double tz = bed.z() + 0.5;
             if (walker != null && walker.isEnabled()) {
-                arrived = walker.walkTo(site, c.getNpcUuid(), bed.standX() + 0.5, bed.standY(), bed.standZ() + 0.5, 1.4)
-                        == NativeColonistWalker.WalkStatus.ARRIVED;
+                NativeColonistWalker.WalkStatus st = walker.walkTo(site, c.getNpcUuid(), tx, bed.y(), tz, 1.6);
+                arrived = st == NativeColonistWalker.WalkStatus.ARRIVED;
+                if (st == NativeColonistWalker.WalkStatus.NEEDS_FALLBACK) {
+                    // Stuck (door step, furniture): step toward the bed cell instead of giving up.
+                    TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+                    if (tc != null) {
+                        Vector3d pos = tc.getPosition();
+                        double dx = tx - pos.x;
+                        double dz = tz - pos.z;
+                        double dist = Math.sqrt(dx * dx + dz * dz);
+                        if (dist <= 2.5) {
+                            tc.setPosition(new Vector3d(tx, bed.y(), tz));
+                        } else {
+                            double step = Math.min(1.5, dist);
+                            tc.setPosition(new Vector3d(pos.x + dx / dist * step, pos.y, pos.z + dz / dist * step));
+                        }
+                        arrived = dist <= 2.5;
+                    }
+                }
             } else {
                 TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
                 if (tc != null) {
-                    tc.setPosition(new Vector3d(bed.standX() + 0.5, bed.standY(), bed.standZ() + 0.5));
+                    tc.setPosition(new Vector3d(tx, bed.y(), tz));
                     arrived = true;
                 }
             }

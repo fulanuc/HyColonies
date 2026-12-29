@@ -9,6 +9,19 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.5-alpha] - 2026-12-29
+
+Fechada em 29/12/2026 às 12:41 (horário de Brasília). `./gradlew clean test jar`: 187 testes, 0 falhas. JAR `hycolonies-0.1.5-alpha.jar`: 1.318.301 bytes, SHA256 `9a458fe7b9ff44a16bdd72a7924a9962b0e09d78115507a973db07b60eb25df5`.
+
+### Corrigido
+- Cama `BED:S` (`Furniture_Village_Bed`) não aparecia na Casa Nv4. A hitbox `Bed_Village` ocupa cerca de 2 colunas por 3 de profundidade e 2 de altura, e o `setBlock` grava células de preenchimento nesses vizinhos. O banquinho, os tapetes e a cadeira colocados depois caíam nessas células e o motor removia a cama inteira. Agora a cama é colocada sem células de preenchimento (settings 8) e por último, no debugbuild e no construtor físico.
+- Sono: o colono ia até o ponto ao pé da cama, que na Casa Nv4 é o banquinho, e desistia se ficasse preso. Agora vai até a célula da cama da planta e, se o walker pedir o fallback de passo, avança até essa célula e dorme, mesmo sem o bloco da cama.
+- Degrau `STAIRS_STONE:N` era colocado com a rotação dos telhados, em que `:FACE` é a descida. O degrau ficava virado ao contrário, com a face alta para fora, e travava a porta. Agora `:FACE` das escadas é a direção para onde se sobe: N=0, W=1, S=2, E=3. O id `Rock_Stone_Cobble_Stairs` resolve; não havia fallback para bloco inteiro.
+- Grama e flores do terreno ficavam dentro dos prédios, porque as células de ar da planta não são escritas e a limpeza tratava vegetação natural como vazia. O debugbuild e o construtor físico agora removem a vegetação dentro do footprint e da altura do prédio antes de construir, sem sair do footprint.
+
+### Incluído
+- Alteração do Arteiro em `Blueprints/lumber_camp_sawmill.json` Nv4.
+
 ## [0.1.4-alpha] - 2026-12-29
 
 Fechada em 29/12/2026 às 12:01 (horário de Brasília). `./gradlew clean test jar`: 183 testes, 0 falhas. JAR `hycolonies-0.1.4-alpha.jar`: 1.315.040 bytes, SHA256 `c58cb0e47bde4928d0607d438d90ddd7e3953b9123ae81f01fe0a8e7d8c0ab21`. Inclui os Blueprints finais do Arteiro (telhado e empena, interiores da draft_full, entradas com STAIRS_STONE, SIGN e BANNER lateral).

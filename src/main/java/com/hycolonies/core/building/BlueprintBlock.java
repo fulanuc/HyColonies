@@ -26,6 +26,10 @@ public record BlueprintBlock(
 
     /** Native Hytale rotation index to place this block with (0 when no facing is set). */
     public int nativeRotationIndex() {
+        if (material == BlueprintMaterial.STAIRS_STONE) {
+            // Stairs: :FACE is the direction the steps climb toward (roof :FACE is the descent direction).
+            return BlockFacing.nativeStairRotationIndex(facing);
+        }
         return BlockFacing.nativeRoofRotationIndex(facing);
     }
 }
