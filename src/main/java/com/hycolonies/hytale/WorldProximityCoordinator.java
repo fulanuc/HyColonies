@@ -223,6 +223,9 @@ public class WorldProximityCoordinator {
             }
 
             ColonyWorldRegistry registry = timeCoordinator.getRegistry();
+            for (PlayerPosition pp : playerPositions) {
+                com.hycolonies.hytale.housing.HouseNameplateService.nearby(registry, pp.player(), pp.pos());
+            }
             boolean mutated = false;
 
             // 0. City Cane planning mode: full final-level building previews only while holding City Cane

@@ -204,9 +204,17 @@ public final class HytalePhysicalBuilderBridge
         }
 
         double step = Math.min(Math.max(0.5, stepDistance), horizDist - 1.5);
+        // After the native path gives up, a slope or a doorway can keep the step in place.
+        // If the builder is already close, finish the approach onto the target instead of nudging.
+        if (horizDist <= 6.0) {
+            step = Math.max(step, horizDist - 1.0);
+        }
         double nx = pos.x + (dx / horizDist) * step;
         double nz = pos.z + (dz / horizDist) * step;
-        int standY = SettlementBuilder.resolveWalkableGroundY(world, site, (int) Math.floor(nx), (int) Math.floor(nz), site != null ? site.getY() : (int) Math.floor(targetY));
+        int standY = SettlementBuilder.resolveWalkableGroundY(world, site, (int) Math.floor(nx), (int) Math.floor(nz), (int) Math.floor(pos.y) - 1);
+        if (Math.abs(standY - pos.y) > 2.5 && Math.abs(targetY - pos.y) <= 2.5) {
+            standY = (int) Math.round(targetY);
+        }
         tc.setPosition(new Vector3d(nx, standY, nz));
 
         double newDx = targetX - nx;

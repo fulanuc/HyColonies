@@ -237,7 +237,9 @@ public final class NightGatheringPlanner {
         List<SeatCandidate> sortedSeats = new ArrayList<>();
         if (nearbySeats != null) {
             for (SeatCandidate sc : nearbySeats) {
-                if (sc != null && sc.kind() != null && sc.kind() != SeatKind.GROUND_RING) {
+                // Furniture inside a building stacks colonists on chairs. Homeless sleep outside, on the ground.
+                if (sc != null && sc.kind() != null && sc.kind() != SeatKind.GROUND_RING
+                        && !insideBuilding(site, sc.x(), sc.z())) {
                     sortedSeats.add(sc);
                 }
             }
@@ -276,7 +278,15 @@ public final class NightGatheringPlanner {
                 double sz = sc.z() + 0.5;
                 float yaw = yawFacing(sx, sz, fireX + 0.5, fireZ + 0.5);
                 out.add(new GatheringSlot(c.getId(), sx, sy, sz, yaw, sc.kind(), 0));
-            } else if (ringIdx < ringPoints.size()) {
+            } else {
+                while (ringIdx < ringPoints.size() && insideBuilding(site,
+                        (int) Math.floor(ringPoints.get(ringIdx)[0]),
+                        (int) Math.floor(ringPoints.get(ringIdx)[2]))) {
+                    ringIdx++;
+                }
+                if (ringIdx >= ringPoints.size()) {
+                    break;
+                }
                 double[] pt = ringPoints.get(ringIdx);
                 int rNum = ringIndices.get(ringIdx);
                 ringIdx++;
@@ -285,6 +295,22 @@ public final class NightGatheringPlanner {
             }
         }
         return out;
+    }
+
+    public static boolean insideBuilding(ColonySite site, int x, int z) {
+        if (site == null) {
+            return false;
+        }
+        for (var b : site.getBuildings()) {
+            if (b == null || b.getLevel() <= 0) {
+                continue;
+            }
+            var f = b.getFootprint();
+            if (x >= f.minX() && x <= f.maxX() && z >= f.minZ() && z <= f.maxZ()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static float yawFacing(double fromX, double fromZ, double targetX, double targetZ) {

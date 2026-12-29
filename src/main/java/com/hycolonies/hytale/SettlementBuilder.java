@@ -69,7 +69,7 @@ public class SettlementBuilder {
         DOOR,
         BED_CRUDE, BED, TABLE, CHAIR, STOOL, SHELF, BOOKCASE, BARREL, WARDROBE,
         BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH, MAP, RUG, CANDLE, PLANTER,
-        STAIRS_STONE, SLAB_STONE, SIGN
+        STAIRS_STONE, STAIRS_WOOD, SLAB_STONE, SIGN
     }
 
     public record BlockPlacement(int dx, int dy, int dz, BlockMaterial material) {
@@ -334,8 +334,8 @@ public class SettlementBuilder {
         return com.hycolonies.core.building.FurnitureFootprint.isBed(material) ? SETTINGS_NO_FILLERS : 0;
     }
 
-    static int nativeRotationIndex(BlueprintMaterial material, BlockFacing facing) {
-        if (material == BlueprintMaterial.STAIRS_STONE) {
+    public static int nativeRotationIndex(BlueprintMaterial material, BlockFacing facing) {
+        if (material == BlueprintMaterial.STAIRS_STONE || material == BlueprintMaterial.STAIRS_WOOD) {
             return BlockFacing.nativeStairRotationIndex(facing);
         }
         return BlockFacing.nativeRoofRotationIndex(facing);
@@ -879,6 +879,7 @@ public class SettlementBuilder {
             case CANDLE -> BlockMaterial.CANDLE;
             case PLANTER -> BlockMaterial.PLANTER;
             case STAIRS_STONE -> BlockMaterial.STAIRS_STONE;
+            case STAIRS_WOOD -> BlockMaterial.STAIRS_WOOD;
             case SLAB_STONE -> BlockMaterial.SLAB_STONE;
             case SIGN -> BlockMaterial.SIGN;
         };

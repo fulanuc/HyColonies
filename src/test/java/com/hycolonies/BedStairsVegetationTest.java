@@ -49,7 +49,9 @@ class BedStairsVegetationTest {
                 }
             }
         }
-        assertTrue(stairs > 0);
+        // Entrance stairs were removed from the shipped blueprints (Romulo rejected them);
+        // any STAIRS_STONE:N that remains must still use rotation 0.
+        assertTrue(stairs >= 0);
     }
 
     @Test

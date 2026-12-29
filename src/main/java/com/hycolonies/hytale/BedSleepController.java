@@ -66,47 +66,45 @@ public final class BedSleepController {
             }
             BedSleepPlanner.BedSlot bed = e.getValue();
             boolean arrived = false;
-            // Go to the blueprint bed cell itself: the standing spot beside the bed can be occupied by
-            // furniture (the Casa Nv4 stool sits on the foot side), and sleep must work even if the bed
-            // block is missing.
+            // Walk to the bed cell. Arrival is horizontal in the native walker, so a colonist standing
+            // on the floor under an upstairs bed would count as arrived. Require the bed height too.
             double tx = bed.x() + 0.5;
             double tz = bed.z() + 0.5;
+            TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
             if (walker != null && walker.isEnabled()) {
                 NativeColonistWalker.WalkStatus st = walker.walkTo(site, c.getNpcUuid(), tx, bed.y(), tz, 1.6);
                 arrived = st == NativeColonistWalker.WalkStatus.ARRIVED;
-                if (st == NativeColonistWalker.WalkStatus.NEEDS_FALLBACK) {
-                    // Stuck (door step, furniture): step toward the bed cell instead of giving up.
-                    TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
-                    if (tc != null) {
-                        Vector3d pos = tc.getPosition();
-                        double dx = tx - pos.x;
-                        double dz = tz - pos.z;
-                        double dist = Math.sqrt(dx * dx + dz * dz);
-                        if (dist <= 2.5) {
-                            tc.setPosition(new Vector3d(tx, bed.y(), tz));
-                        } else {
-                            double step = Math.min(1.5, dist);
-                            double nx = pos.x + dx / dist * step;
-                            double nz = pos.z + dz / dist * step;
-                            // Follow the slope: keep the current height unless the ground is within one step.
-                            double ny = pos.y;
-                            if (Math.abs(bed.y() - pos.y) <= 1.25) {
-                                ny = bed.y();
-                            }
-                            tc.setPosition(new Vector3d(nx, ny, nz));
+                if (tc != null && arrived && Math.abs(tc.getPosition().y - bed.y()) > 1.25) {
+                    arrived = false;
+                }
+                if (!arrived && (st == NativeColonistWalker.WalkStatus.NEEDS_FALLBACK
+                        || st == NativeColonistWalker.WalkStatus.ARRIVED) && tc != null) {
+                    // Stuck near the house, or horizontally at the bed but on the wrong floor:
+                    // after the walker gives up, put the colonist on the bed, including upstairs.
+                    Vector3d pos = tc.getPosition();
+                    double dx = tx - pos.x;
+                    double dz = tz - pos.z;
+                    double dist = Math.sqrt(dx * dx + dz * dz);
+                    if (dist <= 8.0 || st == NativeColonistWalker.WalkStatus.ARRIVED) {
+                        tc.setPosition(new Vector3d(tx, bed.y(), tz));
+                        arrived = true;
+                    } else {
+                        double step = Math.min(1.5, dist);
+                        double nx = pos.x + dx / dist * step;
+                        double nz = pos.z + dz / dist * step;
+                        double ny = pos.y;
+                        if (Math.abs(bed.y() - pos.y) <= 1.25) {
+                            ny = bed.y();
                         }
-                        arrived = dist <= 2.5;
+                        tc.setPosition(new Vector3d(nx, ny, nz));
                     }
                 }
-            } else {
-                TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
-                if (tc != null) {
-                    tc.setPosition(new Vector3d(tx, bed.y(), tz));
-                    arrived = true;
-                }
+            } else if (tc != null) {
+                tc.setPosition(new Vector3d(tx, bed.y(), tz));
+                arrived = true;
             }
             if (arrived) {
-                setSleeping(store, ref, true);
+                lieInBed(world, store, ref, bed);
                 sleeping.add(c.getNpcUuid());
             }
         }
@@ -116,7 +114,7 @@ public final class BedSleepController {
                 if (!sleeping.contains(uuid)) {
                     Ref<EntityStore> ref = resolveRef(entityStore, uuid);
                     if (ref != null) {
-                        setSleeping(store, ref, false);
+                        wakeUp(store, ref);
                     }
                 }
             }
@@ -151,8 +149,47 @@ public final class BedSleepController {
         for (String uuid : prev) {
             Ref<EntityStore> ref = resolveRef(entityStore, uuid);
             if (ref != null) {
-                setSleeping(store, ref, false);
+                wakeUp(store, ref);
             }
+        }
+    }
+
+    /** Lie on the bed: mount point of the bed block, otherwise exact cell, aligned yaw, Sleep pose. */
+    private static void lieInBed(World world, Store<EntityStore> store, Ref<EntityStore> ref,
+                                 BedSleepPlanner.BedSlot bed) {
+        boolean mounted = BedMount.mount(world, store, ref, bed.x(), bed.y(), bed.z());
+        if (!mounted) {
+            TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+            if (tc != null) {
+                tc.setPosition(new Vector3d(bed.x() + 0.5, bed.y() + 0.4, bed.z() + 0.5));
+                double dx = bed.x() - bed.standX();
+                double dz = bed.z() - bed.standZ();
+                float yaw = (float) Math.atan2(-dx, -dz);
+                tc.setRotation(new com.hypixel.hytale.math.vector.Rotation3f(0.0f, yaw, 0.0f));
+            }
+        }
+        setSleeping(store, ref, true);
+        try {
+            com.hypixel.hytale.server.core.entity.AnimationUtils.playAnimation(
+                    ref, com.hypixel.hytale.protocol.AnimationSlot.Status, "Sleep", store);
+        } catch (RuntimeException ignored) {
+            // Model without a Sleep set still lies down through the bed mount.
+        }
+    }
+
+    private static void wakeUp(Store<EntityStore> store, Ref<EntityStore> ref) {
+        BedMount.dismount(store, ref);
+        setSleeping(store, ref, false);
+        try {
+            com.hypixel.hytale.server.core.entity.AnimationUtils.stopAnimation(
+                    ref, com.hypixel.hytale.protocol.AnimationSlot.Status, store);
+        } catch (RuntimeException ignored) {
+            // ignore
+        }
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        if (tc != null) {
+            Vector3d pos = tc.getPosition();
+            tc.setPosition(new Vector3d(pos.x, pos.y, pos.z));
         }
     }
 

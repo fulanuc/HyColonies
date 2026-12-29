@@ -414,6 +414,7 @@ public final class DisplayDebugBuildingPreviewRenderer implements BuildingPrevie
             case CANDLE -> COLOR_LANTERN;
             case PLANTER -> COLOR_FLOWER;
             case STAIRS_STONE, SLAB_STONE -> COLOR_STONE;
+            case STAIRS_WOOD -> COLOR_WOOD;
             case SIGN -> COLOR_WOOD;
         };
     }

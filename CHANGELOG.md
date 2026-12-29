@@ -9,6 +9,21 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.8-alpha] - 2026-12-29
+
+Fechada em 29/12/2026. `./gradlew clean test jar --max-workers=1`: 213 testes, 0 falhas. JAR `hycolonies-0.1.8-alpha.jar`: 1.356.056 bytes, SHA256 `5a5c837d676fdce4df387754ebc217a85343ca850320bec30d6242c117a1c714`. Inclui as plantas oficiais do Arteiro: sem pórticos de tronco e sem as STAIRS_STONE das entradas, casas com 2º andar nos níveis 3 e 4, maxHeight 11 (cottage e manor) e 10 (l_shape), footprint 9×9. Os degraus automáticos da porta até o chão em barranco continuam. Instalada no Odyssey em 29/12/2026 às 14:44 (horário de Brasília), com backup da 0.1.7 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.7-alpha-pre-0.1.8-20261229-144453.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.8-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.
+
+### Adicionado
+- Material `STAIRS_WOOD`: escada de tábua `Wood_Softwood_Stairs`, do set `Wood_Softwood_Planks`, o mesmo das tábuas `WOOD_PLANK`. `:FACE` é a direção da subida, igual à `STAIRS_STONE`: N=0, W=1, S=2, E=3; sem sufixo, sobe para o norte. Entrou na paleta, na rotação, em `isSoftDecor`, no parse e na especificação de materiais.
+
+### Corrigido
+- Altura: o footprint salvo de casas antigas ainda guardava maxHeight 9. A altura efetiva passa a ser a maior entre a salva e a da planta atual, então a checagem de espaço, a varredura de upgrade e a limpeza de vegetação do construtor físico cobrem 10 e 11. A limpeza e a drenagem do debugbuild já usavam a altura da planta, inclusive no upgrade.
+- Sono: `MovementStates.sleeping` deixava o NPC em pé ao lado da cama. Ao chegar, o colono é montado no ponto de cama do bloco, como o jogador (`MovementControllerType.Bed`), o que posiciona e alinha a rotação. Se a cama não puder ser montada, ele é posto na célula da cama com a animação `Sleep`. A chegada exige a altura da cama, para não dormir no térreo sob uma cama do 2º andar. Se o caminho travar perto da casa, o colono é colocado na cama. De manhã ele desmonta e levanta.
+- Sem-casa: a reunião noturna escolhia cadeiras dentro da Prefeitura e empilhava colonos. Cadeiras dentro de prédios e pontos do anel dentro do footprint deixam de ser usados; os sem-casa ficam no chão em volta da fogueira, espaçados, e sentam.
+- Placa: `Furniture_Village_Sign` usa `Block_Primary`/`Block_Secondary`, então `UseBlockEvent.Pre` não dispara. Quando o jogador fica a até 2,6 blocos da placa, o chat mostra os moradores, com intervalo de 8 s.
+- Encosta: o fallback do construtor, depois de travar, dava um passo curto e podia repetir o travamento. Se estiver a até 6 blocos do alvo, o passo fecha a aproximação.
+- `/hycolonies menu`: o cliente caía com "Failed to parse or resolve document for Custom UI AppendInline command. Selector: #CaneGrid". O menu montava botões inline com textura `../HyColonies/...`. Os atalhos agora vêm do modelo `Pages/HyColoniesCaneShortcutCell.ui`, como o editor de bandeira.
+
 ## [0.1.7-alpha] - 2026-12-29
 
 Fechada em 29/12/2026. `./gradlew clean test jar --max-workers=1`: 208 testes, 0 falhas. JAR `hycolonies-0.1.7-alpha.jar`: 1.350.159 bytes, SHA256 `8965b40b990eb87a3dae8bb23eb3debdba36bb84f1f1406d3b3f7858e91e2f80`. Inclui as plantas oficiais do Arteiro: cottage, l_shape e manor com N camas no nível N, e SIGN:S a 2 de altura nas 12 combinações de casa e nível. Instalada no Odyssey em 29/12/2026 às 14:07 (horário de Brasília), com backup da 0.1.6 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.6-alpha-pre-0.1.7-20261229-140729.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.7-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.

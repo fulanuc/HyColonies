@@ -99,6 +99,26 @@ public class ColonyBuilding {
         rotationSteps = Math.floorMod(rotationSteps, 4);
     }
 
+    /**
+     * Reserved height. Saves written before a blueprint grew (houses went from 9 to 10/11)
+     * keep the old value, so the current blueprint height wins when it is taller.
+     */
+    public int effectiveMaxHeight() {
+        int h = Math.max(1, maxHeight);
+        try {
+            if (type != null) {
+                var bp = BlueprintRegistry.getInstance().getBlueprint(type, variantId)
+                        .orElse(BlueprintRegistry.getInstance().getDefault(type));
+                if (bp != null) {
+                    h = Math.max(h, bp.getMaxHeight());
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // Registry not loaded (tests without assets): keep the stored height.
+        }
+        return h;
+    }
+
     public FootprintBox getFootprint() {
         int w = (rotationSteps % 2 == 0) ? footprintWidth : footprintDepth;
         int d = (rotationSteps % 2 == 0) ? footprintDepth : footprintWidth;
@@ -108,7 +128,7 @@ public class ColonyBuilding {
                 anchorX - halfW,
                 anchorX - halfW + w - 1,
                 anchorY,
-                anchorY + Math.max(1, maxHeight) - 1,
+                anchorY + effectiveMaxHeight() - 1,
                 anchorZ - halfD,
                 anchorZ - halfD + d - 1
         );

@@ -83,11 +83,12 @@ class RoofFacingAndToolIdsTest {
                                         || b.material() == BlueprintMaterial.BANNER
                                         || com.hycolonies.core.building.FurnitureFootprint.isFurniture(b.material())
                                         || b.material() == BlueprintMaterial.STAIRS_STONE
+                                        || b.material() == BlueprintMaterial.STAIRS_WOOD
                                         || b.material() == BlueprintMaterial.SLAB_STONE
                                         || b.material() == BlueprintMaterial.SIGN,
                                 bp.getVariantId() + " lv" + lv + " facing on non-orientable " + b.material());
                         assertTrue(b.nativeRotationIndex() >= 0 && b.nativeRotationIndex() <= 3);
-                        if (b.material() == BlueprintMaterial.STAIRS_STONE) {
+                        if (b.material() == BlueprintMaterial.STAIRS_STONE || b.material() == BlueprintMaterial.STAIRS_WOOD) {
                             assertEquals(b.facing().nativeStairRotationIndex(), b.nativeRotationIndex());
                         } else {
                             assertEquals(b.facing().nativeRoofRotationIndex(), b.nativeRotationIndex());

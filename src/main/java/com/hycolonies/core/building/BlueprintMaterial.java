@@ -59,6 +59,8 @@ public enum BlueprintMaterial {
     // Entrances (0.1.4)
     /** Stone stairs, walkable; :FACE is the direction the steps climb toward. */
     STAIRS_STONE,
+    /** Plank stairs, walkable; same climb rotation as STAIRS_STONE. */
+    STAIRS_WOOD,
     /** Stone slab, walkable. */
     SLAB_STONE,
     /** Wall/standing sign; :FACE is the direction the sign faces. */
@@ -88,7 +90,7 @@ public enum BlueprintMaterial {
     }
 
     public boolean isSoftDecor() {
-        return this == STAIRS_STONE || this == SLAB_STONE || this == RUG || this == BANNER || this == FLOWER_BED || this == LEAVES || this == FENCE || this == PATH || this == LANTERN || this == FARMLAND;
+        return this == STAIRS_STONE || this == STAIRS_WOOD || this == SLAB_STONE || this == RUG || this == BANNER || this == FLOWER_BED || this == LEAVES || this == FENCE || this == PATH || this == LANTERN || this == FARMLAND;
     }
 
     /**

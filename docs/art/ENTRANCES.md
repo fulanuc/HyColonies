@@ -168,3 +168,21 @@ python3 apply_entrances.py \
 `/workspace/hycolonies-renders/v14_camas/check_all_016.py` agora reprova (sai com código 1) qualquer entrada com menos de 3 de altura livre, tanto no caminho (degrau, soleira, varanda) quanto no vão da porta, passagem ou pórtico (y=3 ocupado, inclusive por filler sobre a porta).
 
 Backup de antes desta mudança: `/workspace/hycolonies-renders/blueprints_backup_pre_vao_degrau/`.
+
+## 12. Pórtico e escada de pedra removidos (pedido do Rômulo)
+
+O Rômulo reprovou o pórtico de tronco (pilares na frente da fachada, verga e telhadinho), tanto na versão baixa quanto na alta: "simplesmente não deu certo esse approach e estragou seus designs todos". Também pediu para tirar a escada de pedra (STAIRS_STONE, e SLAB_STONE usado como degrau) da frente da porta. A distância entre o telhado e o chão continua sendo 3: com 2 fica apertado.
+
+O que vale agora, nos 16 blueprints e em todos os níveis:
+
+- **Sem pórtico.** Saíram os pilares na frente da fachada, a verga, o telhadinho e as lanternas que ficavam em cima deles. A fachada voltou a ser a original do prédio.
+- **Sem escada na frente da porta.** A porta é alcançada direto pelo caminho ou pela soleira, no nível do piso. Onde a soleira ficava 1 acima por causa da fundação, o caminho e a soleira ficam planos até a porta; quando precisa de soleira, ela é um bloco inteiro de pedra (STONE_FLOOR) no nível do piso, nunca escada. Não sobrou nenhum STAIRS_STONE nem SLAB_STONE nos blueprints. As escadas que a fundação em declive cria no código (do Codeiro) não fazem parte dos blueprints e não foram tocadas.
+- **Ficam:** caminho, soleira, lanternas no chão ou em poste, placa, estandarte, floreiras, camas e placas de morador das casas.
+- **Altura livre de 3 continua.** Sobre a soleira e o caminho, e no vão da porta (DOOR ocupa y=1 e y=2, y=3 fica livre, lintel em y=4 ou mais). Beirais e varandas originais que tinham subido só 1 (de y=3 para y=4) para dar os 3 livres continuam em y=4. Os que tinham subido 2 por causa do degrau desceram para o original +1 (y=4), com as lanternas descendo junto.
+- **Prefeitura clássica Nv4:** o beiral shallow sobre a entrada ficou em y=5, e não em y=4, porque em y=4 o filler dele (lado alto) caía sobre o telhado plano em (5..7, 4, 9). Em y=5 sobram 4 livres sobre o caminho. As lanternas das pontas ficam em cima dele, em y=6.
+- **Prefeitura courtyard Nv2:** a placa que ficava no beiral lateral foi para (3, 2, 6), na lateral do pátio, fora do caminho.
+
+No script `entradas_draft/apply_entrances.py`, `portico()` e `step()` foram desativadas e não geram mais nada. Rodar o script de novo não recria pórtico nem escada. Atenção: o script ainda redesenha soleira, caminho e decoração, então não deve ser rodado sobre os oficiais sem conferir o resultado.
+
+Backup do estado anterior a esta mudança (com camas e placas de morador): `/workspace/hycolonies-renders/blueprints_backup_pre_sem_portico/`.
+Imagens antes/depois: `/workspace/hycolonies-renders/v17_sem_portico/`.

@@ -123,6 +123,8 @@ public final class NativeBlockPalette {
         put("PLANTER", "Furniture_Village_Planter", "Furniture_Village_Pot", "Furniture_Village_Pot");
         // Entrances (0.1.4)
         put("STAIRS_STONE", "Rock_Stone_Cobble_Stairs", "Rock_Stone_Cobble", "Rock_Stone_Brick_Stairs", "Rock_Stone_Cobble");
+        // Plank stairs from the Wood_Softwood_Planks set, the same planks as WOOD_PLANK.
+        put("STAIRS_WOOD", "Wood_Softwood_Stairs", "Wood_Softwood_Planks", "Wood_Softwood_Stairs", "Wood_Softwood_Planks");
         put("SLAB_STONE", "Rock_Stone_Cobble_Half", "Rock_Stone_Cobble", "Rock_Stone_Brick_Half", "Rock_Stone_Cobble");
         put("SIGN", "Furniture_Village_Sign", "Furniture_Tavern_Sign", "Furniture_Tavern_Sign");
         put(BANNER, "Furniture_Human_Ruins_Banner", "Wood_Oak_Trunk", "Furniture_Outlander_Banner", "Wood_Oak_Trunk");

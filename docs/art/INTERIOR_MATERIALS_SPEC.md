@@ -58,6 +58,7 @@ Os chars são só sugestão: cada arquivo define a própria paleta, e o mesmo ch
 
 | Material | Id vanilla | Alternativa | :FACE | Regra |
 |---|---|---|---|---|
+| STAIRS_WOOD | Wood_Softwood_Stairs | Wood_Softwood_Planks | sim, N/E/S/W | escada de tabua do set Wood_Softwood_Planks; mesma rotacao da STAIRS_STONE: :FACE e a subida; N=0, W=1, S=2, E=3; sem sufixo sobe para o N. Caminhavel. |
 | STAIRS_STONE | Rock_Stone_Cobble_Stairs | Rock_Stone_Brick_Stairs | sim, N/E/S/W | caminhável; não conta como parede na detecção de portas. Nos rascunhos, STAIRS_STONE:N sobe para o prédio |
 | SLAB_STONE | Rock_Stone_Cobble_Half | Rock_Stone_Brick_Half | aceito, opcional | caminhável; não conta como parede |
 | SIGN | Furniture_Village_Sign | Furniture_Tavern_Sign | sim, N/E/S/W | placa ao lado da porta; SIGN:S na fachada sul |

@@ -161,34 +161,31 @@ public class CityCaneMenuPage extends InteractiveCustomUIPage<CityCaneMenuPage.C
             commands.set("#CaneColonyInfo.Text", "Funde uma colonia com a visao aerea.");
         }
 
-        StringBuilder sb = new StringBuilder();
-        for (int row = 0; row < 4; row++) {
-            sb.append("Group { Anchor: (Height: 80); LayoutMode: Left; ");
-            for (int col = 0; col < 2; col++) {
-                Shortcut s = SHORTCUTS[row * 2 + col];
-                boolean ok = site != null || s.action().equals("overview") || s.action().equals("refresh");
-                ok = ok && allowed(site, s.permission());
-                String bg = ok ? "../HyColonies/CardBg.png" : "../HyColonies/BtnSecondary_Disabled.png";
-                String titleColor = ok ? "#f5d07a" : "#6e7b8c";
-                sb.append("Button #Sc").append(row * 2 + col)
-                        .append(" { Anchor: (Width: 280, Height: 72); Style: (Default: (Background: \"").append(bg)
-                        .append("\"), Hovered: (Background: \"../HyColonies/CardHoverBg.png\"), Pressed: (Background: \"../HyColonies/CardHoverBg.png\"))); LayoutMode: Left; Padding: (Full: 10); ")
-                        .append("Group #ScIcon").append(row * 2 + col).append(" { Anchor: (Width: 40, Height: 40); Background: \"")
-                        .append(ColonyUiData.fromPages(s.icon())).append("\"; } ")
-                        .append("Group { Anchor: (Width: 10); } ")
-                        .append("Group { Anchor: (Width: 200, Height: 50); LayoutMode: Top; Padding: (Top: 6); ")
-                        .append("Label #ScTitle").append(row * 2 + col).append(" { Text: \"").append(s.title())
-                        .append(ok ? "" : " (bloqueado)").append("\"; Style: (FontSize: 14, RenderBold: true, TextColor: ")
-                        .append(titleColor).append("); Anchor: (Height: 22); } ")
-                        .append("Label #ScHint").append(row * 2 + col).append(" { Text: \"").append(s.hint())
-                        .append("\"; Style: (FontSize: 11, TextColor: #8e9fb3); Anchor: (Height: 18); } } } ");
-                sb.append("Group { Anchor: (Width: 12); } ");
-            }
-            sb.append("} ");
-        }
-        commands.appendInline("#CaneGrid", sb.toString());
+        commands.appendInline("#CaneGrid",
+                "Group #CaneRow0 { Anchor: (Height: 80); LayoutMode: Left; } "
+                        + "Group #CaneRow1 { Anchor: (Height: 80); LayoutMode: Left; } "
+                        + "Group #CaneRow2 { Anchor: (Height: 80); LayoutMode: Left; } "
+                        + "Group #CaneRow3 { Anchor: (Height: 80); LayoutMode: Left; } ");
+        int[] inRow = new int[4];
         for (int i = 0; i < SHORTCUTS.length; i++) {
-            events.addEventBinding(CustomUIEventBindingType.Activating, "#Sc" + i,
+            Shortcut s = SHORTCUTS[i];
+            int row = i / 2;
+            boolean ok = site != null || s.action().equals("overview") || s.action().equals("refresh");
+            ok = ok && allowed(site, s.permission());
+            String rowSel = "#CaneGrid #CaneRow" + row;
+            commands.append(rowSel, "Pages/HyColoniesCaneShortcutCell.ui");
+            String cell = rowSel + "[" + inRow[row] + "]";
+            inRow[row]++;
+            commands.set(cell + " #ScIcon.Background", "HyColonies/" + s.icon());
+            commands.set(cell + " #ScTitle.Text", s.title() + (ok ? "" : " (bloqueado)"));
+            commands.set(cell + " #ScHint.Text", s.hint());
+        }
+        int[] bindRow = new int[4];
+        for (int i = 0; i < SHORTCUTS.length; i++) {
+            int row = i / 2;
+            String cell = "#CaneGrid #CaneRow" + row + "[" + bindRow[row] + "]";
+            bindRow[row]++;
+            events.addEventBinding(CustomUIEventBindingType.Activating, cell,
                     EventData.of("Action", SHORTCUTS[i].action()), false);
         }
         commands.set("#CaneStatus.Text", status);
