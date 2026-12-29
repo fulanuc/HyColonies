@@ -100,6 +100,7 @@ public final class DebugBuildService {
                 order.setCompleted(true);
                 order.setBlockedReason(null);
             });
+            b.syncSavedBoundsFromBlueprint();
             b.setLevel(targetLevel);
             b.setTargetLevel(targetLevel);
             b.setState(ColonyBuilding.State.ACTIVE);

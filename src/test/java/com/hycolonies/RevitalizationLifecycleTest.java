@@ -8,6 +8,7 @@ import com.hycolonies.core.ColonyWorldRegistry;
 import com.hycolonies.core.RevitalizationEngine;
 import com.hycolonies.core.ThreatDirector;
 import com.hycolonies.core.WorldTimeCoordinator;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RevitalizationLifecycleTest {
 
+    @Tag("fast")
     @Test
     void fullRevitalizationLifecycleReachesThrivingColony() {
         ColonyWorldRegistry registry = new ColonyWorldRegistry(42L);
@@ -49,6 +51,7 @@ class RevitalizationLifecycleTest {
         assertEquals(ColonyStage.DORMANT_RUIN, dormant.getStage(), "Dormant ruin must remain dormant");
     }
 
+    @Tag("fast")
     @Test
     void failedRevitalizationEntersCooldownAndRecovers() {
         ColonyWorldRegistry registry = new ColonyWorldRegistry(99L);

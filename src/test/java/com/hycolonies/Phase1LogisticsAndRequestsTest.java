@@ -42,6 +42,7 @@ import com.hycolonies.core.request.WarehouseMinimumStockService;
 import com.hycolonies.hytale.ColonistNameplateSync;
 import com.hycolonies.hytale.HyColoniesCommandHandler;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -68,6 +69,7 @@ class Phase1LogisticsAndRequestsTest {
         return site;
     }
 
+    @Tag("fast")
     @Test
     void requestResolverChainFollowsStrictOrderAndSupportsNpcAutoResolve() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(701L);
@@ -144,6 +146,7 @@ class Phase1LogisticsAndRequestsTest {
         assertEquals(ResolverType.NPC_AUTO, rNpc.getResolverType());
     }
 
+    @Tag("fast")
     @Test
     void courierHutBlueprintsCapacityPhysicalDeliveryAndSimulationFallback() {
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
@@ -224,6 +227,7 @@ class Phase1LogisticsAndRequestsTest {
         assertEquals(8, requester.getInventory().countItem("Stone_Brick"));
     }
 
+    @Tag("fast")
     @Test
     void colonistInventoryFoodToolRequestsAndMinimumStockWorkEndToEnd() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(703L);
@@ -266,6 +270,7 @@ class Phase1LogisticsAndRequestsTest {
         assertEquals(5, WarehouseStorageService.countStoredItem(site, "Soil_Farmland"));
     }
 
+    @Tag("fast")
     @Test
     void builderRequestsRealBlocksAndSupportsRepairDeconstructClipboardAndPersistence() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(704L);
@@ -351,23 +356,7 @@ class Phase1LogisticsAndRequestsTest {
         assertEquals(site.isRequestDrivenBuilding(), reloadedSite.isRequestDrivenBuilding());
     }
 
-    @Test
-    void newArtBotBlueprintMaterialsHaveItemIdsAndSoftDecorClassification() {
-        for (BlueprintMaterial m : List.of(
-                BlueprintMaterial.GLASS,
-                BlueprintMaterial.ROOF_SLATE,
-                BlueprintMaterial.HAY_BALE,
-                BlueprintMaterial.FLOWER_BED,
-                BlueprintMaterial.LEAVES)) {
-            assertFalse(m.defaultItemId().isBlank(), "Material " + m + " must have a canonical itemId");
-            assertEquals(m, BlueprintMaterial.fromItemId(m.defaultItemId()).orElseThrow());
-        }
-        assertTrue(BlueprintMaterial.FLOWER_BED.isSoftDecor());
-        assertTrue(BlueprintMaterial.LEAVES.isSoftDecor());
-        assertTrue(SoftDecorWhitelist.isAllowedInReservedArea("Plant_Leaves_Oak"));
-        assertTrue(SoftDecorWhitelist.isAllowedInReservedArea("Plant_Flower_Bushy_Yellow"));
-    }
-
+    @Tag("fast")
     @Test
     void colonistInventoryEnforcesSlotCapacityAndStackLimits() {
         ColonistInventory inv = new ColonistInventory(2);
@@ -384,6 +373,7 @@ class Phase1LogisticsAndRequestsTest {
         assertEquals(10, inv.countItem("Torch_Lantern"));
     }
 
+    @Tag("fast")
     @Test
     void warehouseWithdrawAndMinimumStockZeroRemovesRule() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(705L);

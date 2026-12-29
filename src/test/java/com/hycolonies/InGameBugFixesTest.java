@@ -23,6 +23,7 @@ import com.hycolonies.core.movement.ColonistGroundResolver;
 import com.hycolonies.hytale.SettlementBuilder;
 import com.hycolonies.hytale.flag.ColonyBannerService;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -39,6 +40,7 @@ class InGameBugFixesTest {
     }
 
     // Bug 1: Anchor Y is locked once resolved and never re-derived on top of roofs
+    @Tag("fast")
     @Test
     void siteAndBuildingAnchorYStayLockedAcrossRematerialization() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(101L);
@@ -75,6 +77,7 @@ class InGameBugFixesTest {
     }
 
     // Bug 2: Colonists never spawn or stand on roofs, leaves, or banners
+    @Tag("fast")
     @Test
     void groundResolverNeverPlacesColonistOnRoof() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(202L);
@@ -106,18 +109,8 @@ class InGameBugFixesTest {
         }
     }
 
-    @Test
-    void legacySiteSpawnSpotsAvoidLegacyPads() {
-        ColonyWorldRegistry reg = new ColonyWorldRegistry(203L);
-        ColonySite site = reg.registerNativeVillage("aurelia", "Aurelia", 0, 70, 0, ColonySpecialization.FARMING);
-        for (int i = 0; i < 8; i++) {
-            int[] spot = ColonistGroundResolver.pickSpawnSpot(site, i, 8);
-            assertFalse(ColonistGroundResolver.isInsideLegacyStructure(site, spot[0], spot[2]),
-                    "Legacy spawn spot " + i + " landed on a legacy building roof pad");
-        }
-    }
-
     // Bug 3: Town Hall banners appear for active colonies even at level 0 and overwrite grass/flowers
+    @Tag("fast")
     @Test
     void bannerSpotsEmittedForActiveNpcAndPlayerColoniesAtLevelZero() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(303L);
@@ -140,6 +133,7 @@ class InGameBugFixesTest {
     }
 
     // Bug 6: DebugBuildService instantly builds/upgrades with roof FACE blocks and clears active orders
+    @Tag("fast")
     @Test
     void debugBuildInstantlyCompletesBuildingsAndSeedsIfEmpty() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(606L);
@@ -167,6 +161,7 @@ class InGameBugFixesTest {
     }
 
     // Bug 6: debugspeed > 1 allows > 4 blocks per physical tick and does not block next-day simulated tick
+    @Tag("fast")
     @Test
     void debugSpeedNotCappedAtFourBlocksPerPoll() {
         BuilderPace.setDebugMultiplier(5000.0);

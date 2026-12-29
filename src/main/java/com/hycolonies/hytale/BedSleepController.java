@@ -1,6 +1,7 @@
 package com.hycolonies.hytale;
 
 import com.hycolonies.core.ColonySite;
+import com.hycolonies.core.building.ColonyBuilding;
 import com.hycolonies.core.colonist.BedSleepPlanner;
 import com.hycolonies.core.colonist.ColonistRecord;
 import com.hypixel.hytale.component.Ref;
@@ -51,13 +52,20 @@ public final class BedSleepController {
         Store<EntityStore> store = entityStore.getStore();
         for (Map.Entry<String, BedSleepPlanner.BedSlot> e : beds.entrySet()) {
             if (busyColonistIds != null && busyColonistIds.contains(e.getKey())) {
-                continue;
+                // Builder bedtime is a state, not an edge: once it is 19:45 or later, the builder
+                // goes to bed even if the physical builder still reports the colonist as busy.
+                if (!(builderEarly || night) || cRole(site, e.getKey()) != com.hycolonies.core.WorkerRole.BUILDER) {
+                    continue;
+                }
+                if (!night && !builderEarly) {
+                    continue;
+                }
             }
             ColonistRecord c = site.findColonist(e.getKey()).orElse(null);
             if (c == null || c.getNpcUuid() == null || c.getNpcUuid().isBlank()) {
                 continue;
             }
-            if (builderEarly && c.getRole() != com.hycolonies.core.WorkerRole.BUILDER) {
+            if (builderEarly && !night && c.getRole() != com.hycolonies.core.WorkerRole.BUILDER) {
                 continue;
             }
             Ref<EntityStore> ref = resolveRef(entityStore, c.getNpcUuid());
@@ -72,12 +80,19 @@ public final class BedSleepController {
             double tz = bed.z() + 0.5;
             TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
             if (walker != null && walker.isEnabled()) {
-                NativeColonistWalker.WalkStatus st = walker.walkTo(site, c.getNpcUuid(), tx, bed.y(), tz, 1.6);
+                double[] stairTarget = nextStairWaypoint(site, bed, tc);
+                NativeColonistWalker.WalkStatus st = walker.walkTo(site, c.getNpcUuid(),
+                        stairTarget == null ? tx : stairTarget[0],
+                        stairTarget == null ? bed.y() : stairTarget[1],
+                        stairTarget == null ? tz : stairTarget[2], 1.6);
                 arrived = st == NativeColonistWalker.WalkStatus.ARRIVED;
                 if (tc != null && arrived && Math.abs(tc.getPosition().y - bed.y()) > 1.25) {
                     arrived = false;
                 }
-                if (!arrived && (st == NativeColonistWalker.WalkStatus.NEEDS_FALLBACK
+                if (!arrived && st == NativeColonistWalker.WalkStatus.NEEDS_FALLBACK && tc != null && stairTarget != null) {
+                    // Stuck on the internal stair: step onto the next stair waypoint instead of cutting through the floor.
+                    tc.setPosition(new Vector3d(stairTarget[0], stairTarget[1], stairTarget[2]));
+                } else if (!arrived && (st == NativeColonistWalker.WalkStatus.NEEDS_FALLBACK
                         || st == NativeColonistWalker.WalkStatus.ARRIVED) && tc != null) {
                     // Stuck near the house, or horizontally at the bed but on the wrong floor:
                     // after the walker gives up, put the colonist on the bed, including upstairs.
@@ -124,6 +139,39 @@ public final class BedSleepController {
     }
 
 
+
+    private final Map<String, Integer> stairProgress = new HashMap<>();
+
+    /** Next stair waypoint toward an upstairs bed, or null when the colonist can walk to the bed. */
+    private double[] nextStairWaypoint(ColonySite site, BedSleepPlanner.BedSlot bed, TransformComponent tc) {
+        if (tc == null || bed == null) {
+            return null;
+        }
+        ColonyBuilding house = site.findBuilding(bed.buildingId()).orElse(null);
+        var route = com.hycolonies.core.colonist.StairClimbRoute.routeToBed(house, tc.getPosition().y, bed);
+        if (route.isEmpty()) {
+            return null;
+        }
+        String key = bed.buildingId() + ":" + bed.x() + ":" + bed.y() + ":" + bed.z();
+        int idx = stairProgress.getOrDefault(key, 0);
+        while (idx < route.size() - 1) {
+            var p = route.get(idx);
+            double dx = p.x() - tc.getPosition().x;
+            double dz = p.z() - tc.getPosition().z;
+            if (Math.sqrt(dx * dx + dz * dz) <= 1.2 && Math.abs(tc.getPosition().y - p.y()) <= 1.4) {
+                idx++;
+            } else {
+                break;
+            }
+        }
+        stairProgress.put(key, idx);
+        var p = route.get(Math.min(idx, route.size() - 1));
+        if (idx >= route.size() - 1) {
+            return null;
+        }
+        return new double[]{p.x(), p.y(), p.z()};
+    }
+
     /** Builder goes to bed about 15 game minutes before night (night starts at 20:00). */
     static boolean isBuilderBedtime(World world) {
         try {
@@ -134,7 +182,8 @@ public final class BedSleepController {
             }
             var dt = time.getGameDateTime();
             int minutes = dt.getHour() * 60 + dt.getMinute();
-            return minutes >= 20 * 60 - 15 && minutes < 20 * 60;
+            // State check: from 19:45 until dawn (06:00), including when /time jumps past the hour.
+            return minutes >= 20 * 60 - 15 || minutes < 6 * 60;
         } catch (RuntimeException e) {
             return false;
         }
@@ -207,6 +256,11 @@ public final class BedSleepController {
         } catch (RuntimeException ignored) {
             // best effort: the colonist still stays beside the bed
         }
+    }
+
+    private static com.hycolonies.core.WorkerRole cRole(ColonySite site, String colonistId) {
+        ColonistRecord c = site.findColonist(colonistId).orElse(null);
+        return c == null ? null : c.getRole();
     }
 
     private static Ref<EntityStore> resolveRef(EntityStore entityStore, String uuidStr) {

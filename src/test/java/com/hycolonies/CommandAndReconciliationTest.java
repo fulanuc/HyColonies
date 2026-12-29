@@ -9,6 +9,7 @@ import com.hycolonies.core.ThreatDirector;
 import com.hycolonies.core.WorldTimeCoordinator;
 import com.hycolonies.hytale.HyColoniesCommandHandler;
 import com.hycolonies.hytale.HyColoniesOverviewSnapshot;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CommandAndReconciliationTest {
 
+    @Tag("fast")
     @Test
     void commandHandlerAndOverviewSnapshotWorkEndToEnd() {
         ColonyWorldRegistry registry = new ColonyWorldRegistry(555L);
@@ -49,6 +51,7 @@ class CommandAndReconciliationTest {
         assertTrue(snapshot.toJson().contains("Ironhaven"));
     }
 
+    @Tag("fast")
     @Test
     void reconcileOnVisitIsIdempotent() {
         ColonyWorldRegistry registry = new ColonyWorldRegistry(888L);

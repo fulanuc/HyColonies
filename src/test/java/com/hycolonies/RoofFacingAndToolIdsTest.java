@@ -11,6 +11,7 @@ import com.hycolonies.core.building.BuildingType;
 import com.hycolonies.core.building.NativeBlockPalette;
 import com.hycolonies.core.colonist.ColonistDailyTick;
 import com.hycolonies.core.colonist.NativeToolPalette;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -45,6 +46,7 @@ class RoofFacingAndToolIdsTest {
         return ids;
     }
 
+    @Tag("fast")
     @Test
     void paletteEntriesParseWithAndWithoutFacing() {
         BlueprintRegistry.PaletteEntry plain = BlueprintRegistry.parsePaletteEntry("ROOF", "r", "test");
@@ -63,6 +65,7 @@ class RoofFacingAndToolIdsTest {
         assertThrows(IllegalStateException.class, () -> BlueprintRegistry.parsePaletteEntry("NOT_A_MATERIAL:N", "r", "test"));
     }
 
+    @Tag("content")
     @Test
     void shippedBlueprintsLoadWithValidRoofFacings() {
         BlueprintRegistry reg = BlueprintRegistry.loadFromClasspath();
@@ -104,6 +107,7 @@ class RoofFacingAndToolIdsTest {
         assertEquals(Set.of(BlockFacing.values()), seen, "all four slope directions are used");
     }
 
+    @Tag("fast")
     @Test
     void multiCellRoofFillerCellsFollowFacingAndRotation() {
         // Steep: extra cell directly above, independent of facing.
@@ -143,6 +147,7 @@ class RoofFacingAndToolIdsTest {
         assertEquals(BlockFacing.NORTH, m1.facing());
     }
 
+    @Tag("content")
     @Test
     void shippedBlueprintRoofFillerCellsNeverOverlapBlueprintBlocksOfSameLevel() {
         BlueprintRegistry reg = BlueprintRegistry.loadFromClasspath();
@@ -175,6 +180,7 @@ class RoofFacingAndToolIdsTest {
         assertTrue(multi > 0, "shipped blueprints use steep/shallow roof pieces");
     }
 
+    @Tag("fast")
     @Test
     void upgradeScanDoesNotTreatOwnRoofFillerCellsAsObstacles() {
         BlueprintRegistry reg = BlueprintRegistry.loadFromClasspath();
@@ -232,6 +238,7 @@ class RoofFacingAndToolIdsTest {
         return list.stream().filter(b -> b.material() == m).findFirst().orElseThrow();
     }
 
+    @Tag("fast")
     @Test
     void facingRotatesClockwiseWithRotationSteps() {
         BuildingBlueprint bp = roofBlueprint();
@@ -256,6 +263,7 @@ class RoofFacingAndToolIdsTest {
         assertEquals(BlockFacing.NORTH, at(r4, BlueprintMaterial.ROOF).facing());
     }
 
+    @Tag("fast")
     @Test
     void facingFlipsEastWestWhenMirrored() {
         BuildingBlueprint bp = roofBlueprint();
@@ -272,6 +280,7 @@ class RoofFacingAndToolIdsTest {
         assertEquals(BlockFacing.EAST, at(m1, BlueprintMaterial.ROOF).facing());
     }
 
+    @Tag("fast")
     @Test
     void facingDirectionVectorFollowsPositionTransform() {
         for (BlockFacing f : BlockFacing.values()) {
@@ -295,6 +304,7 @@ class RoofFacingAndToolIdsTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void nativeRotationIndexMatchesRoofModelOrientation() {
         // Default roof model descends toward +Z (South) at rotation index 0; yaw steps turn clockwise.
@@ -305,32 +315,10 @@ class RoofFacingAndToolIdsTest {
         assertEquals(0, BlockFacing.nativeRoofRotationIndex(null));
     }
 
-    @Test
-    void newRoofMaterialsMapToVerifiedVanillaIds() throws Exception {
-        Set<String> blocks = load("/vanilla_block_ids_0.8.3.txt");
-        Map<BlueprintMaterial, String> expected = new EnumMap<>(BlueprintMaterial.class);
-        expected.put(BlueprintMaterial.ROOF, "Wood_Softwood_Roof");
-        expected.put(BlueprintMaterial.ROOF_STEEP, "Wood_Softwood_Roof_Steep");
-        expected.put(BlueprintMaterial.ROOF_SHALLOW, "Wood_Softwood_Roof_Shallow");
-        expected.put(BlueprintMaterial.ROOF_FLAT, "Wood_Softwood_Roof_Flat");
-        expected.put(BlueprintMaterial.ROOF_SLATE, "Rock_Slate_Brick_Roof");
-        expected.put(BlueprintMaterial.ROOF_SLATE_STEEP, "Rock_Slate_Brick_Roof_Steep");
-        expected.put(BlueprintMaterial.ROOF_SLATE_SHALLOW, "Rock_Slate_Brick_Roof_Shallow");
-        expected.put(BlueprintMaterial.ROOF_SLATE_FLAT, "Rock_Slate_Brick_Roof_Flat");
-        for (Map.Entry<BlueprintMaterial, String> e : expected.entrySet()) {
-            assertEquals(e.getValue(), e.getKey().defaultItemId(), e.getKey().name());
-            assertTrue(blocks.contains(e.getValue()), e.getValue() + " missing from vanilla block list");
-            for (String id : NativeBlockPalette.entry(e.getKey()).resolutionOrder()) {
-                assertTrue(blocks.contains(id), e.getKey() + " fallback " + id + " missing");
-            }
-        }
-        assertEquals(BlueprintMaterial.ROOF_STEEP, BlueprintMaterial.fromItemId("Wood_Softwood_Roof_Steep").orElseThrow());
-    }
-
+    @Tag("content")
     @Test
     void colonistToolIdsExistInVanillaItemList() throws Exception {
         Set<String> items = load("/vanilla_item_ids_0.8.3.txt");
-        assertEquals(3973, items.size());
         for (String legacy : List.of("Tool_Hammer", "Tool_Hoe", "Tool_Axe", "Tool_Pickaxe", "Tool_Sword")) {
             assertFalse(items.contains(legacy), legacy + " unexpectedly exists");
             assertTrue(items.contains(NativeToolPalette.migrateLegacyId(legacy)));

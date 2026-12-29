@@ -92,6 +92,7 @@ public class NightGatheringController {
                 config.nightGatheringRingSpacing,
                 config.nightGatheringMaxRings
         );
+        plan = keepValidGatheringSpots(world, site, reader, fire, plan);
 
         String sitAnim = resolveSitEmoteId();
         EntityStore entityStore = world.getEntityStore();
@@ -165,6 +166,48 @@ public class NightGatheringController {
         }
         seatedNpcUuidsByColony.put(site.getId(), nowSeated);
         site.setNightGatheringActive(true);
+    }
+
+
+    private static List<NightGatheringPlanner.GatheringSlot> keepValidGatheringSpots(
+            World world, ColonySite site, BuildingManager.BlockReader reader, int[] fire,
+            List<NightGatheringPlanner.GatheringSlot> plan) {
+        com.hycolonies.core.colonist.GatheringGround.Probe probe = new com.hycolonies.core.colonist.GatheringGround.Probe() {
+            @Override public String blockId(int x, int y, int z) {
+                return reader.getBlockId(x, y, z);
+            }
+            @Override public boolean fluid(int x, int y, int z) {
+                return SettlementBuilder.hasFluid(world, x, y, z);
+            }
+        };
+        List<NightGatheringPlanner.GatheringSlot> kept = new ArrayList<>();
+        List<NightGatheringPlanner.GatheringSlot> rejected = new ArrayList<>();
+        for (NightGatheringPlanner.GatheringSlot slot : plan) {
+            int gy = SettlementBuilder.resolveWalkableGroundY(world, site,
+                    (int) Math.floor(slot.x()), (int) Math.floor(slot.z()), fire[1]);
+            if (com.hycolonies.core.colonist.GatheringGround.validSpot(
+                    probe, site, fire[0], fire[1], fire[2], slot.x(), gy, slot.z())) {
+                kept.add(slot);
+            } else {
+                rejected.add(slot);
+            }
+        }
+        if (rejected.isEmpty()) {
+            return kept;
+        }
+        List<double[]> fallback = com.hycolonies.core.colonist.GatheringGround.fallbackSpots(probe, site, fire[1]);
+        int fi = 0;
+        for (NightGatheringPlanner.GatheringSlot slot : rejected) {
+            if (fi >= fallback.size()) {
+                break;
+            }
+            double[] p = fallback.get(fi++);
+            kept.add(new NightGatheringPlanner.GatheringSlot(
+                    slot.colonistId(), p[0], p[1], p[2],
+                    NightGatheringPlanner.yawFacing(p[0], p[2], fire[0] + 0.5, fire[2] + 0.5),
+                    NightGatheringPlanner.SeatKind.GROUND_RING, 0));
+        }
+        return kept;
     }
 
     public void standUpColony(World world, ColonySite site) {

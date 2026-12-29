@@ -10,6 +10,7 @@ import com.hycolonies.core.RelationTier;
 import com.hycolonies.core.RevitalizationEngine;
 import com.hycolonies.core.ThreatDirector;
 import com.hycolonies.core.WorldTimeCoordinator;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LivingWorldSimulationTest {
 
+    @Tag("fast")
     @Test
     void thirtyDayMultiColonyLivingWorldSimulation() {
         ColonyWorldRegistry registry = new ColonyWorldRegistry(20261227L);
@@ -84,6 +86,7 @@ class LivingWorldSimulationTest {
                 || registry.getDiplomacy().getRelationTier("oakvale", "goldport") == RelationTier.ALLIED);
     }
 
+    @Tag("fast")
     @Test
     void timeJumpCatchUpMatchesDayByDaySimulation() {
         ColonyWorldRegistry stepReg = new ColonyWorldRegistry(777L);

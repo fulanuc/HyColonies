@@ -169,6 +169,31 @@ public class ColonyBuilding {
     public int getFootprintWidth() { return footprintWidth; }
     public int getFootprintDepth() { return footprintDepth; }
     public int getMaxHeight() { return maxHeight; }
+
+    /** Reload the current blueprint size into the saved footprint (old saves kept maxHeight 9). */
+    public void syncSavedBoundsFromBlueprint() {
+        try {
+            if (type == null) {
+                return;
+            }
+            var bp = BlueprintRegistry.getInstance().getBlueprint(type, variantId)
+                    .orElse(BlueprintRegistry.getInstance().getDefault(type));
+            if (bp == null) {
+                return;
+            }
+            if (bp.getMaxHeight() > 0) {
+                this.maxHeight = bp.getMaxHeight();
+            }
+            if (bp.getFootprintWidth() > 0) {
+                this.footprintWidth = bp.getFootprintWidth();
+            }
+            if (bp.getFootprintDepth() > 0) {
+                this.footprintDepth = bp.getFootprintDepth();
+            }
+        } catch (RuntimeException ignored) {
+            // Registry unavailable: keep saved bounds.
+        }
+    }
     public State getState() { return state; }
     public void setState(State state) { this.state = state; }
     public String getBlockedReason() { return blockedReason; }

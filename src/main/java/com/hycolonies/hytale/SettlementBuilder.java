@@ -350,6 +350,7 @@ public class SettlementBuilder {
         if (world == null || building == null || blueprint == null) {
             return 0;
         }
+        building.syncSavedBoundsFromBlueprint();
         FootprintBox box = building.getFootprint();
         int top = baseY + Math.max(1, blueprint.getMaxHeight()); // all blueprint heights plus 1 above the top
         java.util.Set<String> solid = blueprintSolidCells(building, blueprint, level, baseY);
@@ -393,6 +394,7 @@ public class SettlementBuilder {
                 }
             }
         }
+        cleared += clearOldRoofOutsideFootprint(world, box, baseY, top, assetMap);
         cleared += drainWaterInFootprint(world, building, blueprint, baseY);
         return cleared;
     }
@@ -424,6 +426,48 @@ public class SettlementBuilder {
             }
         }
         return solid;
+    }
+
+
+    /** Old roof pieces left one block outside the footprint by a previous blueprint. Never removes other blocks there. */
+    private static int clearOldRoofOutsideFootprint(World world, FootprintBox box, int baseY, int top,
+                                                    BlockTypeAssetMap<String, BlockType> assetMap) {
+        if (world == null || box == null || assetMap == null) {
+            return 0;
+        }
+        ChunkStore chunkStore = world.getChunkStore();
+        int cleared = 0;
+        for (int y = baseY; y <= top; y++) {
+            for (int z = box.minZ() - 1; z <= box.maxZ() + 1; z++) {
+                for (int x = box.minX() - 1; x <= box.maxX() + 1; x++) {
+                    boolean outside = x < box.minX() || x > box.maxX() || z < box.minZ() || z > box.maxZ();
+                    if (!outside) {
+                        continue;
+                    }
+                    Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+                    if (sectionRef == null || !sectionRef.isValid()) {
+                        continue;
+                    }
+                    BlockSection sec = chunkStore.getStore().getComponent(sectionRef, BlockSection.getComponentType());
+                    if (sec == null) {
+                        continue;
+                    }
+                    int id = sec.get(x & ChunkUtil.SIZE_MASK, y & ChunkUtil.SIZE_MASK, z & ChunkUtil.SIZE_MASK);
+                    if (id <= 0 || id == BlockType.EMPTY_ID) {
+                        continue;
+                    }
+                    BlockType bt = assetMap.getAsset(id);
+                    String bid = bt != null ? bt.getId() : null;
+                    if (bid == null || !bid.toLowerCase(java.util.Locale.ROOT).contains("roof")) {
+                        continue;
+                    }
+                    if (BlockOperations.setBlock(chunkStore, sectionRef, x, y, z, BlockType.EMPTY_ID, BlockType.EMPTY, 0, 0, 0)) {
+                        cleared++;
+                    }
+                }
+            }
+        }
+        return cleared;
     }
 
     /**
@@ -471,6 +515,14 @@ public class SettlementBuilder {
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    public static boolean hasFluid(World world, int x, int y, int z) {
+        if (world == null) {
+            return false;
+        }
+        String id = fluidIdAt(world.getChunkStore(), x, y, z);
+        return id != null && !id.isBlank();
     }
 
     public static boolean isWaterFluidId(String id) {

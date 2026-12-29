@@ -17,6 +17,7 @@ import com.hycolonies.core.map.ColonyMapMarkers;
 import com.hycolonies.core.map.ColonyMapSnapshot;
 import com.hycolonies.core.permission.ColonyRank;
 import com.hycolonies.core.permission.PermissionService;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -37,6 +38,7 @@ class ColonyMapAndFlagTest {
         return site;
     }
 
+    @Tag("fast")
     @Test
     void flagPersistsThroughJsonRoundTrip() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);
@@ -55,6 +57,7 @@ class ColonyMapAndFlagTest {
         assertTrue(f.isCustomized());
     }
 
+    @Tag("fast")
     @Test
     void npcVillagesGetDeterministicDefaultFlags() {
         ColonyWorldRegistry a = new ColonyWorldRegistry(1L);
@@ -72,6 +75,7 @@ class ColonyMapAndFlagTest {
                 a.registerAbandonedRuin("r1", "Ruin", 300, 64, 300, 1.0, ColonySpecialization.FARMING)).getColor());
     }
 
+    @Tag("fast")
     @Test
     void flagValidationRejectsUnknownValuesAndKeepsPrevious() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);
@@ -92,6 +96,7 @@ class ColonyMapAndFlagTest {
         assertEquals(ColonyColor.LIGHT_BLUE, ColonyColor.parse("azul-claro").orElseThrow());
     }
 
+    @Tag("fast")
     @Test
     void onlyOwnerOrOfficerMayChangeFlagWhenPermissionsEnforced() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);
@@ -113,6 +118,7 @@ class ColonyMapAndFlagTest {
         assertFalse(ColonyMapMarkers.canView(site, hostile));
     }
 
+    @Tag("fast")
     @Test
     void flagChangesAreWrittenToTheEventLog() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);
@@ -124,6 +130,7 @@ class ColonyMapAndFlagTest {
         assertTrue(site.getEventLog().getEntries().get(before).getMessage().contains("Bandeira"));
     }
 
+    @Tag("fast")
     @Test
     void asciiMapShowsBuildingsLevelsAndLegend() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);
@@ -151,6 +158,7 @@ class ColonyMapAndFlagTest {
         assertTrue(text.contains("p1-farm"), text);
     }
 
+    @Tag("fast")
     @Test
     void markerDataContainsCenterBuildingsAndColonists() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);

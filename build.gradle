@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.hycolonies'
-version = '0.1.8-alpha'
+version = '0.1.9-alpha'
 
 java {
     toolchain {
@@ -31,6 +31,39 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+def configureLayer = { Test task ->
+    task.testClassesDirs = sourceSets.test.output.classesDirs
+    task.classpath = sourceSets.test.runtimeClasspath
+    task.shouldRunAfter tasks.named('testClasses')
+}
+
+tasks.register('testFast', Test) {
+    description = 'Domain and regression tests that are neither content nor slow.'
+    group = 'verification'
+    configureLayer(it)
+    useJUnitPlatform {
+        includeTags 'fast'
+    }
+}
+
+tasks.register('testContent', Test) {
+    description = 'Content contracts: .ui, vanilla catalog, blueprints and flags.'
+    group = 'verification'
+    configureLayer(it)
+    useJUnitPlatform {
+        includeTags 'content'
+    }
+}
+
+tasks.register('testSlow', Test) {
+    description = 'Long simulations only.'
+    group = 'verification'
+    configureLayer(it)
+    useJUnitPlatform {
+        includeTags 'slow'
+    }
 }
 
 tasks.named('jar') {

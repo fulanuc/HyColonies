@@ -10,6 +10,7 @@ import com.hycolonies.core.RevitalizationEngine;
 import com.hycolonies.core.ThreatDirector;
 import com.hycolonies.core.WorldTimeCoordinator;
 import com.hycolonies.hytale.SettlementBuilder;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PersistenceRoundTripTest {
 
+    @Tag("fast")
     @Test
     void jsonAndFileRoundTripPreservesExactStateIncludingLastBuiltStage(@TempDir Path tempDir) throws IOException {
         ColonyWorldRegistry original = new ColonyWorldRegistry(1337L);

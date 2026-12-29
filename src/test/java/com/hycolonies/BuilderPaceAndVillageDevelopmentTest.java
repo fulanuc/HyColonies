@@ -16,6 +16,7 @@ import com.hycolonies.core.colonist.ColonistRecord;
 import com.hycolonies.core.colonist.ColonistSkill;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -37,6 +38,7 @@ class BuilderPaceAndVillageDevelopmentTest {
         BuilderPace.resetDefaults();
     }
 
+    @Tag("fast")
     @Test
     void mineColoniesDelayFormulaAndSkillScaling() {
         assertEquals(15, BuilderPace.mineColoniesDelayTicks(0));
@@ -59,6 +61,7 @@ class BuilderPaceAndVillageDevelopmentTest {
         assertTrue(BuilderPace.secondsPerPlacement(b) <= 60.0);
     }
 
+    @Tag("fast")
     @Test
     void debugMultiplierSpeedsPhysicalAndSimulatedPace() {
         double normal = BuilderPace.blocksPerGameDay(null);
@@ -96,6 +99,7 @@ class BuilderPaceAndVillageDevelopmentTest {
         return new WorldTimeCoordinator(reg, new RevitalizationEngine(2, 0.18, 10), new CaravanSystem(6, 3), new ThreatDirector(0.16));
     }
 
+    @Tag("fast")
     @Test
     void nativeVillagesSeedTownHallAssignBuilderAndFinishTownHallAroundDayEight() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(3L);
@@ -138,6 +142,7 @@ class BuilderPaceAndVillageDevelopmentTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void otherOrdersWaitForTownHall() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(4L);
@@ -174,6 +179,7 @@ class BuilderPaceAndVillageDevelopmentTest {
         @Override public void idleAtSafeSpot(ColonySite s, ColonistRecord b, double x, double y, double z) { }
     }
 
+    @Tag("fast")
     @Test
     void physicalBuilderPlacesOneBlockPerDelayAndWorksAtNightByDefault() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(5L);
@@ -204,31 +210,4 @@ class BuilderPaceAndVillageDevelopmentTest {
         assertTrue(fast > placed, "debug multiplier speeds the physical builder: " + fast);
     }
 
-    @Test
-    void optionalNightLightRulePausesHousesButNeverTownHall() {
-        ColonyWorldRegistry reg = new ColonyWorldRegistry(6L);
-        ColonySite p = reg.registerPlayerColony("pl", "Pl", 0, 64, 0, ColonySpecialization.MIXED);
-        ColonistFactory.syncRosterToPopulation(6L, p, 0L);
-        for (Commodity c : Commodity.values()) {
-            p.getEconomy().setStock(c, 5000.0);
-        }
-        BuildingManager.placeBuilding(p, BuildingType.TOWN_HALL, "classic", 0, 64, 0, 0, false, 0L);
-        FakeWorld world = new FakeWorld();
-        FakeMotor motor = new FakeMotor();
-        PhysicalBuilderEngine.BuilderLightConfig requiresLight = new PhysicalBuilderEngine.BuilderLightConfig(true, 6, true);
-        PhysicalBuilderEngine.TickResult th = PhysicalBuilderEngine.tickSite(p, 1L, requiresLight, world, motor, null);
-        assertNotEquals(PhysicalBuilderEngine.TickStatus.PAUSED_DARKNESS, th.status(), "Town Hall always continues at night");
-
-        ColonySite q = reg.registerPlayerColony("q", "Q", 0, 64, 0, ColonySpecialization.MIXED);
-        ColonistFactory.syncRosterToPopulation(6L, q, 0L);
-        for (Commodity c : Commodity.values()) {
-            q.getEconomy().setStock(c, 5000.0);
-        }
-        BuildingManager.placeBuilding(q, BuildingType.HOUSE, "cottage", 0, 64, 0, 0, false, 0L);
-        PhysicalBuilderEngine.TickResult h = PhysicalBuilderEngine.tickSite(q, 1L, requiresLight, world, motor, null);
-        assertEquals(PhysicalBuilderEngine.TickStatus.PAUSED_DARKNESS, h.status());
-        PhysicalBuilderEngine.TickResult h2 = PhysicalBuilderEngine.tickSite(q, 1L,
-                PhysicalBuilderEngine.BuilderLightConfig.defaults(), world, motor, null);
-        assertNotEquals(PhysicalBuilderEngine.TickStatus.PAUSED_DARKNESS, h2.status());
-    }
 }

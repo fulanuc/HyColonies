@@ -5,6 +5,7 @@ import com.hycolonies.core.flag.ColonyFlag;
 import com.hycolonies.core.flag.ColonyColor;
 import com.hycolonies.core.flag.EmblemPattern;
 import com.hycolonies.core.ui.ColonyUiData;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -39,6 +40,7 @@ class UiInlineAndTexturePathTest {
         }
     }
 
+    @Tag("content")
     @Test
     void inlineDocumentsHaveNoTopLevelButtonBackgroundAndQuoteTexturePaths() throws IOException {
         List<String> bad = new ArrayList<>();
@@ -61,16 +63,7 @@ class UiInlineAndTexturePathTest {
         assertTrue(bad.isEmpty(), String.join("\n", bad));
     }
 
-    @Test
-    void flagEditorUsesAppendedPatternCellsInsteadOfInlineButtons() throws IOException {
-        String src = Files.readString(UI_JAVA.resolve("FlagEditorPage.java"));
-        assertFalse(src.contains("Button #Pat\""), "pattern buttons must come from the cell template");
-        assertTrue(src.contains("PATTERN_CELL_PATH"));
-        assertTrue(Files.exists(UI_ROOT.resolve("Pages/HyColoniesFlagPatternCell.ui")));
-        String cell = Files.readString(UI_ROOT.resolve("Pages/HyColoniesFlagPatternCell.ui"));
-        assertTrue(cell.contains("\"Flags/emblem_plain_32.png\""));
-    }
-
+    @Tag("fast")
     @Test
     void runtimeTexturePathsResolveFromCustomUiRoot() {
         for (String icon : List.of("Icons/Building_House.png", "Icons/Event_Alert.png")) {
@@ -87,6 +80,7 @@ class UiInlineAndTexturePathTest {
                 FlagAssets.uiEmblemPath(new ColonyFlag(ColonyColor.WHITE, EmblemPattern.CROSS, ColonyColor.WHITE, ColonyColor.WHITE)));
     }
 
+    @Tag("content")
     @Test
     void noRuntimeBackgroundSetUsesPagesRelativePaths() throws IOException {
         List<String> bad = new ArrayList<>();

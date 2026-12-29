@@ -76,7 +76,8 @@
     "$": "BARREL",
     "%": "BOOKCASE:S",
     "*": "BED:W",
-    "@": "WARDROBE:E"
+    "@": "WARDROBE:E",
+    "+": "STAIRS_WOOD:N"
   },
   "levels": [
     {
@@ -308,7 +309,7 @@
             ".sw.kq.s.",
             ".swz0..sb",
             ".sw?0y.s.",
-            ".sO...$s.",
+            ".s+...$s.",
             ".lslGlsl.",
             "..nl.ln..",
             ".eee.eeeT"
@@ -321,7 +322,7 @@
             ".lllllll.",
             ".lw..Z9s.",
             ".lw....v.",
-            ".lO....l.",
+            ".l+....l.",
             ".l.....l.",
             ".lvl.lvl.",
             ".Htl.l...",
@@ -334,7 +335,7 @@
             ".........",
             ".lllllll.",
             ".uw....s.",
-            ".uO....l.",
+            ".u+....l.",
             ".u.....u.",
             ".u.....u.",
             ".lll.lll.",
@@ -347,7 +348,7 @@
           "rows": [
             "lllllllll",
             "lwwwwwwwl",
-            "lwOwwwwwl",
+            "lw+wwwwwl",
             "lw.wwwwwl",
             "lw.wwwwwl",
             "lw.wwwwwl",
@@ -472,7 +473,7 @@
             ".swq.j.s.",
             ".sw....sb",
             ".swk0..s.",
-            ".sO.0!.s.",
+            ".s+.0!.s.",
             ".lslGlsl.",
             ".snn.nnsc",
             "Teee.eeen"
@@ -485,7 +486,7 @@
             ".lsssssl.",
             ".swZ9..s.",
             ".sw....v.",
-            ".sO....l.",
+            ".s+....l.",
             ".s.....s.",
             ".lvl.lvl.",
             ".l.....l.",
@@ -498,7 +499,7 @@
             ".........",
             ".lllllll.",
             ".lw....s.",
-            ".lO....l.",
+            ".l+....l.",
             ".l.....u.",
             ".l.....l.",
             ".lll.lll.",
@@ -511,7 +512,7 @@
           "rows": [
             "lllllllll",
             "lwwwwwwwl",
-            "lwOwwwwwl",
+            "lw+wwwwwl",
             "lw.wwwwwl",
             "lw.wwwwwl",
             "lw.wwwwwl",

@@ -16,6 +16,7 @@ import com.hycolonies.core.building.BuildingManager;
 import com.hycolonies.core.building.BuildingType;
 import com.hycolonies.core.building.ColonyBuilding;
 import com.hycolonies.core.building.PhysicalBuilderEngine;
+import com.hycolonies.core.building.SoftDecorWhitelist;
 import com.hycolonies.core.building.StoredItemEntry;
 import com.hycolonies.core.building.WarehouseStorageService;
 import com.hycolonies.core.colonist.ColonistFactory;
@@ -25,6 +26,7 @@ import com.hycolonies.core.colonist.NightGatheringPlanner;
 import com.hycolonies.core.growth.ColonyDevelopmentIndex;
 import com.hycolonies.hytale.preview.DisplayDebugBuildingPreviewRenderer;
 import com.hypixel.hytale.protocol.packets.player.DisplayDebug;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -48,6 +50,7 @@ class WarehouseAndPhysicalBuilderTest {
         return site;
     }
 
+    @Tag("content")
     @Test
     void warehouseBlueprintsScaleChestCountAndCapacityAcrossLevelsAndRenderPreview() {
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
@@ -82,6 +85,7 @@ class WarehouseAndPhysicalBuilderTest {
         assertTrue(scoreLv4 > scoreLv1, "Warehouse upgrade must contribute to ColonyDevelopmentIndex");
     }
 
+    @Tag("fast")
     @Test
     void playerBlocksAndChestContentsNeverBlockUpgradeAndGoToPendingThenFlushToWarehouse() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(102L);
@@ -135,8 +139,43 @@ class WarehouseAndPhysicalBuilderTest {
         boolean swordFound = site.getWarehouseStoredItems().stream()
                 .anyMatch(e -> "Weapon_Iron_Sword".equals(e.getItemId()) && "{\"ench\":\"sharp\"}".equals(e.getMetadataJson()));
         assertTrue(swordFound, "Chest item metadata must be preserved intact");
+
+        // Soft decor and player blocks inside a house go to an existing warehouse and do not block the upgrade.
+        ColonySite decor = createColony(reg, "decor-scan", 4);
+        ColonyBuilding decorHall = BuildingManager.placeBuilding(decor, BuildingType.TOWN_HALL, "classic", 0, 64, 0, 0, false, 0L).building();
+        decorHall.setLevel(2);
+        decor.getBuildOrderQueue().getActiveOrderForBuilding(decorHall.getId()).ifPresent(o -> o.setCompleted(true));
+        ColonyBuilding decorWh = BuildingManager.placeBuilding(decor, BuildingType.WAREHOUSE, "depot", -20, 64, 0, 0, false, 0L).building();
+        decorWh.setLevel(1);
+        decorWh.setState(ColonyBuilding.State.ACTIVE);
+        decor.getBuildOrderQueue().getActiveOrderForBuilding(decorWh.getId()).ifPresent(o -> o.setCompleted(true));
+        ColonyBuilding decorHouse = BuildingManager.placeBuilding(decor, BuildingType.HOUSE, "cottage", 20, 64, 0, 0, false, 0L).building();
+        decorHouse.setLevel(1);
+        decor.getBuildOrderQueue().getActiveOrderForBuilding(decorHouse.getId()).ifPresent(o -> o.setCompleted(true));
+        Map<String, String> decorBlocks = new HashMap<>();
+        decorBlocks.put("16,65,0", "Rock_Marble_Brick");
+        decorBlocks.put("16,64,0", "Soil_Farmland");
+        decorBlocks.put("16,65,1", "Wood_Oak_Fence");
+        decorBlocks.put("16,65,2", "Furniture_Crude_Lantern");
+        decorBlocks.put("16,65,3", "Furniture_Wooden_Bench");
+        BuildingManager.BlockReader decorReader = (x, y, z) -> decorBlocks.getOrDefault(x + "," + y + "," + z, "Empty");
+        double timberBefore = decor.getEconomy().getStock(Commodity.TIMBER);
+        BuildingManager.ActionResult decorRes = BuildingManager.requestUpgrade(reg, null, decor, decorHouse.getId(), 0, decorReader, 1L);
+        assertTrue(decorRes.success(), "Player blocks must NOT block upgrade");
+        assertEquals(ColonyBuilding.State.UPGRADING, decorHouse.getState());
+        assertEquals(5, decorRes.order().getPendingRemovals().size());
+        BuildingManager.tickDailyBuildOrders(decor);
+        BuildingManager.tickDailyBuildOrders(decor);
+        assertEquals(5, WarehouseStorageService.totalStoredQuantity(decor));
+        assertEquals(0, WarehouseStorageService.totalPendingQuantity(decor));
+        assertEquals(5, decor.getRemovalLog().size());
+        assertTrue(decor.getEconomy().getStock(Commodity.TIMBER) <= timberBefore,
+                "Soft decor must go to Warehouse, not abstract economy stock");
+        assertTrue(SoftDecorWhitelist.isSoftDecor("Furniture_Wooden_Bench"));
+        assertFalse(SoftDecorWhitelist.isAllowedInReservedArea("Rock_Marble_Brick"));
     }
 
+    @Tag("fast")
     @Test
     void physicalBuilderBuildsLayerByLayerAndRespectsNightLightRule() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(103L);
@@ -237,8 +276,25 @@ class WarehouseAndPhysicalBuilderTest {
         assertTrue(observedStages.contains(BuildStage.SOLID));
         assertTrue(observedStages.contains(BuildStage.DECORATE));
         assertTrue(observedStages.contains(BuildStage.COMPLETE));
+
+        // Optional night-light rule: Town Hall never pauses; default config lets houses work at night.
+        ColonySite hallSite = createColony(reg, "night-hall", 4);
+        BuildingManager.placeBuilding(hallSite, BuildingType.TOWN_HALL, "classic", 0, 64, 0, 0, false, 0L);
+        PhysicalBuilderEngine.BuilderLightConfig requiresLight = new PhysicalBuilderEngine.BuilderLightConfig(true, 6, true);
+        lightLevel[0] = 2;
+        PhysicalBuilderEngine.TickResult th = PhysicalBuilderEngine.tickSite(hallSite, 1L, requiresLight, world, motor, null);
+        assertNotEquals(PhysicalBuilderEngine.TickStatus.PAUSED_DARKNESS, th.status(), "Town Hall always continues at night");
+
+        ColonySite houseSite = createColony(reg, "night-house", 4);
+        BuildingManager.placeBuilding(houseSite, BuildingType.HOUSE, "cottage", 0, 64, 0, 0, false, 0L);
+        PhysicalBuilderEngine.TickResult darkHouse = PhysicalBuilderEngine.tickSite(houseSite, 1L, requiresLight, world, motor, null);
+        assertEquals(PhysicalBuilderEngine.TickStatus.PAUSED_DARKNESS, darkHouse.status());
+        PhysicalBuilderEngine.TickResult defaultHouse = PhysicalBuilderEngine.tickSite(houseSite, 1L,
+                PhysicalBuilderEngine.BuilderLightConfig.defaults(), world, motor, null);
+        assertNotEquals(PhysicalBuilderEngine.TickStatus.PAUSED_DARKNESS, defaultHouse.status());
     }
 
+    @Tag("fast")
     @Test
     void simulationFallbackRunsWhenBuilderNotLoadedAndScalesForRecordedLights() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(104L);
@@ -275,6 +331,7 @@ class WarehouseAndPhysicalBuilderTest {
                 "Lit site must progress faster in simulation than unlit site");
     }
 
+    @Tag("fast")
     @Test
     void nightGatheringPrefersChairsThenStumpsThenConcentricRingsAndExcludesGuardsAndActiveBuilder() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(105L);
@@ -323,6 +380,7 @@ class WarehouseAndPhysicalBuilderTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void persistenceRoundTripPreservesWarehousePendingStorageAndRemovalLog() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(106L);

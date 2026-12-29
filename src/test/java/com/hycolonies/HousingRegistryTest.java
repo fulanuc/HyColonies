@@ -16,6 +16,7 @@ import com.hycolonies.core.colonist.BedSleepPlanner;
 import com.hycolonies.core.colonist.ColonistRecord;
 import com.hycolonies.core.housing.HouseNameplateSpot;
 import com.hycolonies.core.housing.HousingRegistry;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -40,6 +41,7 @@ class HousingRegistryTest {
         return c;
     }
 
+    @Tag("fast")
     @Test
     void capacityEqualsLevel() {
         for (int lv = 1; lv <= 4; lv++) {
@@ -50,6 +52,7 @@ class HousingRegistryTest {
         assertEquals(0, HousingRegistry.capacity(farm));
     }
 
+    @Tag("fast")
     @Test
     void builderHomelessIsHousedFirstAndHousedStay() {
         ColonySite s = site();
@@ -67,6 +70,7 @@ class HousingRegistryTest {
         assertEquals("casa", a.getHomeBuildingId());
     }
 
+    @Tag("fast")
     @Test
     void upgradeHousesOnlyHomeless() {
         ColonySite s = site();
@@ -83,6 +87,7 @@ class HousingRegistryTest {
         assertEquals("casa", b.getHomeBuildingId());
     }
 
+    @Tag("fast")
     @Test
     void demolitionLeavesResidentsHomelessAndRehousesIfRoom() {
         ColonySite s = site();
@@ -100,6 +105,7 @@ class HousingRegistryTest {
         assertEquals("h2", a.getHomeBuildingId());
     }
 
+    @Tag("fast")
     @Test
     void manualAssignMovesAndUnassignAndFullRefuses() {
         ColonySite s = site();
@@ -119,6 +125,7 @@ class HousingRegistryTest {
         assertNull(s.findColonist("a").get().getHomeBuildingId());
     }
 
+    @Tag("fast")
     @Test
     void reconcileOldSave() {
         ColonySite s = site();
@@ -136,6 +143,7 @@ class HousingRegistryTest {
         assertNull(ghost.getHomeBuildingId());
     }
 
+    @Tag("fast")
     @Test
     void bedIndexFollowsResidentIndex() {
         ColonySite s = site();
@@ -157,18 +165,21 @@ class HousingRegistryTest {
         assertEquals(-1, HousingRegistry.bedIndexOf(s, outsider.getId()));
     }
 
+    @Tag("fast")
     @Test
     void nameplateTextAndAlias() {
         ColonySite s = site();
         ColonyBuilding h = house("casa", 2, 0);
         s.addBuilding(h);
         String text = HouseNameplateSpot.text(s, h);
-        assertTrue(text.startsWith("Casa casa — Moradores (0/2):"), text);
+        assertTrue(text.contains(h.getId()), text);
+        assertTrue(text.contains("0/" + HousingRegistry.capacity(h)), text);
         var entry = BlueprintRegistry.parsePaletteEntry("NAMEPLATE:N", "x", "test");
         assertEquals(com.hycolonies.core.building.BlueprintMaterial.SIGN, entry.material());
         assertNotNull(HouseNameplateSpot.spot(h));
     }
 
+    @Tag("content")
     @Test
     void housesOfLevelNHaveAtLeastNBeds() {
         BlueprintRegistry reg = BlueprintRegistry.getInstance();
@@ -185,6 +196,7 @@ class HousingRegistryTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void happinessFallsWhileHomelessAndReturnsWhenHoused() {
         ColonySite s = site();
@@ -203,27 +215,37 @@ class HousingRegistryTest {
         assertEquals(0.0, a.getHomelessPenalty(), 0.001);
     }
 
+    @Tag("fast")
     @Test
     void eventsForMoveLeaveHomelessAndDemolitionAreLoggedOnce() {
         ColonySite s = site();
         ColonyBuilding h = house("casa", 1, 10);
         s.addBuilding(h);
         ColonistRecord a = col(s, "a", WorkerRole.FARMER);
+        int start = s.getEventLog().getEntries().size();
         HousingRegistry.assign(s, "casa", "a", true);
+        int afterMove = s.getEventLog().getEntries().size();
         HousingRegistry.unassign(s, "a", "jogador");
+        int afterLeave = s.getEventLog().getEntries().size();
         HousingRegistry.assign(s, "casa", "a", true);
+        int afterReturn = s.getEventLog().getEntries().size();
         HousingRegistry.onDemolished(s, h);
-        String log = s.getEventLog().getEntries().stream().map(e -> e.getMessage()).reduce("", (x, y) -> x + "\n" + y);
-        assertTrue(log.contains("mudou-se para a"), log);
-        assertTrue(log.contains("foi tirado da Casa"), log);
-        assertTrue(log.contains("está sem casa"), log);
-        assertTrue(log.contains("demolida"), log);
+        int afterDemolition = s.getEventLog().getEntries().size();
+        assertTrue(afterMove > start, "moving in logs an event");
+        assertTrue(afterLeave > afterMove, "leaving logs an event");
+        assertTrue(afterReturn > afterLeave, "moving back logs an event");
+        assertTrue(afterDemolition > afterReturn, "demolition logs an event");
+        long colonistEvents = s.getEventLog().getEntries().stream()
+                .filter(e -> e.getCategory() == com.hycolonies.core.eventlog.ColonyEventCategory.COLONIST)
+                .count();
+        assertTrue(colonistEvents >= 4, "housing events use the colonist category: " + colonistEvents);
         int before = s.getEventLog().getEntries().size();
         HousingRegistry.reconcile(s);
         HousingRegistry.autoAssignSilently(s);
         assertEquals(before, s.getEventLog().getEntries().size(), "load migration must not duplicate events");
     }
 
+    @Tag("fast")
     @Test
     void reconcileKeepsHomeBuildingWhenListedTwiceAndTrimsExcess() {
         ColonySite s = site();

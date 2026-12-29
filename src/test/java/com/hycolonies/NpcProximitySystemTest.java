@@ -6,6 +6,7 @@ import com.hycolonies.core.ColonySpecialization;
 import com.hycolonies.core.ColonyWorldRegistry;
 import com.hycolonies.hytale.NpcProximityHysteresis;
 import com.hycolonies.hytale.NpcRemovalQueue;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcProximitySystemTest {
 
+    @Tag("fast")
     @Test
     void hysteresisSpawnsRetainsAndDespawnsAcrossRadii() {
         double spawnRadius = 120.0;
@@ -38,6 +40,7 @@ class NpcProximitySystemTest {
                 NpcProximityHysteresis.decide(false, Double.POSITIVE_INFINITY, false, spawnRadius, despawnRadius));
     }
 
+    @Tag("fast")
     @Test
     void removalQueueDeduplicatesAndDrainsOnce() {
         NpcRemovalQueue queue = new NpcRemovalQueue();
@@ -54,6 +57,7 @@ class NpcProximitySystemTest {
         assertTrue(queue.drain().isEmpty());
     }
 
+    @Tag("fast")
     @Test
     void spawnedNpcUuidsSurviveJsonRoundTrip() {
         ColonyWorldRegistry registry = new ColonyWorldRegistry(7L);

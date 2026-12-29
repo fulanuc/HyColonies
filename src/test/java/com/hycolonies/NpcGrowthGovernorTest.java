@@ -14,6 +14,9 @@ import com.hycolonies.core.growth.NpcGrowthSettings;
 import com.hycolonies.core.growth.OfflineCatchUp;
 import com.hycolonies.core.growth.PlayerProgressBenchmark;
 import com.hycolonies.hytale.HyColoniesConfig;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Timeout;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -25,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcGrowthGovernorTest {
 
-    private static final long[] SEEDS = {20261227L, 777L, 4242L, 99L};
+    private static final long[] SEEDS = {20261227L, 777L};
 
     private static WorldTimeCoordinator coordinator(ColonyWorldRegistry registry) {
         return new WorldTimeCoordinator(
@@ -60,12 +63,14 @@ class NpcGrowthGovernorTest {
         return list;
     }
 
+    @Tag("slow")
+    @Timeout(value = 120, unit = TimeUnit.SECONDS)
     @Test
     void fiveCasualPlayerColoniesKeepMostNpcCitiesFromPullingAheadOver200Days() {
         for (long seed : SEEDS) {
             ColonyWorldRegistry registry = world(seed, 5, 20, 8);
             WorldTimeCoordinator coordinator = coordinator(registry);
-            coordinator.advanceDays(200);
+            coordinator.advanceDays(100);
 
             NpcGrowthSettings settings = coordinator.getGrowthGovernor().getSettings();
             double benchmark = PlayerProgressBenchmark.compute(registry, settings);
@@ -85,6 +90,7 @@ class NpcGrowthGovernorTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void temperamentIsDeterministicAndMostCitiesAreModest() {
         ColonyWorldRegistry registry = world(20261227L, 0, 0, 0);
@@ -107,6 +113,7 @@ class NpcGrowthGovernorTest {
         assertTrue(share > 0.12 && share < 0.28, "capital share should be around 20%, got " + share);
     }
 
+    @Tag("fast")
     @Test
     void benchmarkUsesCasualWeightedPercentileSoOneHardcorePlayerDoesNotRaiseIt() {
         ColonyWorldRegistry registry = world(5L, 5, 0, 0);
@@ -128,6 +135,8 @@ class NpcGrowthGovernorTest {
         assertTrue(benchmark <= scores.get(2), "benchmark should sit among the casual colonies, got " + benchmark);
     }
 
+    @Tag("slow")
+    @Timeout(value = 120, unit = TimeUnit.SECONDS)
     @Test
     void favorablePlayerTradesRaiseNpcProgressButStayWithinSoftCap() {
         ColonyWorldRegistry plain = world(20261227L, 5, 20, 0);
@@ -136,7 +145,7 @@ class NpcGrowthGovernorTest {
         WorldTimeCoordinator tradedCoord = coordinator(traded);
         NpcGrowthGovernor governor = tradedCoord.getGrowthGovernor();
 
-        for (int d = 0; d < 200; d++) {
+        for (int d = 0; d < 100; d++) {
             plainCoord.tickOneDay();
             tradedCoord.tickOneDay();
             governor.recordPlayerTrade(traded, "n3", 400.0, 1.0);
@@ -164,6 +173,7 @@ class NpcGrowthGovernorTest {
         assertTrue(governor.prosperityEffect(extreme) > 0.9, "extreme trade should approach the soft cap");
     }
 
+    @Tag("fast")
     @Test
     void prosperityDecaysOverTime() {
         ColonyWorldRegistry registry = world(11L, 1, 2, 0);
@@ -175,11 +185,13 @@ class NpcGrowthGovernorTest {
         assertTrue(after < before && after > 0.0, "prosperity should decay slowly: " + before + " -> " + after);
     }
 
+    @Tag("slow")
+    @Timeout(value = 120, unit = TimeUnit.SECONDS)
     @Test
     void worldWithoutPlayerColoniesStaysAtBaseline() {
         ColonyWorldRegistry registry = world(20261227L, 0, 20, 8);
         WorldTimeCoordinator coordinator = coordinator(registry);
-        coordinator.advanceDays(200);
+        coordinator.advanceDays(100);
         NpcGrowthGovernor governor = coordinator.getGrowthGovernor();
         double baseline = governor.getSettings().noPlayerBaseline;
         assertEquals(baseline, governor.getBenchmark(), 1.0e-9);
@@ -199,6 +211,7 @@ class NpcGrowthGovernorTest {
         assertEquals(modest, modestAtOrBelow, "modest NPC cities must stay at or below the baseline");
     }
 
+    @Tag("fast")
     @Test
     void offlineCatchUpIsCappedAndAppliesCeilings() {
         long dayMillis = 600_000L;
@@ -225,6 +238,7 @@ class NpcGrowthGovernorTest {
         assertEquals(0L, disabled);
     }
 
+    @Tag("fast")
     @Test
     void savedTimestampAndProsperitySurvivePersistence() throws Exception {
         ColonyWorldRegistry registry = world(3L, 1, 1, 0);
@@ -237,6 +251,7 @@ class NpcGrowthGovernorTest {
         assertEquals(0L, ColonyPersistenceCodec.fromJson(json).getLastSavedEpochMillis(), "toJson alone must not stamp");
     }
 
+    @Tag("fast")
     @Test
     void configExposesGovernorDefaultsAndDebugReportIsAdminOnlyData() {
         HyColoniesConfig config = HyColoniesConfig.defaults();

@@ -9,6 +9,20 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.9-alpha] - 2026-12-29
+
+Fechada em 29/12/2026. `./gradlew clean test jar --max-workers=1`: 191 testes, 0 falhas. JAR `hycolonies-0.1.9-alpha.jar`: 1.366.798 bytes, SHA256 `90c02255567e4149f99d9ed46f3fec3aa8e9d30bd4c1db151af9b4db4a7df49c`. Inclui a poda da suíte de testes feita depois da 0.1.8 e as escadas internas `STAIRS_WOOD` das plantas do Arteiro (cottage, l_shape e manor, níveis 3 e 4). Instalada no Odyssey em 29/12/2026 às 15:09 (horário de Brasília), com backup da 0.1.8 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.8-alpha-pre-0.1.9-20261229-150909.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.9-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.
+
+### Alterado
+- Suíte de testes: 19 testes obsoletos, duplicados ou frágeis removidos, 7 fundidos e 11 reescritos. Camadas `fast`, `content` e `slow` com `@Tag`, tasks `testFast`, `testContent` e `testSlow`. Fora de `slow`, limite de 0,5 s. Regra em `docs/TESTING.md`.
+
+### Corrigido
+- Sem-casa: pontos da reunião noturna passam a exigir chão sólido, sem fluido na célula nem embaixo, 2 blocos de ar, sem cerca ou bloco entre o ponto e a fogueira, altura próxima da fogueira e dentro ou colado no terraço da Prefeitura. Sem ponto válido, usa a frente da Prefeitura e, por último, o chão interno sem móvel.
+- Construtor às 19:45: o horário de dormir do Construtor vale do 19:45 até as 06:00, inclusive quando `/time set` pula direto para depois dessa hora. O Construtor não é mais pulado por estar marcado como ocupado nesse período.
+- Escada interna: o caminho até a cama do 2º andar passa pela base, pelos degraus e pelo topo das `STAIRS_WOOD`/`STAIRS_STONE` da planta. Se travar na escada, o fallback sobe para o próximo degrau.
+- Menu do City Cane: o modelo `Pages/HyColoniesCaneShortcutCell.ui` apontava `HyColonies/...` a partir de `Pages/`, e o cliente mostrava o X vermelho. Os caminhos passaram a `../HyColonies/...`, como nas outras telas. Os ícones já existem.
+- Migração: debugbuild e upgrade recarregam a planta atual e gravam a altura e o footprint. A varredura de upgrade deixa de tratar como próprios os blocos do nível antigo que a planta nova não usa, e remove telhado antigo um bloco fora do footprint, sem mexer em outros blocos do jogador fora dele.
+
 ## [0.1.8-alpha] - 2026-12-29
 
 Fechada em 29/12/2026. `./gradlew clean test jar --max-workers=1`: 213 testes, 0 falhas. JAR `hycolonies-0.1.8-alpha.jar`: 1.356.056 bytes, SHA256 `5a5c837d676fdce4df387754ebc217a85343ca850320bec30d6242c117a1c714`. Inclui as plantas oficiais do Arteiro: sem pórticos de tronco e sem as STAIRS_STONE das entradas, casas com 2º andar nos níveis 3 e 4, maxHeight 11 (cottage e manor) e 10 (l_shape), footprint 9×9. Os degraus automáticos da porta até o chão em barranco continuam. Instalada no Odyssey em 29/12/2026 às 14:44 (horário de Brasília), com backup da 0.1.7 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.7-alpha-pre-0.1.8-20261229-144453.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.8-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.

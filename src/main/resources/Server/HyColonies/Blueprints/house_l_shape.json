@@ -74,7 +74,8 @@
     "#": "BED_CRUDE:E",
     "&": "BED:W",
     "%": "BED:E",
-    "$": "BED_CRUDE:N"
+    "$": "BED_CRUDE:N",
+    "+": "STAIRS_WOOD:N"
   },
   "levels": [
     {
@@ -265,7 +266,7 @@
             "sw..0.Hs.",
             "sw.?lOll.",
             "sw.ts.t..",
-            "sT..s.c.Y",
+            "s+..s.c.Y",
             "lsssl..s.",
             "..b......"
           ]
@@ -278,7 +279,7 @@
             "l......v.",
             "lw.....l.",
             "lw..l.ll.",
-            "lT..v..V.",
+            "l+..v..V.",
             "l...l....",
             "llvll..t.",
             "........."
@@ -291,7 +292,7 @@
             "l......l.",
             "l......l.",
             "lw.....l.",
-            "lT..l.ll.",
+            "l+..l.ll.",
             "l...l....",
             "l...l....",
             "lllll....",
@@ -304,7 +305,7 @@
             "lllllllll",
             "lwwwwwwwl",
             "lwwwwwwwl",
-            "lTwwwwwwl",
+            "l+wwwwwwl",
             "l.wwwllll",
             "l.wwl....",
             "l.wwl....",
@@ -415,7 +416,7 @@
             "sw..0...s",
             "sw0.lOlsl",
             "sw.ks.tte",
-            "sT.zs.c.Y",
+            "s+.zs.c.Y",
             "s..?s.t.n",
             "lsssl..ns"
           ]
@@ -428,7 +429,7 @@
             "l.......v",
             "lw......l",
             "lw..l.lll",
-            "lT..v..V.",
+            "l+..v..V.",
             "l...l....",
             "l...l....",
             "llvll...l"
@@ -441,7 +442,7 @@
             "l.......u",
             "l.......l",
             "lw......u",
-            "lT..l.lll",
+            "l+..l.lll",
             "l...l....",
             "l...l....",
             "l...l....",
@@ -454,7 +455,7 @@
             "lllllllll",
             "lwwwwwwwl",
             "lwwwwwwwl",
-            "lTwwwwwwl",
+            "l+wwwwwwl",
             "l.wwwllll",
             "l.wwl....",
             "l.wwl....",

@@ -6,6 +6,8 @@ import com.hycolonies.core.building.BuildingType;
 import com.hycolonies.core.movement.BuildingEntrances;
 import com.hycolonies.core.movement.RoadRoutePlanner;
 import com.hycolonies.core.movement.WalkProgressTracker;
+import com.hycolonies.core.colonist.NightGatheringPlanner;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -16,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class NativeWalkingAndRoadsTest {
 
@@ -44,6 +48,7 @@ public class NativeWalkingAndRoadsTest {
         return false;
     }
 
+    @Tag("fast")
     @Test
     void terrainClassification() {
         assertEquals(RoadRoutePlanner.Terrain.ROAD, RoadRoutePlanner.classify("Rock_Stone_Cobble", List.of()));
@@ -54,8 +59,19 @@ public class NativeWalkingAndRoadsTest {
         assertEquals(RoadRoutePlanner.Terrain.GRASS, RoadRoutePlanner.classify("Soil_Grass", List.of()));
         assertEquals(RoadRoutePlanner.Terrain.CROP, RoadRoutePlanner.classify("Soil_Farmland", List.of()));
         assertEquals(RoadRoutePlanner.Terrain.CROP, RoadRoutePlanner.classify("Plant_Crop_Wheat", List.of()));
+        assertEquals(RoadRoutePlanner.Terrain.ROAD, RoadRoutePlanner.classify("Soil_Pathway", List.of()));
+        assertEquals(RoadRoutePlanner.Terrain.ROAD, RoadRoutePlanner.classify("Soil_Pebbles", List.of()));
+        assertEquals(RoadRoutePlanner.Terrain.CROP, RoadRoutePlanner.classify("Soil_Dirt_Tilled", List.of()));
+        assertEquals(RoadRoutePlanner.Terrain.GRASS, RoadRoutePlanner.classify("Soil_Grass_Sunny", List.of()));
+        assertEquals(RoadRoutePlanner.Terrain.BLOCKED, RoadRoutePlanner.classify("Furniture_Crude_Brazier", List.of()));
+        assertNotEquals(RoadRoutePlanner.Terrain.ROAD, RoadRoutePlanner.classify("Wood_Softwood_Roof", List.of()));
+        assertTrue(NightGatheringPlanner.isCampfireBlock("Furniture_Crude_Brazier"));
+        assertNull(NightGatheringPlanner.classifySeatBlock("Bench_Campfire"));
+        assertNotNull(NightGatheringPlanner.classifySeatBlock("Furniture_Village_Bench"));
+        assertNotNull(NightGatheringPlanner.classifySeatBlock("Furniture_Crude_Stool"));
     }
 
+    @Tag("fast")
     @Test
     void prefersRoadEvenIfLonger() {
         Grid g = new Grid();
@@ -76,6 +92,7 @@ public class NativeWalkingAndRoadsTest {
         assertEquals(0.5, last.z(), 1e-6);
     }
 
+    @Tag("fast")
     @Test
     void avoidsCropsAndFarmland() {
         Grid g = new Grid();
@@ -103,6 +120,7 @@ public class NativeWalkingAndRoadsTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void fallsBackToDirectWhenNoRoad() {
         Grid g = new Grid();
@@ -112,6 +130,7 @@ public class NativeWalkingAndRoadsTest {
         assertEquals(15.5, route.waypoints().get(0).x(), 1e-6);
     }
 
+    @Tag("fast")
     @Test
     void routeEndsAtBuildingDoor() {
         Grid g = new Grid();
@@ -127,6 +146,7 @@ public class NativeWalkingAndRoadsTest {
         assertEquals(22.5, wps.get(wps.size() - 1).x(), 1e-6);
     }
 
+    @Tag("fast")
     @Test
     void steeringIndexAdvancesAndLooksAhead() {
         List<RoadRoutePlanner.Waypoint> wps = List.of(
@@ -138,6 +158,7 @@ public class NativeWalkingAndRoadsTest {
         assertEquals(3, RoadRoutePlanner.selectSteeringIndex(wps, 2, 8.0, 0.5, 1.3, 10.0));
     }
 
+    @Tag("fast")
     @Test
     void stuckDetectionTriggersFallbackThenRetriesNative() {
         WalkProgressTracker t = new WalkProgressTracker(12.0, 30.0);
@@ -152,6 +173,7 @@ public class NativeWalkingAndRoadsTest {
         assertEquals(1, t.fallbackCount("npc"));
     }
 
+    @Tag("fast")
     @Test
     void newDestinationResetsStuckTimerAndArrivalClears() {
         WalkProgressTracker t = new WalkProgressTracker(12.0, 30.0);
@@ -162,6 +184,7 @@ public class NativeWalkingAndRoadsTest {
         assertEquals(0, t.activeTrips());
     }
 
+    @Tag("content")
     @Test
     void blueprintDoorsAreDetectedOutsideTheDoor() {
         BlueprintRegistry reg = BlueprintRegistry.getInstance();

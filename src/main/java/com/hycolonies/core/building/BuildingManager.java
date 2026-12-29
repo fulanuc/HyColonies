@@ -227,9 +227,10 @@ public final class BuildingManager {
         FootprintBox box = building.getFootprint();
         // Collect positions occupied by the building's own current level
         java.util.Set<String> ownBlocks = new java.util.HashSet<>();
-        if (building.getLevel() > 0) {
+        int keepLevel = building.getTargetLevel() > building.getLevel() ? building.getTargetLevel() : building.getLevel();
+        if (keepLevel > 0) {
             for (BlueprintBlock b : blueprint.transformedBlocks(
-                    building.getLevel(), building.getRotationSteps(), building.isMirrored())) {
+                    keepLevel, building.getRotationSteps(), building.isMirrored())) {
                 int wx = building.getAnchorX() + b.dx();
                 int wy = building.getAnchorY() + b.dy();
                 int wz = building.getAnchorZ() + b.dz();
@@ -246,10 +247,18 @@ public final class BuildingManager {
 
         List<BlockingBlock> blockers = new ArrayList<>();
         List<CollectedDecor> softDecor = new ArrayList<>();
-        for (int y = box.minY(); y <= box.maxY(); y++) {
-            for (int z = box.minZ(); z <= box.maxZ(); z++) {
-                for (int x = box.minX(); x <= box.maxX(); x++) {
+        for (int y = box.minY(); y <= box.maxY() + 1; y++) {
+            for (int z = box.minZ() - 1; z <= box.maxZ() + 1; z++) {
+                for (int x = box.minX() - 1; x <= box.maxX() + 1; x++) {
                     if (ownBlocks.contains(x + "," + y + "," + z)) {
+                        continue;
+                    }
+                    boolean outside = x < box.minX() || x > box.maxX() || z < box.minZ() || z > box.maxZ();
+                    if (outside) {
+                        String outsideId = reader.getBlockId(x, y, z);
+                        if (outsideId != null && outsideId.toLowerCase(java.util.Locale.ROOT).contains("roof")) {
+                            blockers.add(new BlockingBlock(x, y, z, outsideId));
+                        }
                         continue;
                     }
                     String blockId = reader.getBlockId(x, y, z);
@@ -761,6 +770,7 @@ public final class BuildingManager {
             return;
         }
 
+        building.syncSavedBoundsFromBlueprint();
         building.setLevel(order.getToLevel());
         building.setTargetLevel(order.getToLevel());
         building.setState(ColonyBuilding.State.ACTIVE);

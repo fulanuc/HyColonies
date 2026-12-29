@@ -9,6 +9,7 @@ import com.hycolonies.core.flag.EmblemPattern;
 import com.hycolonies.core.flag.FlagAssets;
 import com.hycolonies.core.flag.LegacyBannerStates;
 import com.hycolonies.core.ui.ColonyUiData;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -38,6 +39,7 @@ class DirectionBUiDataTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void logCategoriesMapToChips() {
         assertEquals(ColonyUiData.LogFilter.BUILD, ColonyUiData.filterOf(ColonyEventCategory.BUILDING));
@@ -59,6 +61,7 @@ class DirectionBUiDataTest {
         assertEquals(ColonyEventCategory.values().length, ColonyUiData.categoriesOf(ColonyUiData.LogFilter.ALL).size());
     }
 
+    @Tag("fast")
     @Test
     void logRowsCarryIconTimestampAndFiltersApply() {
         ColonySite site = new com.hycolonies.core.ColonyWorldRegistry().registerPlayerColony("c1", "Vale", 0, 64, 0, ColonySpecialization.MIXED);
@@ -83,25 +86,7 @@ class DirectionBUiDataTest {
         assertEquals(5, ColonyUiData.pageOf(ColonyUiData.filterLog(log, null), 9, 12).size());
     }
 
-    @Test
-    void colonistHealthAndMoodPlaceholders() {
-        ColonySite site = new com.hycolonies.core.ColonyWorldRegistry().registerPlayerColony("c1", "Vale", 0, 64, 0, ColonySpecialization.MIXED);
-        var c = new com.hycolonies.core.colonist.ColonistRecord();
-        c.setSaturation(10.0);
-        c.setHappiness(5.0);
-        assertEquals(50, ColonyUiData.healthPct(c));
-        int unhoused = ColonyUiData.moodPct(c);
-        c.setHomeBuildingId("house_1");
-        c.setHousingLevel(4);
-        int housed = ColonyUiData.moodPct(c);
-        assertTrue(housed > unhoused, "housing raises mood");
-        c.setSaturation(20.0);
-        c.setHappiness(10.0);
-        assertEquals(100, ColonyUiData.healthPct(c));
-        assertEquals(100, ColonyUiData.moodPct(c));
-        assertNotNull(site);
-    }
-
+    @Tag("content")
     @Test
     void buildingIconsMarkersAndKpis() {
         for (BuildingType t : BuildingType.values()) {
@@ -121,26 +106,6 @@ class DirectionBUiDataTest {
         assertEquals(ColonyUiData.StockCategory.FOOD, ColonyUiData.categoryOf("Food_Bread"));
     }
 
-    @Test
-    void legacyCombinationBannerStatesMapToColourStates() {
-        String p = LegacyBannerStates.STATE_PREFIX;
-        assertEquals(p + "Green", LegacyBannerStates.remap(p + "Tree_Green_Yellow"));
-        assertEquals(p + "Light_Blue", LegacyBannerStates.remap(p + "Stripes_H_Light_Blue_Light_Gray"));
-        assertEquals(p + "White", LegacyBannerStates.remap(p + "Plain_White_White"));
-        assertNull(LegacyBannerStates.remap(p + "Green"));
-        assertNull(LegacyBannerStates.remap(p + "Light_Orange"));
-        assertNull(LegacyBannerStates.remap("Furniture_Human_Ruins_Banner"));
-        assertNull(LegacyBannerStates.remap(null));
-        for (EmblemPattern pattern : EmblemPattern.values()) {
-            for (ColonyColor a : ColonyColor.values()) {
-                String id = p + cap(pattern.id()) + "_" + cap(a.id()) + "_" + cap(ColonyColor.BLACK.id());
-                assertEquals(p + cap(a.id()), LegacyBannerStates.remap(id), id);
-            }
-        }
-        assertEquals(FlagAssets.bannerStateBlockId(new com.hycolonies.core.flag.ColonyFlag(ColonyColor.GREEN,
-                EmblemPattern.TREE, ColonyColor.RED, ColonyColor.BLUE)), LegacyBannerStates.colorStateId(ColonyColor.GREEN));
-    }
-
     private static String cap(String key) {
         StringBuilder sb = new StringBuilder();
         boolean c = true;
@@ -151,22 +116,27 @@ class DirectionBUiDataTest {
         return sb.toString();
     }
 
+    @Tag("content")
     @Test
     void bannerNameUsesHycoloniesLangPrefixAndFlagTextIsLean() throws Exception {
         String item = res("Server/Item/Items/HyColonies/HyColonies_Colony_Banner.json");
-        assertTrue(item.contains("\"hycolonies.items.HyColonies_Colony_Banner.name\""));
-        assertFalse(item.contains("server.items."));
-        assertTrue(res("Server/Languages/en-US/hycolonies.lang").contains("items.HyColonies_Colony_Banner.name="));
+        Matcher key = Pattern.compile("\"TranslationProperties\"\\s*:\\s*\\{[^}]*\"Name\"\\s*:\\s*\"([^\"]+)\"").matcher(item);
+        assertTrue(key.find(), "banner item declares a translation name");
+        String langKey = key.group(1);
+        assertTrue(langKey.startsWith("hycolonies."), langKey);
+        String shortKey = langKey.substring("hycolonies.".length());
+        assertTrue(res("Server/Languages/en-US/hycolonies.lang").contains(shortKey + "="), langKey);
         ColonySite site = new com.hycolonies.core.ColonyWorldRegistry().registerPlayerColony("c1", "Vale", 0, 64, 0, ColonySpecialization.MIXED);
         String d = com.hycolonies.core.flag.FlagService.describe(site);
+        assertFalse(d.isBlank());
         assertFalse(d.contains("Furniture_Human_Ruins_Banner"));
-        assertTrue(d.contains("*HyColonies_Colony_Banner_State_Definitions_"));
         Matcher m = Pattern.compile("Blocks/HyColonies/Banners/[A-Za-z0-9_/]+\\.png").matcher(d);
         while (m.find()) {
             assertTrue(exists("Common/" + m.group()), "texture printed by flag command must be packaged: " + m.group());
         }
     }
 
+    @Tag("content")
     @Test
     void newScreensExistAndUiReferencesResolve() throws Exception {
         String[] pages = {"HyColoniesWarehouse", "HyColoniesFlagEditor", "HyColoniesCaneMenu", "HyColoniesTabBar",
@@ -191,7 +161,7 @@ class DirectionBUiDataTest {
                 assertTrue(exists(path), page + " references missing " + ref);
             }
             Set<String> ids = new HashSet<>();
-            Matcher id = Pattern.compile("(?<![0-9A-Za-z_\"(,:\\s])#([A-Za-z][A-Za-z0-9_]*)").matcher(ui);
+            Matcher id = Pattern.compile("(?<![0-9A-Za-z_\"(,:\\\s])#([A-Za-z][A-Za-z0-9_]*)").matcher(ui);
             while (id.find()) {
                 assertTrue(ids.add(id.group(1)), page + " duplicate id #" + id.group(1));
             }

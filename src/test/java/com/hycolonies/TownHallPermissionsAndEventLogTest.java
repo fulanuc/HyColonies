@@ -16,6 +16,7 @@ import com.hycolonies.core.permission.ColonyRank;
 import com.hycolonies.core.permission.PermissionService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -54,6 +55,7 @@ class TownHallPermissionsAndEventLogTest {
         return reg;
     }
 
+    @Tag("fast")
     @Test
     void defaultRanksFollowTownHallHierarchy() {
         ColonySite site = registryWithOwnedColony().findSite("vila").orElseThrow();
@@ -76,6 +78,7 @@ class TownHallPermissionsAndEventLogTest {
         assertFalse(p.isHostile(friend));
     }
 
+    @Tag("fast")
     @Test
     void enforcementHelpersRespectOwnerConsoleNpcAndConfig() {
         ColonyWorldRegistry reg = registryWithOwnedColony();
@@ -107,6 +110,7 @@ class TownHallPermissionsAndEventLogTest {
         assertFalse(PermissionService.isHostileTo(site, enemy));
     }
 
+    @Tag("fast")
     @Test
     void colonyAreaCoversCentreAndBuildings() {
         ColonySite site = registryWithOwnedColony().findSite("vila").orElseThrow();
@@ -115,6 +119,7 @@ class TownHallPermissionsAndEventLogTest {
         assertFalse(PermissionService.isInsideColonyArea(site, 400, 400));
     }
 
+    @Tag("fast")
     @Test
     void rankMutationsProtectOwnerAndSupportCustomRanks() {
         ColonySite site = registryWithOwnedColony().findSite("vila").orElseThrow();
@@ -144,6 +149,7 @@ class TownHallPermissionsAndEventLogTest {
         assertEquals("OficialRenomeado", p.findPlayer(officer.toString()).orElseThrow().getName());
     }
 
+    @Tag("fast")
     @Test
     void permissionsAndLogSurvivePersistenceRoundTrip() {
         ColonyWorldRegistry reg = registryWithOwnedColony();
@@ -165,6 +171,7 @@ class TownHallPermissionsAndEventLogTest {
         assertEquals("Romulo", l.getEventLog().filter(null).get(0).getActorName());
     }
 
+    @Tag("fast")
     @Test
     void oldSavesWithoutPermissionsLoadWithDefaults() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);
@@ -182,6 +189,7 @@ class TownHallPermissionsAndEventLogTest {
         assertEquals(0, s.getEventLog().size());
     }
 
+    @Tag("fast")
     @Test
     void eventLogIsCappedAndFiltersNewestFirst() {
         ColonyEventLog log = new ColonyEventLog();
@@ -204,6 +212,7 @@ class TownHallPermissionsAndEventLogTest {
         assertEquals(ColonyEventCategory.WAREHOUSE, ColonyEventCategory.parse("Armazém").orElseThrow());
     }
 
+    @Tag("fast")
     @Test
     void observerLogsBuildingPlacementWithoutReloggingBaseline() {
         ColonyWorldRegistry reg = registryWithOwnedColony();
@@ -227,6 +236,7 @@ class TownHallPermissionsAndEventLogTest {
         assertEquals(1, site.getEventLog().filter(ColonyEventCategory.BUILDING).size(), "no duplicate on re-observe");
     }
 
+    @Tag("fast")
     @Test
     void observerLogsNightGatheringAndNeverMentionsHiddenCap() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(3L);

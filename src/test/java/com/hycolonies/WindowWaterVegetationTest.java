@@ -9,6 +9,7 @@ import com.hycolonies.core.building.BuildingType;
 import com.hycolonies.core.building.PanelOrientation;
 import com.hycolonies.core.building.VegetationClearing;
 import com.hycolonies.hytale.SettlementBuilder;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WindowWaterVegetationTest {
 
+    @Tag("fast")
     @Test
     void windowsFollowTheWallPlaneAfterRotation() {
         BlueprintRegistry reg = BlueprintRegistry.getInstance();
@@ -48,6 +50,7 @@ class WindowWaterVegetationTest {
         assertTrue(alongZ > 0, "some windows sit in walls running along Z");
     }
 
+    @Tag("fast")
     @Test
     void rotatingTheBuildingSwapsWindowPlane() {
         BlueprintRegistry reg = BlueprintRegistry.getInstance();
@@ -71,6 +74,7 @@ class WindowWaterVegetationTest {
         assertEquals(compared, changed, "a 90 degree building rotation swaps every window plane");
     }
 
+    @Tag("fast")
     @Test
     void explicitGlassFaceIsKept() {
         BlueprintBlock glass = new BlueprintBlock(0, 1, 0, BlueprintMaterial.GLASS, null, BlockFacing.EAST);
@@ -82,6 +86,7 @@ class WindowWaterVegetationTest {
         assertEquals(0, BlockFacing.nativeRoofRotationIndex(BlockFacing.SOUTH));
     }
 
+    @Tag("fast")
     @Test
     void doorWithoutFaceAlignsWithWallAlongZ() {
         BlueprintBlock door = new BlueprintBlock(0, 1, 0, BlueprintMaterial.DOOR, null);
@@ -91,6 +96,7 @@ class WindowWaterVegetationTest {
         assertEquals(BlockFacing.EAST, out.get(0).facing(), "wall along Z -> yaw Ninety, index 1");
     }
 
+    @Tag("fast")
     @Test
     void leavesCountAsPlantsToClear() {
         assertTrue(VegetationClearing.isPlantOrLeaves("Plant_Leaves_Oak"));
@@ -99,5 +105,13 @@ class WindowWaterVegetationTest {
         assertTrue(SettlementBuilder.isWaterFluidId("Water_Source"));
         assertTrue(SettlementBuilder.isWaterFluidId("Water"));
         assertFalse(SettlementBuilder.isWaterFluidId("Empty"));
+        for (String id : List.of("Plant_Grass_Lush_Short", "Plant_Flower_Bushy_Yellow", "Plant_Bush", "Plant_Fern",
+                "Plant_Petals_Red", "Plant_Sapling_Oak", "Plant_Moss_Green", "Plant_Crop_Wheat_Block", "Plant_Bramble")) {
+            assertTrue(VegetationClearing.isVegetation(id), id);
+        }
+        for (String id : List.of("Empty", "Soil_Grass", "Wood_Oak_Trunk", "Plant_Leaves_Oak", "Rock_Stone_Cobble",
+                "Plant_Moss_Rug_Red", "Furniture_Village_Bed", "Wood_Softwood_Planks")) {
+            assertFalse(VegetationClearing.isVegetation(id), id);
+        }
     }
 }

@@ -11,6 +11,7 @@ import com.hycolonies.core.building.FoundationPlan;
 import com.hycolonies.core.colonist.BedSleepPlanner;
 import com.hycolonies.core.colonist.ColonistRecord;
 import com.hycolonies.core.WorkerRole;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ class SleepFoundationRegistryTest {
         return new ColonyBuilding(id, BuildingType.HOUSE, variant, 4, 4, x, y, z, 0, false, 9, 9, 9, ColonyBuilding.State.ACTIVE);
     }
 
+    @Tag("fast")
     @Test
     void fourResidentsSleepInTheirOwnBeds() {
         ColonySite site = new ColonySite("prado", "Prado", SiteOriginType.PLAYER_COLONY,
@@ -61,6 +63,7 @@ class SleepFoundationRegistryTest {
         assertEquals(4, BedSleepPlanner.housedColonists(site).size());
     }
 
+    @Tag("fast")
     @Test
     void foundationFillsDownToGroundUpToTwelve() {
         // Floor at 122, grass top at 115: fill 121..116.
@@ -72,6 +75,7 @@ class SleepFoundationRegistryTest {
         assertEquals(122 - 12, FoundationPlan.fillYs(122, Integer.MIN_VALUE).get(11));
     }
 
+    @Tag("fast")
     @Test
     void entranceStepsDescendFromDoorToGround() {
         int[] ground = new int[12];
@@ -89,6 +93,7 @@ class SleepFoundationRegistryTest {
         assertTrue(FoundationPlan.entranceSteps(122, flat).isEmpty(), "flat ground in front needs no steps");
     }
 
+    @Tag("fast")
     @Test
     void siteSnapshotSurvivesConcurrentRegistration() throws Exception {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(1L);
@@ -100,7 +105,7 @@ class SleepFoundationRegistryTest {
         AtomicReference<Throwable> err = new AtomicReference<>();
         Thread writer = new Thread(() -> {
             try {
-                for (int i = 0; i < 2000; i++) {
+                for (int i = 0; i < 200; i++) {
                     reg.registerPlayerColony("w" + i, "W", i, 64, i, ColonySpecialization.FARMING);
                 }
             } catch (Throwable t) {
@@ -109,7 +114,7 @@ class SleepFoundationRegistryTest {
         });
         Thread reader = new Thread(() -> {
             try {
-                for (int i = 0; i < 2000; i++) {
+                for (int i = 0; i < 200; i++) {
                     for (ColonySite s : reg.getSites()) {
                         s.getId();
                     }

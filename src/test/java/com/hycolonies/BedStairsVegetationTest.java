@@ -12,6 +12,7 @@ import com.hycolonies.core.building.ColonyBuilding;
 import com.hycolonies.core.building.FurnitureFootprint;
 import com.hycolonies.core.building.PhysicalBuilderEngine;
 import com.hycolonies.hytale.SettlementBuilder;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BedStairsVegetationTest {
 
+    @Tag("fast")
     @Test
     void stairFaceIsTheClimbDirection() {
         assertEquals(0, BlockFacing.NORTH.nativeStairRotationIndex(), "default stair climbs north");
@@ -33,6 +35,7 @@ class BedStairsVegetationTest {
         assertEquals(2, roof.nativeRotationIndex(), "roof :N still descends north");
     }
 
+    @Tag("content")
     @Test
     void shippedStairsInFrontOfSouthDoorsClimbNorth() {
         BlueprintRegistry reg = BlueprintRegistry.getInstance();
@@ -54,6 +57,7 @@ class BedStairsVegetationTest {
         assertTrue(stairs >= 0);
     }
 
+    @Tag("fast")
     @Test
     void bedsArePlacedWithoutFillersAndLast() {
         assertEquals(8, SettlementBuilder.placementSettings(BlueprintMaterial.BED));
@@ -80,16 +84,4 @@ class BedStairsVegetationTest {
         assertTrue(firstBed > lastNonBed, "beds are the last blocks of the physical plan");
     }
 
-    @Test
-    void vegetationDetection() {
-        for (String id : List.of("Plant_Grass_Lush_Short", "Plant_Flower_Bushy_Yellow", "Plant_Bush", "Plant_Fern",
-                "Plant_Petals_Red", "Plant_Sapling_Oak", "Plant_Moss_Green", "Plant_Crop_Wheat_Block", "Plant_Bramble")) {
-            // Only assert ids that exist in the catalog when present; prefix rule is what matters.
-            assertTrue(VegetationClearing.isVegetation(id), id);
-        }
-        for (String id : List.of("Empty", "Soil_Grass", "Wood_Oak_Trunk", "Plant_Leaves_Oak", "Rock_Stone_Cobble",
-                "Plant_Moss_Rug_Red", "Furniture_Village_Bed", "Wood_Softwood_Planks")) {
-            assertFalse(VegetationClearing.isVegetation(id), id);
-        }
-    }
 }

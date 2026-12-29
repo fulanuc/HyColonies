@@ -19,6 +19,7 @@ import com.hycolonies.core.colonist.ColonistRecord;
 import com.hycolonies.core.WorkerRole;
 import com.hycolonies.core.colonist.NightGatheringPlanner;
 import com.hycolonies.hytale.SettlementBuilder;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -34,9 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class StairsWoodAndHeightTest {
 
+    @Tag("content")
     @Test
     void stairsWoodIsPlankStairWithStoneClimbRotation() throws Exception {
-        assertEquals("Wood_Softwood_Stairs", NativeBlockPalette.primaryId(BlueprintMaterial.STAIRS_WOOD));
         Set<String> ids = new HashSet<>();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(
                 StairsWoodAndHeightTest.class.getResourceAsStream("/vanilla_block_ids_0.8.3.txt"), StandardCharsets.UTF_8))) {
@@ -45,7 +46,11 @@ class StairsWoodAndHeightTest {
                 ids.add(l.trim());
             }
         }
-        assertTrue(ids.contains("Wood_Softwood_Stairs"));
+        for (String id : NativeBlockPalette.entry(BlueprintMaterial.STAIRS_WOOD).resolutionOrder()) {
+            assertTrue(ids.contains(id), "STAIRS_WOOD -> " + id);
+        }
+        assertTrue(NativeBlockPalette.primaryId(BlueprintMaterial.STAIRS_WOOD).contains("Stairs"),
+                NativeBlockPalette.primaryId(BlueprintMaterial.STAIRS_WOOD));
         assertEquals(BlueprintMaterial.STAIRS_WOOD, BlueprintRegistry.parsePaletteEntry("STAIRS_WOOD:W", "w", "test").material());
         assertEquals(BlockFacing.WEST, BlueprintRegistry.parsePaletteEntry("STAIRS_WOOD:W", "w", "test").facing());
         assertTrue(BlueprintMaterial.STAIRS_WOOD.isSoftDecor());
@@ -58,6 +63,7 @@ class StairsWoodAndHeightTest {
                 SettlementBuilder.nativeRotationIndex(BlueprintMaterial.STAIRS_WOOD, BlockFacing.EAST));
     }
 
+    @Tag("content")
     @Test
     void housesAcceptHeightTenAndElevenAndBedsAboveGround() {
         BlueprintRegistry reg = BlueprintRegistry.getInstance();
@@ -86,6 +92,7 @@ class StairsWoodAndHeightTest {
         assertEquals(64 + 11 - 1, oldSave.getFootprint().maxY());
     }
 
+    @Tag("fast")
     @Test
     void upstairsBedKeepsItsHeight() {
         ColonySite site = new ColonySite("ribeira", "Ribeira", SiteOriginType.PLAYER_COLONY,
@@ -100,6 +107,7 @@ class StairsWoodAndHeightTest {
         assertTrue(beds.stream().anyMatch(b -> b.y() >= 64 + 5), "cottage Nv4 has a bed on the upper floor: " + beds);
     }
 
+    @Tag("fast")
     @Test
     void homelessGatheringSkipsFurnitureInsideBuildings() {
         ColonySite site = new ColonySite("ribeira", "Ribeira", SiteOriginType.PLAYER_COLONY,
@@ -122,11 +130,24 @@ class StairsWoodAndHeightTest {
         assertTrue(Math.sqrt(dx * dx + dz * dz) >= 1.0, "homeless slots are spaced");
     }
 
+    @Tag("content")
     @Test
     void caneMenuDoesNotAppendInlineTextureButtons() throws Exception {
-        String src = Files.readString(Path.of("src/main/java/com/hycolonies/hytale/ui/CityCaneMenuPage.java"));
-        assertFalse(src.contains("../HyColonies/"), "inline texture paths broke the cane menu");
-        assertTrue(src.contains("Pages/HyColoniesCaneShortcutCell.ui"));
-        assertTrue(Files.exists(Path.of("src/main/resources/Common/UI/Custom/Pages/HyColoniesCaneShortcutCell.ui")));
+        Path cell = Path.of("src/main/resources/Common/UI/Custom/Pages/HyColoniesCaneShortcutCell.ui");
+        assertTrue(Files.exists(cell));
+        String ui = Files.readString(cell);
+        String quoted = "Background: " + '"';
+        assertTrue(ui.contains(quoted), "shortcut textures must be quoted");
+        for (String line : ui.lines().toList()) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("Background:") && !trimmed.startsWith(quoted)) {
+                fail("unquoted texture path: " + trimmed);
+            }
+        }
+        int button = ui.indexOf("Button");
+        int brace = ui.indexOf('{', button);
+        int style = ui.indexOf("Style:", brace);
+        int bg = ui.indexOf("Background:", brace);
+        assertTrue(bg < 0 || (style >= 0 && bg > style), "top-level Background on the shortcut Button");
     }
 }

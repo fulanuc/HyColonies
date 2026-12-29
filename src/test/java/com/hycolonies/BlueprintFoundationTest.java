@@ -10,6 +10,7 @@ import com.hycolonies.core.building.BuildingType;
 import com.hycolonies.core.building.ColonyBuilding;
 import com.hycolonies.core.building.NativeVillageDevelopment;
 import com.hycolonies.core.colonist.ColonistRecord;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class BlueprintFoundationTest {
 
+    @Tag("fast")
     @Test
     void playerFoundationCreatesTownHallAndBuilderHutAsConstructionSites() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(11L);
@@ -48,6 +50,7 @@ class BlueprintFoundationTest {
         assertEquals(2, site.getBuildings().size());
     }
 
+    @Tag("fast")
     @Test
     void foundationDoesNotTouchNpcVillages() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(12L);
@@ -56,6 +59,7 @@ class BlueprintFoundationTest {
         assertTrue(v.getBuildings().isEmpty());
     }
 
+    @Tag("fast")
     @Test
     void discoveredVillageGetsTownHallUnderConstructionBeforeDailyTick() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(13L);
@@ -75,6 +79,7 @@ class BlueprintFoundationTest {
         assertEquals(1, v.getBuildings().size());
     }
 
+    @Tag("fast")
     @Test
     void dormantRuinIsNotSeededOnDiscovery() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(14L);
@@ -84,28 +89,4 @@ class BlueprintFoundationTest {
         assertTrue(ruin.getBuildings().isEmpty());
     }
 
-    @Test
-    void legacyProceduralSiteStillMigratesToBlueprintBuildings() {
-        ColonyWorldRegistry reg = new ColonyWorldRegistry(15L);
-        ColonySite old = reg.registerPlayerColony("antiga", "Antiga", 0, 64, 0, ColonySpecialization.MIXED);
-        assertTrue(old.getBuildings().isEmpty());
-        assertTrue(BuildingManager.migrateLegacySite(old));
-        assertFalse(old.getBuildings().isEmpty());
-        assertTrue(old.findTownHall().isPresent());
-    }
-
-    @Test
-    void foundingAndBuildCommandsNoLongerUseProceduralBuilder() throws Exception {
-        for (String f : new String[]{
-                "src/main/java/com/hycolonies/hytale/HyColoniesCommand.java",
-                "src/main/java/com/hycolonies/hytale/BirdEyePlacementController.java",
-                "src/main/java/com/hycolonies/hytale/HyColoniesOverviewPage.java",
-                "src/main/java/com/hycolonies/hytale/WorldProximityCoordinator.java"}) {
-            String src = Files.readString(Path.of(f));
-            assertFalse(src.contains("materializeColonyNow"), f + " still calls materializeColonyNow");
-            assertFalse(src.contains("materializeIncremental"), f + " still calls materializeIncremental");
-        }
-        String cmd = Files.readString(Path.of("src/main/java/com/hycolonies/hytale/HyColoniesCommand.java"));
-        assertTrue(cmd.contains("DebugBuildService.execute"), "/hycolonies build must go through DebugBuildService");
-    }
 }

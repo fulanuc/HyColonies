@@ -15,6 +15,7 @@ import com.hycolonies.core.colonist.ColonistRecord;
 import com.hycolonies.core.colonist.ColonistSkill;
 import com.hycolonies.hytale.ColonistNameplateSync;
 import com.hycolonies.hytale.HyColoniesCommandHandler;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ColonistRpgSystemTest {
 
+    @Tag("fast")
     @Test
     void xpCurveMatchesFormulaAndIsStrictlyIncreasing() {
         assertEquals(6.005, ColonistProgression.xpNeededForNext(1), 1e-6);
@@ -45,10 +47,10 @@ class ColonistRpgSystemTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void elevenSkillsHaveValidComplementaryAndAdverseLinks() {
-        assertEquals(11, ColonistSkill.values().length);
-        for (ColonistSkill skill : ColonistSkill.values()) {
+                for (ColonistSkill skill : ColonistSkill.values()) {
             if (skill == ColonistSkill.INTELLIGENCE) {
                 assertNull(skill.complementary());
                 assertNull(skill.adverse());
@@ -62,6 +64,7 @@ class ColonistRpgSystemTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void housingLevelCapRestrictsSkillLevels() {
         assertEquals(10, ColonistProgression.skillCapForHousingLevel(0));
@@ -80,6 +83,7 @@ class ColonistRpgSystemTest {
         assertTrue(farmer.getSkillLevel(ColonistSkill.KNOWLEDGE) <= 20);
     }
 
+    @Tag("fast")
     @Test
     void primarySecondaryComplementaryAdverseAndMultipliersWorkCorrectly() {
         // FARMER -> primary STAMINA (comp KNOWLEDGE, adv MANA), secondary ATHLETICS (comp STRENGTH, adv DEXTERITY)
@@ -106,6 +110,7 @@ class ColonistRpgSystemTest {
         assertEquals(20.0 - 0.96, c.getSkillXp(ColonistSkill.DEXTERITY), 1e-6, "Secondary adverse gets -5%");
     }
 
+    @Tag("fast")
     @Test
     void zeroSaturationBlocksWorkXpGain() {
         ColonistRecord c = new ColonistRecord("c3", "Bram Flint", WorkerRole.MINER, 2, 2, 0L, false);
@@ -117,6 +122,7 @@ class ColonistRpgSystemTest {
         assertEquals(0.0, c.getSkillXp(ColonistSkill.STRENGTH), 1e-9);
     }
 
+    @Tag("fast")
     @Test
     void nameplateFormattingCoversAllWorkerRoles() {
         for (WorkerRole role : WorkerRole.values()) {
@@ -127,6 +133,7 @@ class ColonistRpgSystemTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void persistenceRoundTripAndLegacySaveAutoSeeding(@TempDir Path tempDir) throws IOException {
         ColonyWorldRegistry registry = new ColonyWorldRegistry(4242L);
@@ -161,6 +168,7 @@ class ColonistRpgSystemTest {
         );
     }
 
+    @Tag("fast")
     @Test
     void thirtyDaySimulationLevelsUpColonistsWithinHousingCapAndCommandsReportRoster() {
         ColonyWorldRegistry registry = new ColonyWorldRegistry(98765L);

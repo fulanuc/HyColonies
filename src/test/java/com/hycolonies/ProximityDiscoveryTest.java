@@ -3,6 +3,7 @@ package com.hycolonies;
 import com.hycolonies.core.ColonySite;
 import com.hycolonies.core.ColonyWorldRegistry;
 import com.hycolonies.hytale.WorldProximityCoordinator;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -12,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProximityDiscoveryTest {
 
+    @Tag("fast")
     @Test
     void discoveryRespectsMinimumSpacingAndIsDeterministic() {
         ColonyWorldRegistry regA = new ColonyWorldRegistry(20261227L);

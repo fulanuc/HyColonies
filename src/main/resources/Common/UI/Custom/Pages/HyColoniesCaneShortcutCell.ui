@@ -3,14 +3,14 @@ Button #ScBtn {
   LayoutMode: Left;
   Padding: (Full: 10);
   Style: (
-    Default: (Background: "HyColonies/CardBg.png"),
-    Hovered: (Background: "HyColonies/CardHoverBg.png"),
-    Pressed: (Background: "HyColonies/CardHoverBg.png")
+    Default: (Background: "../HyColonies/CardBg.png"),
+    Hovered: (Background: "../HyColonies/CardHoverBg.png"),
+    Pressed: (Background: "../HyColonies/CardHoverBg.png")
   );
 
   Group #ScIcon {
     Anchor: (Width: 40, Height: 40);
-    Background: "HyColonies/Icons/Building_TownHall.png";
+    Background: "../HyColonies/Icons/Building_TownHall.png";
   }
 
   Group { Anchor: (Width: 10); }

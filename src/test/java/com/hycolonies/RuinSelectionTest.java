@@ -1,6 +1,7 @@
 package com.hycolonies;
 
 import com.hycolonies.core.ColonyWorldRegistry;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -8,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RuinSelectionTest {
 
+    @Tag("fast")
     @Test
     void deterministicThirtyPercentConvergenceOverTenThousandRuins() {
         long worldSeed = 20261227L;

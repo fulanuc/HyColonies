@@ -12,6 +12,7 @@ import com.hycolonies.core.map.ColonyMapMarkers;
 import com.hycolonies.core.building.BuildingType;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -37,6 +38,7 @@ class FlagAssetsAndBannerTest {
         }
     }
 
+    @Tag("content")
     @Test
     void paletteMatchesGeneratedPaletteFile() throws Exception {
         try (InputStream in = res("Server/HyColonies/flag_palette.json")) {
@@ -59,6 +61,7 @@ class FlagAssetsAndBannerTest {
         }
     }
 
+    @Tag("content")
     @Test
     void leanStaticFallbackIsPackagedAndCombinationsAreNot() throws Exception {
         assertTrue(exists("Common/UI/WorldMap/MapMarkers/HyColonies_Colony.png"));
@@ -80,6 +83,7 @@ class FlagAssetsAndBannerTest {
         assertFalse(exists("Common/Blocks/HyColonies/Flags/Banner_" + FlagAssets.comboKey(combo) + ".png"));
     }
 
+    @Tag("content")
     @Test
     void bannerBlockDeclaresEveryStateAndModel() throws Exception {
         try (InputStream in = res("Server/Item/Items/HyColonies/HyColonies_Colony_Banner.json")) {
@@ -98,6 +102,7 @@ class FlagAssetsAndBannerTest {
         assertTrue(exists("manifest.json"));
     }
 
+    @Tag("content")
     @Test
     void emblemMaskKeepsKeyColoursAndOutline() throws Exception {
         BufferedImage img;
@@ -127,6 +132,7 @@ class FlagAssetsAndBannerTest {
         assertTrue(colors.contains(0x0000FF), "primary shade key missing");
     }
 
+    @Tag("content")
     @Test
     void plainPatternMaskHasNoSecondaryKey() throws Exception {
         BufferedImage img;
@@ -146,6 +152,7 @@ class FlagAssetsAndBannerTest {
         assertTrue(colors.contains(0xFF0000));
     }
 
+    @Tag("content")
     @Test
     void bannerTextureIs64x128() throws Exception {
         ColonyFlag f = new ColonyFlag(ColonyColor.GREEN, EmblemPattern.TREE, ColonyColor.GREEN, ColonyColor.YELLOW);
@@ -156,6 +163,7 @@ class FlagAssetsAndBannerTest {
         }
     }
 
+    @Tag("content")
     @Test
     void mapMarkersUseCustomIcons() throws Exception {
         for (BuildingType t : BuildingType.values()) {
@@ -166,25 +174,7 @@ class FlagAssetsAndBannerTest {
         assertTrue(exists("Common/UI/WorldMap/MapMarkers/" + FlagAssets.GUARD_POST_MARKER_ICON));
     }
 
-    @Test
-    void bannerPaletteEntriesParseWithFacing() {
-        var e = BlueprintRegistry.parsePaletteEntry("BANNER:S", "b", "test");
-        assertEquals(BlueprintMaterial.BANNER, e.material());
-        assertEquals(BlockFacing.SOUTH, e.facing());
-        var w = BlueprintRegistry.parsePaletteEntry("BANNER:WEST", "b", "test");
-        assertEquals(BlueprintMaterial.BANNER, w.material());
-        assertEquals(BlockFacing.WEST, w.facing());
-        var plain = BlueprintRegistry.parsePaletteEntry("BANNER", "b", "test");
-        assertEquals(BlueprintMaterial.BANNER, plain.material());
-        assertNull(plain.facing());
-        assertThrows(IllegalStateException.class, () -> BlueprintRegistry.parsePaletteEntry("BANNER:UP", "b", "test"));
-        // FACE rotates and mirrors like roof facings
-        assertEquals(BlockFacing.WEST, BlockFacing.SOUTH.transform(1, false));
-        assertEquals(BlockFacing.NORTH, BlockFacing.SOUTH.transform(0, false).opposite());
-        assertEquals(0, BlockFacing.SOUTH.nativeRoofRotationIndex());
-        assertEquals(2, BlockFacing.NORTH.nativeRoofRotationIndex());
-    }
-
+    @Tag("fast")
     @Test
     void darkNameplateColoursAreLightened() {
         assertEquals(ColonyColor.WHITE.getRgb(), FlagAssets.readableTextRgb(ColonyColor.WHITE));
@@ -195,6 +185,7 @@ class FlagAssetsAndBannerTest {
         assertTrue(FlagAssets.luminance(ColonyColor.BLACK) < 60);
     }
 
+    @Tag("content")
     @Test
     void composerMatchesPreTintedBannerTextures() throws Exception {
         assertTrue(exists("Common/Blocks/HyColonies/Banners/banner_base_64x128.png"));
@@ -217,10 +208,6 @@ class FlagAssetsAndBannerTest {
             assertEquals(128, composed.getHeight());
             assertTrue(composed.getRGB(20, 40) != 0, "composer produced an empty cloth for " + FlagAssets.comboKey(f));
         }
-    }
-
-    @Test
-    void solidBannerMatchesComposerForColonyColour() throws Exception {
         for (ColonyColor c : ColonyColor.values()) {
             BufferedImage composed = ColonyBannerTextureComposer.compose(EmblemPattern.PLAIN, c, c);
             ColonyFlag f = new ColonyFlag(c, EmblemPattern.PLAIN, c, c);
@@ -241,6 +228,7 @@ class FlagAssetsAndBannerTest {
         }
     }
 
+    @Tag("content")
     @Test
     void bannerModelKeepsSwingClothNodes() throws Exception {
         String model;

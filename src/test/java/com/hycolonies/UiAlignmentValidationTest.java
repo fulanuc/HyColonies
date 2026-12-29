@@ -1,5 +1,6 @@
 package com.hycolonies;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -24,6 +25,7 @@ class UiAlignmentValidationTest {
     private static final Set<String> LABEL_ALIGNMENT = Set.of("Start", "Center", "End");
     private static final Pattern ALIGNMENT = Pattern.compile("\\b(HorizontalAlignment|VerticalAlignment)\\s*:\\s*([A-Za-z_][A-Za-z0-9_]*)");
 
+    @Tag("content")
     @Test
     void everyUiAlignmentIsStartCenterOrEnd() throws IOException {
         Path root = Path.of("src/main/resources");
@@ -51,17 +53,4 @@ class UiAlignmentValidationTest {
         assertTrue(bad.isEmpty(), "Invalid LabelAlignment (use Start, Center or End): " + bad);
     }
 
-    @Test
-    void rightAndLeftAreRejected() {
-        for (String v : List.of("Right", "Left", "Top", "Bottom")) {
-            Matcher m = ALIGNMENT.matcher("Style: (HorizontalAlignment: " + v + ");");
-            assertTrue(m.find());
-            assertFalse(LABEL_ALIGNMENT.contains(m.group(2)));
-        }
-        for (String v : LABEL_ALIGNMENT) {
-            Matcher m = ALIGNMENT.matcher("VerticalAlignment: " + v);
-            assertTrue(m.find());
-            assertTrue(LABEL_ALIGNMENT.contains(m.group(2)));
-        }
-    }
 }

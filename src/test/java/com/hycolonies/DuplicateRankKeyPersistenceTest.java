@@ -10,6 +10,7 @@ import com.hycolonies.core.ColonyWorldRegistry;
 import com.hycolonies.core.permission.ColonyAction;
 import com.hycolonies.core.permission.ColonyPermissions;
 import com.hycolonies.core.permission.ColonyRank;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -94,6 +95,7 @@ class DuplicateRankKeyPersistenceTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void oldGsonPathRejectsDuplicateOwnerButCodecLoadsIt() {
         UUID owner = UUID.randomUUID();
@@ -119,6 +121,7 @@ class DuplicateRankKeyPersistenceTest {
         assertEquals("Dono", p.getRank(ColonyRank.OWNER).getDisplayName());
     }
 
+    @Tag("fast")
     @Test
     void duplicateOfficerAndDuplicatePlayerKeysLoad() {
         UUID owner = UUID.randomUUID();
@@ -136,6 +139,7 @@ class DuplicateRankKeyPersistenceTest {
         assertEquals("Romulo", p.findPlayer(uuid).orElseThrow().getName());
     }
 
+    @Tag("fast")
     @Test
     void saveLoadSaveRoundTripNeverWritesDuplicateKeys() {
         UUID owner = UUID.randomUUID();
@@ -156,11 +160,7 @@ class DuplicateRankKeyPersistenceTest {
         assertEquals(owner.toString(), p.getOwnerUuid());
         assertNotNull(p.getRank("ALIADO"));
         assertEquals(ColonyRank.OWNER, p.rankIdOf(owner));
-    }
 
-    @Test
-    void loadedDuplicateSaveIsRewrittenWithoutDuplicates() {
-        UUID owner = UUID.randomUUID();
         String broken = duplicateRankKey(ColonyPersistenceCodec.toJson(ownedRegistry(owner)), "OWNER");
         ColonyWorldRegistry loaded = ColonyPersistenceCodec.fromJson(broken);
         String rewritten = ColonyPersistenceCodec.toJson(loaded);
@@ -190,6 +190,7 @@ class DuplicateRankKeyPersistenceTest {
         }
     }
 
+    @Tag("fast")
     @Test
     void mapIteratingSameKeyTwiceIsWrittenOnce() {
         Gson g = new GsonBuilder().create();
@@ -201,6 +202,7 @@ class DuplicateRankKeyPersistenceTest {
         assertEquals(tree.indexOf("OWNER"), tree.lastIndexOf("OWNER"), tree);
     }
 
+    @Tag("fast")
     @Test
     void rankKeysDifferingOnlyByCaseAreMergedOnSave() {
         UUID owner = UUID.randomUUID();

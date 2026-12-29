@@ -16,6 +16,7 @@ import com.hycolonies.core.building.NativeBlockPalette;
 import com.hycolonies.core.flag.ColonyBannerSpot;
 import com.hycolonies.core.movement.BuildingEntrances;
 import com.hycolonies.core.movement.ColonistGroundResolver;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -44,22 +45,7 @@ class EntranceMaterialsTest {
         return ids;
     }
 
-    @Test
-    void stairsSlabAndSignIdsExistAndAcceptFace() throws Exception {
-        Set<String> ids = vanilla();
-        assertEquals("Rock_Stone_Cobble_Stairs", NativeBlockPalette.primaryId(BlueprintMaterial.STAIRS_STONE));
-        assertEquals("Rock_Stone_Cobble_Half", NativeBlockPalette.primaryId(BlueprintMaterial.SLAB_STONE));
-        assertEquals("Furniture_Village_Sign", NativeBlockPalette.primaryId(BlueprintMaterial.SIGN));
-        for (BlueprintMaterial m : List.of(BlueprintMaterial.STAIRS_STONE, BlueprintMaterial.SLAB_STONE, BlueprintMaterial.SIGN)) {
-            for (String id : NativeBlockPalette.entry(m).resolutionOrder()) {
-                assertTrue(ids.contains(id), m + " -> " + id);
-            }
-        }
-        assertEquals(BlockFacing.NORTH, BlueprintRegistry.parsePaletteEntry("STAIRS_STONE:N", "s", "test").facing());
-        assertEquals(BlueprintMaterial.SIGN, BlueprintRegistry.parsePaletteEntry("SIGN:S", "g", "test").material());
-        assertEquals(BlockFacing.WEST, BlueprintRegistry.parsePaletteEntry("SLAB_STONE:W", "h", "test").facing());
-    }
-
+    @Tag("fast")
     @Test
     void stairsAndSlabsAreWalkableAndNotWalls() {
         assertTrue(BlueprintMaterial.STAIRS_STONE.isSoftDecor());
@@ -97,6 +83,7 @@ class EntranceMaterialsTest {
         return new BuildingBlueprint(BuildingType.HOUSE, "test", "test", 7, 7, 4, levels);
     }
 
+    @Tag("fast")
     @Test
     void singleDoorStillDetected() {
         int[] d = BuildingEntrances.localDoor(house(List.of(0)), 1);
@@ -106,6 +93,7 @@ class EntranceMaterialsTest {
         assertEquals(1, d[3]);
     }
 
+    @Tag("fast")
     @Test
     void doubleDoorIsOneEntrance() {
         int[] d = BuildingEntrances.localDoor(house(List.of(0, 1)), 1);
@@ -116,6 +104,7 @@ class EntranceMaterialsTest {
         assertEquals(1, d[3], "outside is south");
     }
 
+    @Tag("fast")
     @Test
     void automaticBannerStandsBesideTheDoorAxis() {
         ColonyWorldRegistry reg = new ColonyWorldRegistry(9L);

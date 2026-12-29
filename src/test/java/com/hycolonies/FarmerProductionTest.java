@@ -14,6 +14,7 @@ import com.hycolonies.core.colonist.ColonistRecord;
 import com.hycolonies.core.farming.FarmPlotState;
 import com.hycolonies.core.farming.FarmerEngine;
 import com.hycolonies.core.request.WarehouseChestAccessor;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -67,6 +68,7 @@ class FarmerProductionTest {
         return ids;
     }
 
+    @Tag("content")
     @Test
     void cropSoilAndFoodIdsExistInVanillaCatalogs() throws Exception {
         Set<String> blocks = load("/vanilla_block_ids_0.8.3.txt");
@@ -77,6 +79,7 @@ class FarmerProductionTest {
         assertTrue(items.contains(FarmerEngine.BREAD_ITEM_ID));
     }
 
+    @Tag("fast")
     @Test
     void plotsComeFromFarmlandCellsOfFarmBlueprint() {
         ColonySite site = colonyWithFarm(1);
@@ -88,6 +91,7 @@ class FarmerProductionTest {
         assertTrue(site.getFarmPlots().size() > lvl1, "higher farm level has more plots");
     }
 
+    @Tag("fast")
     @Test
     void farmerPlantsGrowsHarvestsAndDepositsRealFood() {
         ColonySite site = colonyWithFarm(1);
@@ -110,6 +114,7 @@ class FarmerProductionTest {
         assertTrue(site.getFarmPlots().stream().mapToLong(FarmPlotState::getHarvests).sum() > 0);
     }
 
+    @Tag("fast")
     @Test
     void yieldAndGrowthScaleWithLevelAndSkill() {
         ColonySite a = colonyWithFarm(1);
@@ -123,6 +128,7 @@ class FarmerProductionTest {
         assertTrue(FarmerEngine.growthMultiplier(fb, cb) > FarmerEngine.growthMultiplier(fa, ca));
     }
 
+    @Tag("fast")
     @Test
     void hungryColonistEatsRealBreadFromWarehouseBeforeAbstractStock() {
         ColonySite site = colonyWithFarm(1);
@@ -134,12 +140,14 @@ class FarmerProductionTest {
         assertEquals(1, site.getPendingFoodWithdrawals().get(FarmerEngine.BREAD_ITEM_ID));
     }
 
+    @Tag("fast")
     @Test
     void emptyWarehouseFallsBackToAbstractFoodStock() {
         ColonySite site = colonyWithFarm(1);
         assertFalse(ColonistDailyTick.eatFromWarehouse(site));
     }
 
+    @Tag("fast")
     @Test
     void dailyFallbackProducesRealFoodWhenNotTendedPhysically() {
         ColonySite site = colonyWithFarm(2);
@@ -148,6 +156,7 @@ class FarmerProductionTest {
         assertTrue(WarehouseStorageService.countStoredItem(site, FarmerEngine.BREAD_ITEM_ID) > 0);
     }
 
+    @Tag("fast")
     @Test
     void farmPlotsAndPendingFoodSurviveSaveRoundTripAndOldSavesLoad() {
         ColonySite site = colonyWithFarm(1);
