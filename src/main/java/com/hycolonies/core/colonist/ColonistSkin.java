@@ -49,7 +49,7 @@ public final class ColonistSkin {
         skin.put("bodyCharacteristic", pick(seed, 2, BODIES) + "." + tone);
         skin.put("underwear", "Boxer." + pick(seed, 3, new String[]{"White", "Grey", "Black", "Blue"}));
         skin.put("face", pick(seed, 4, FACES));
-        skin.put("ears", "Default." + tone);
+        skin.put("ears", "Default");
         skin.put("mouth", pick(seed, 5, MOUTHS));
         skin.put("eyes", pick(seed, 6, EYES) + "." + pick(seed, 7, EYE_COLORS));
         String hairColor = pick(seed, 8, HAIR_COLORS);

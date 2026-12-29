@@ -90,10 +90,10 @@ public final class BirdEyeWireframePreview {
             return List.of();
         }
         Vector3fc color = session.isValid() ? DebugUtils.COLOR_LIME : DebugUtils.COLOR_RED;
-        List<EdgeSegment> edges = ghostColumns(bp, session);
+        List<EdgeSegment> edges = ghostVolume(bp, session);
         List<DisplayDebug> packets = new ArrayList<>();
         for (EdgeSegment edge : edges) {
-            Matrix4d matrix = buildCylinderMatrix(edge, 0.85);
+            Matrix4d matrix = buildCylinderMatrix(edge, 0.12);
             if (matrix == null) {
                 continue;
             }
@@ -111,6 +111,48 @@ public final class BirdEyeWireframePreview {
         return packets;
     }
 
+
+
+    /** 3D wire volume: footprint rectangle at the floor, the same rectangle at the roof, and vertical corner posts. */
+    static List<EdgeSegment> ghostVolume(com.hycolonies.core.building.BuildingBlueprint bp, BirdEyePlacementSession session) {
+        List<EdgeSegment> edges = new ArrayList<>();
+        var blocks = bp.transformedBlocks(1, session.getRotationSteps(), session.isBuildingMirrored());
+        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
+        int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
+        for (var b : blocks) {
+            if (b.material() == null || b.material() == com.hycolonies.core.building.BlueprintMaterial.AIR) {
+                continue;
+            }
+            minX = Math.min(minX, b.dx());
+            maxX = Math.max(maxX, b.dx());
+            minZ = Math.min(minZ, b.dz());
+            maxZ = Math.max(maxZ, b.dz());
+            minY = Math.min(minY, b.dy());
+            maxY = Math.max(maxY, b.dy());
+        }
+        if (minX == Integer.MAX_VALUE) {
+            return ghostColumns(bp, session);
+        }
+        double x0 = session.getAnchorX() + minX;
+        double x1 = session.getAnchorX() + maxX + 1.0;
+        double z0 = session.getAnchorZ() + minZ;
+        double z1 = session.getAnchorZ() + maxZ + 1.0;
+        double y0 = session.getAnchorY() + minY + GROUND_LIFT;
+        double y1 = session.getAnchorY() + maxY + 1.0;
+        addRectangle(edges, x0, x1, z0, z1, y0);
+        addRectangle(edges, x0, x1, z0, z1, y1);
+        edges.add(new EdgeSegment(x0, y0, z0, x0, y1, z0));
+        edges.add(new EdgeSegment(x1, y0, z0, x1, y1, z0));
+        edges.add(new EdgeSegment(x0, y0, z1, x0, y1, z1));
+        edges.add(new EdgeSegment(x1, y0, z1, x1, y1, z1));
+        for (EdgeSegment column : ghostColumns(bp, session)) {
+            if (edges.size() >= GHOST_LIMIT) {
+                break;
+            }
+            edges.add(column);
+        }
+        return edges;
+    }
 
     static final int GHOST_LIMIT = 160;
 

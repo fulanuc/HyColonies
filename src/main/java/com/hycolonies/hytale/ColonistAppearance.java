@@ -40,7 +40,20 @@ public final class ColonistAppearance {
             if (cosmetics == null) {
                 return false;
             }
-            cosmetics.validateSkin(skin);
+            try {
+                cosmetics.validateSkin(skin);
+            } catch (CosmeticsModule.InvalidSkinException bad) {
+                LOGGER.log(Level.WARNING, "[HyColonies] Skin slot rejected for " + colonist.getId() + ": " + bad.getMessage() + "; using safe base and keeping profession clothes where possible.");
+                skin = safeSkin(ids);
+                cosmetics.validateSkin(skin);
+            }
+            ModelComponent current = store.getComponent(ref, ModelComponent.getComponentType());
+            PlayerSkinComponent existing = store.getComponent(ref, PlayerSkinComponent.getComponentType());
+            if (existing != null && existing.getPlayerSkin() != null && skin.equals(existing.getPlayerSkin())
+                    && current != null && current.getModel() != null
+                    && ColonistSkin.MODEL_ID.equals(current.getModel().getModelAssetId())) {
+                return true;
+            }
             Model model = cosmetics.createModel(skin);
             if (model != null) {
                 store.putComponent(ref, ModelComponent.getComponentType(), new ModelComponent(model));
@@ -61,6 +74,27 @@ public final class ColonistAppearance {
             LOGGER.log(Level.WARNING, "[HyColonies] Could not apply human skin to colonist " + colonist.getId(), e);
             return false;
         }
+    }
+
+
+    /** Valid fallback. Ears, face and mouth are bare ids; the other slots use Part.Color. */
+    private static PlayerSkin safeSkin(Map<String, String> ids) {
+        PlayerSkin skin = toSkin(ids);
+        skin.bodyCharacteristic = "Default.01";
+        skin.underwear = "Boxer.White";
+        skin.face = "Face_Neutral";
+        skin.ears = "Default";
+        skin.mouth = "Mouth_Default";
+        skin.eyes = "Medium_Eyes.Brown";
+        skin.haircut = "BobCut.Brown";
+        skin.eyebrows = "Medium.Brown";
+        if (ids.get("headAccessory") != null) skin.headAccessory = ids.get("headAccessory");
+        if (ids.get("overtop") != null) skin.overtop = ids.get("overtop");
+        if (ids.get("undertop") != null) skin.undertop = ids.get("undertop");
+        if (ids.get("pants") != null) skin.pants = ids.get("pants");
+        if (ids.get("shoes") != null) skin.shoes = ids.get("shoes");
+        if (ids.get("gloves") != null) skin.gloves = ids.get("gloves");
+        return skin;
     }
 
     static PlayerSkin toSkin(Map<String, String> ids) {

@@ -9,6 +9,14 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.14-alpha] - 2026-12-29
+
+### Corrigido
+- Skin dos colonos: as orelhas eram gravadas como `Default.<tom>`, mas o servidor valida orelhas, rosto e boca como id sem cor. A validação rejeitava a skin inteira e o colono ficava careca, de cueca azul e sem roupa de profissão. As orelhas agora são `Default`. Se algum slot ainda for rejeitado, entra uma base válida e a roupa da profissão é mantida. A skin só é reaplicada quando muda, para não desfazer a pose de sono.
+- Visão aérea: Diagrama e Variante reconstroem o painel (`rebuild`), para o subtítulo acompanhar diagrama, variante e nível.
+- Fantasma 3D: além das colunas, desenha o retângulo do chão, o retângulo do topo e os quatro postes verticais, com linhas finas.
+- Diagramas do Arteiro com blocos flutuantes corrigidos entram no JAR. Teste de conteúdo falha se um bloco sólido acima do chão não encosta em nenhum dos 26 vizinhos.
+
 ## [0.1.13-alpha] - 2026-12-29
 
 `./gradlew test --max-workers=1`: 210 testes, 0 falhas. Camadas: testFast 170, testContent 36, testSlow 4. JAR `hycolonies-0.1.13-alpha.jar`: 1.401.931 bytes, SHA256 `7d7a8180121063410c23a29eaa5f63e42ba16054d619b2db34981f4b3c3938b9`. Instalada no Odyssey em 29/12/2026 às 17:23 (horário de Brasília), com backup da 0.1.12 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.12-alpha-pre-0.1.13-20261229-172350.jar`. Teste offline em `D:\Temp\hc0113`: carregou `HyColonies:HyColonies`, `[HyColonies] Setup complete`, sem `pluginDuplicate`. O universo novo tinha 0 colônias e o `npc spawn` pelo console não criou colono, então a skin não foi observada na entidade.

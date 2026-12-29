@@ -98,11 +98,11 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
             case "down" -> handleContinueOrClose(controller.liftCamera(playerRef, ref, store, world, -2));
             case "diagram_type" -> {
                 controller.cycleDiagram(playerRef, false);
-                refreshPanel();
+                rebuild();
             }
             case "diagram_variant" -> {
                 controller.cycleDiagram(playerRef, true);
-                refreshPanel();
+                rebuild();
             }
             case "confirm" -> {
                 boolean finished = controller.confirm(playerRef, ref, store, world);
