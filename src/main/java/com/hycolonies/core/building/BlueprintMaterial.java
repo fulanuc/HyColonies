@@ -64,7 +64,32 @@ public enum BlueprintMaterial {
     /** Stone slab, walkable. */
     SLAB_STONE,
     /** Wall/standing sign; :FACE is the direction the sign faces. */
-    SIGN;
+    SIGN,
+    /** Cream plaster with timber strips. Does not replace PLASTER. */
+    PLASTER_TIMBER,
+    WOOD_BEAM,
+    WOOD_BRANCH,
+    WOOD_HALF,
+    ROOF_HOLLOW,
+    STONE_WALL_THIN,
+    STONE_BRICK_MOSSY,
+    STONE_COBBLE_MOSSY,
+    VINE_WALL,
+    VINE_HANG,
+    MOSS_RUG,
+    BUSH,
+    FERN,
+    GRASS_TALL,
+    /** Wall torch. FACE is the direction the flame points, away from the wall. */
+    WALL_LANTERN,
+    WINDOW_TAVERN,
+    ROOF_REDWOOD, ROOF_REDWOOD_STEEP, ROOF_REDWOOD_HOLLOW,
+    BEAM_GOLDENWOOD, FENCE_GOLDENWOOD,
+    PILLAR_STONE_BASE, PILLAR_STONE_MIDDLE, STONE_BRICK_WALL, SANDSTONE_RED_WALL,
+    RUNIC_TEAL_BRICK, RUNIC_TEAL_HALF, STAIRS_RUNIC_TEAL,
+    LANTERN_CEILING, IRON_BARS,
+    FLOWER_RED, FLOWER_BLUE, FLOWER_YELLOW,
+    GRAVEL, GRAVEL_MOSSY;
 
     public BuildStage defaultBuildStage(int dy) {
         if (this == AIR) {
@@ -79,18 +104,30 @@ public enum BlueprintMaterial {
         if (this == BANNER) {
             return BuildStage.DECORATE;
         }
-        if (this == STONE_WALL || this == WOOD_PLANK || this == PLASTER || this == DOOR || this == ORE_BLOCK || this == GLASS) {
+        if (isBlueprintFoliage()) {
+            return BuildStage.DECORATE;
+        }
+        if (this == STONE_WALL || this == WOOD_PLANK || this == PLASTER || this == PLASTER_TIMBER || this == DOOR || this == ORE_BLOCK || this == GLASS
+                || this == STONE_WALL_THIN || this == STONE_BRICK_MOSSY || this == STONE_COBBLE_MOSSY || this == WOOD_HALF) {
             return BuildStage.SOLID;
         }
         return BuildStage.DECORATE;
     }
 
     public boolean isLightSource() {
-        return this == LANTERN || this == CAMPFIRE || this == CANDLE;
+        return this == LANTERN || this == CAMPFIRE || this == CANDLE || this == WALL_LANTERN;
+    }
+
+    /** Foliage written by the blueprint. Vegetation clearing must not remove it when it stays in the new plan. */
+    public boolean isBlueprintFoliage() {
+        return this == VINE_WALL || this == VINE_HANG || this == MOSS_RUG || this == BUSH || this == FERN || this == GRASS_TALL
+                || this == LEAVES || this == FLOWER_BED || this == RUG
+                || this == FLOWER_RED || this == FLOWER_BLUE || this == FLOWER_YELLOW;
     }
 
     public boolean isSoftDecor() {
-        return this == STAIRS_STONE || this == STAIRS_WOOD || this == SLAB_STONE || this == RUG || this == BANNER || this == FLOWER_BED || this == LEAVES || this == FENCE || this == PATH || this == LANTERN || this == FARMLAND;
+        return this == STAIRS_STONE || this == STAIRS_WOOD || this == SLAB_STONE || this == RUG || this == BANNER || this == FLOWER_BED || this == LEAVES || this == FENCE || this == PATH || this == LANTERN || this == FARMLAND
+                || this == WOOD_BRANCH || this == WALL_LANTERN || isBlueprintFoliage();
     }
 
     /**

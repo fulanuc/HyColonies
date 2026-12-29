@@ -87,7 +87,7 @@ Group {
       Padding: (Horizontal: 10, Vertical: 6);
 
       Label #KpiMoodLabel {
-        Text: "Felicidade media";
+        Text: "Felicidade média";
         Anchor: (Height: 20);
         Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
       }

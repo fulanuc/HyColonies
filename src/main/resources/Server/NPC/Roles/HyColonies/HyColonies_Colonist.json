@@ -4,7 +4,7 @@
   "StartState": "Idle",
   "DefaultPlayerAttitude": "Neutral",
   "DefaultNPCAttitude": "Ignore",
-  "Appearance": "Kweebec_Rootling",
+  "Appearance": "Player",
   "NameTranslationKey": "npc.hycolonies.colonist.name",
   "MaxHealth": 100,
   "Invulnerable": true,

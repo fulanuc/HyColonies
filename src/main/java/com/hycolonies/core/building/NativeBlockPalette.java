@@ -79,12 +79,49 @@ public final class NativeBlockPalette {
                 "Rock_Slate_Cobble_Roof_Flat", "Build_Grey_Roof_Flat", "Rock_Slate_Brick_Roof", "Rock_Slate_Brick");
         // Medieval style pack: plaster infill (reboco) of half-timbered walls.
         put("PLASTER", "Soil_Clay_Smooth_White", "Soil_Clay_Smooth_Yellow", "Soil_Clay_Smooth_Yellow");
+        put("PLASTER_TIMBER", "Wood_Village_Wall_Full", "Wood_Village_Wall_Full", "Soil_Clay_Smooth_White");
+        put("WOOD_BEAM", "Wood_Hardwood_Beam", "Wood_Softwood_Beam", "Wood_Oak_Trunk");
+        put("WOOD_BRANCH", "Wood_Oak_Branch_Short", "Wood_Oak_Branch_Long", "Wood_Hardwood_Beam");
+        put("WOOD_HALF", "Wood_Hardwood_Planks_Half", "Wood_Softwood_Planks_Half", "Wood_Hardwood_Planks");
+        put("ROOF_HOLLOW", "Wood_Hardwood_Roof_Hollow", "Wood_Softwood_Roof_Hollow", "Wood_Hardwood_Roof");
+        put("STONE_WALL_THIN", "Rock_Stone_Cobble_Wall", "Rock_Stone_Cobble", "Rock_Stone_Brick");
+        put("STONE_BRICK_MOSSY", "Rock_Stone_Brick_Mossy", "Rock_Stone_Brick", "Rock_Stone_Cobble");
+        put("STONE_COBBLE_MOSSY", "Rock_Stone_Cobble_Mossy", "Rock_Stone_Cobble", "Rock_Stone_Brick");
+        put("VINE_WALL", "Plant_Vine_Wall", "Plant_Vine", "Plant_Moss_Rug_Green_Dark");
+        put("VINE_HANG", "Plant_Vine", "Plant_Vine_Wall", "Plant_Moss_Rug_Green_Dark");
+        put("MOSS_RUG", "Plant_Moss_Rug_Green_Dark", "Plant_Moss_Rug_Red", "Plant_Moss_Rug_Green_Dark");
+        put("BUSH", "Plant_Bush_Green", "Plant_Bush", "Plant_Fern_Forest");
+        put("FERN", "Plant_Fern_Forest", "Plant_Fern", "Plant_Bush_Green");
+        put("GRASS_TALL", "Plant_Grass_Lush_Tall", "Plant_Grass_Lush_Tall", "Plant_Fern_Forest");
+        put("WINDOW_TAVERN", "Furniture_Tavern_Window", "Furniture_Village_Window", "Furniture_Village_Window");
+        put("ROOF_REDWOOD", "Wood_Redwood_Roof", "Wood_Softwood_Roof", "Wood_Softwood_Roof");
+        put("ROOF_REDWOOD_STEEP", "Wood_Redwood_Roof_Steep", "Wood_Redwood_Roof", "Wood_Softwood_Roof");
+        put("ROOF_REDWOOD_HOLLOW", "Wood_Redwood_Roof_Hollow", "Wood_Redwood_Roof", "Wood_Softwood_Roof");
+        put("BEAM_GOLDENWOOD", "Wood_Goldenwood_Beam", "Wood_Hardwood_Beam", "Wood_Oak_Trunk");
+        put("FENCE_GOLDENWOOD", "Wood_Goldenwood_Fence", "Wood_Softwood_Fence", "Wood_Softwood_Planks");
+        put("PILLAR_STONE_BASE", "Rock_Stone_Brick_Pillar_Base", "Rock_Stone_Brick", "Rock_Stone_Brick");
+        put("PILLAR_STONE_MIDDLE", "Rock_Stone_Brick_Pillar_Middle", "Rock_Stone_Brick", "Rock_Stone_Brick");
+        put("STONE_BRICK_WALL", "Rock_Stone_Brick_Wall", "Rock_Stone_Brick", "Rock_Stone_Brick");
+        put("SANDSTONE_RED_WALL", "Rock_Sandstone_Red_Brick_Wall", "Rock_Stone_Brick_Wall", "Rock_Stone_Brick");
+        put("RUNIC_TEAL_BRICK", "Rock_Runic_Teal_Brick", "Rock_Stone_Brick", "Rock_Stone_Brick");
+        put("RUNIC_TEAL_HALF", "Rock_Runic_Teal_Brick_Half", "Rock_Runic_Teal_Brick", "Rock_Stone_Brick");
+        put("STAIRS_RUNIC_TEAL", "Rock_Runic_Teal_Brick_Stairs", "Rock_Runic_Teal_Brick", "Rock_Stone_Brick");
+        put("LANTERN_CEILING", "Deco_Lantern_Ceiling", "Deco_Lantern", "Deco_Lantern");
+        put("IRON_BARS", "Deco_Iron_Bars", "Rock_Stone_Brick", "Rock_Stone_Brick");
+        put("FLOWER_RED", "Plant_Flower_Common_Red", "Plant_Flower_Bushy_Red", "Plant_Flower_Common_Blue");
+        put("FLOWER_BLUE", "Plant_Flower_Common_Blue", "Plant_Flower_Bushy_Blue", "Plant_Flower_Common_Red");
+        put("FLOWER_YELLOW", "Plant_Flower_Common_Yellow", "Plant_Flower_Bushy_Yellow", "Plant_Flower_Common_Red");
+        put("GRAVEL", "Soil_Gravel", "Rock_Stone_Cobble", "Rock_Stone_Cobble");
+        put("GRAVEL_MOSSY", "Soil_Gravel_Mossy", "Soil_Gravel", "Rock_Stone_Cobble");
+
         // Door block for doorways (vanilla doors are passable when opened by the player).
         put("DOOR", "Furniture_Tavern_Door", "Furniture_Village_Door", "Furniture_Lumberjack_Door", "Furniture_Village_Door");
         put("FENCE", "Wood_Softwood_Fence", "Wood_Softwood_Planks", "Wood_Hardwood_Fence", "Wood_Darkwood_Fence");
         put("GLASS", "Furniture_Village_Window", "Furniture_Crude_Window",
                 "Furniture_Lumberjack_Window", "Furniture_Ancient_Window", "Glass_Test_White");
         put("LANTERN", "Deco_Lantern", "Furniture_Crude_Torch", "Deco_Lantern_Ceiling", "Furniture_Crude_Torch");
+        // No vanilla wall lantern/sconce in 0.8.3. Wood_Torch_Wall is the wall-mounted light; default support is North, so the flame points South.
+        put("WALL_LANTERN", "Wood_Torch_Wall", "Furniture_Crude_Torch", "Deco_Lantern");
         put("CRATE", "Furniture_Village_Crate", "Wood_Softwood_Planks", "Furniture_Ancient_Crate");
         // Small (single-cell, 18 slots) chests: warehouse blueprints place chests side by side, and the
         // *_Large chests are double chests whose hitbox spans two blocks.

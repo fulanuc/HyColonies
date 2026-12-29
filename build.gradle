@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.hycolonies'
-version = '0.1.12-alpha'
+version = '0.1.13-alpha'
 
 java {
     toolchain {
@@ -63,6 +63,44 @@ tasks.register('testSlow', Test) {
     configureLayer(it)
     useJUnitPlatform {
         includeTags 'slow'
+    }
+}
+
+def budgetLines = []
+
+def attachBudget = { Test task ->
+    task.addTestListener(new TestListener() {
+        void beforeSuite(TestDescriptor suite) {}
+        void afterSuite(TestDescriptor suite, TestResult result) {
+            if (suite.parent == null && !budgetLines.isEmpty()) {
+                println 'Orçamento de 0,5 s (só aviso, não reprova):'
+                budgetLines.each { println '  ' + it }
+            }
+        }
+        void beforeTest(TestDescriptor test) {}
+        void afterTest(TestDescriptor test, TestResult result) {
+            long ms = result.endTime - result.startTime
+            if (ms > 500) {
+                budgetLines << (test.className + '.' + test.name + ' ' + ms + ' ms')
+            }
+        }
+    })
+}
+
+tasks.named('test') { attachBudget(it) }
+tasks.named('testFast') { attachBudget(it) }
+tasks.named('testContent') { attachBudget(it) }
+
+tasks.register('testBudget') {
+    description = 'Fails if any recorded fast/content test exceeded 0.5 s. Run on purpose.'
+    group = 'verification'
+    dependsOn tasks.named('test')
+    doLast {
+        def slow = budgetLines.findAll { true }
+        if (!slow.isEmpty()) {
+            throw new GradleException('Testes acima de 0,5 s: ' + slow)
+        }
+        println 'Orçamento de 0,5 s: nenhum teste acima.'
     }
 }
 

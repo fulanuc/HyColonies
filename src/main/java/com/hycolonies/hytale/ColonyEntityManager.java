@@ -34,7 +34,7 @@ import java.util.UUID;
 public class ColonyEntityManager {
 
     private static final String[] SETTLER_ROLE_CANDIDATES = {
-            "Kweebec_Rootling", "Kweebec_Sproutling", "Kweebec_Elder", "Villager", "Feran_Civilian"
+            "HyColonies_Colonist", "Test_Tag_PlayerTestModel_V"
     };
     private static final String[] MERCHANT_ROLE_CANDIDATES = {
             "Kweebec_Merchant", "Feran_Merchant", "Kweebec_Elder", "Villager"
@@ -219,6 +219,7 @@ public class ColonyEntityManager {
                         changed = true;
                     }
                     ColonistNameplateSync.applyNameplate(store, ref, linked);
+                    ColonistAppearance.apply(store, ref, linked);
                 }
             } else {
                 it.remove();
@@ -251,7 +252,7 @@ public class ColonyEntityManager {
             // fall back to native villager roles
         }
         if (role == null) {
-            role = resolveNativeRole(SETTLER_ROLE_CANDIDATES, new String[]{"kweebec", "villager", "feran", "settler"});
+            role = resolveNativeRole(SETTLER_ROLE_CANDIDATES, new String[]{"playertestmodel_v"});
         }
         if (role == null) {
             return changed;
@@ -271,6 +272,7 @@ public class ColonyEntityManager {
                     ColonistRecord colonist = colonistOpt.get();
                     colonist.setNpcUuid(spawned.uuid());
                     ColonistNameplateSync.applyNameplate(store, spawned.ref(), colonist);
+                    ColonistAppearance.apply(store, spawned.ref(), colonist);
                 }
                 changed = true;
             }
@@ -346,6 +348,9 @@ public class ColonyEntityManager {
                     return role;
                 }
             }
+        }
+        if (preferred == SETTLER_ROLE_CANDIDATES) {
+            return null;
         }
         for (String role : templates) {
             if (isValidRole(npcPlugin, role)) {

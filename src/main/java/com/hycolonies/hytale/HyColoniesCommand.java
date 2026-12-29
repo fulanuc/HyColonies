@@ -551,7 +551,7 @@ public class HyColoniesCommand extends AbstractCommandCollection {
             }
             BirdEyeWireframePreview.clear(playerRef);
             BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
-            context.sendMessage(Message.raw("[HyColonies] Camera normal restaurada."));
+            context.sendMessage(Message.raw("[HyColonies] Câmera normal restaurada."));
         }
     }
 

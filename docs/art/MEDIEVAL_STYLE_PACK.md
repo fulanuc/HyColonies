@@ -179,3 +179,27 @@ Ficaram abertos: entradas largas (2+ blocos), portões de cerca, pilhas de toras
 ### Arquivos desta etapa
 - Gerador: `/workspace/hycolonies-renders/v6_reboco/apply_reboco.py`
 - Renders: `/workspace/hycolonies-renders/v6_reboco/make_renders.py` (usa `render_lib.py` com desenho de porta)
+
+
+## 11. Direção baseada no town square (referência principal para prédios futuros)
+
+A partir de 29/12/2026, o prefab de código aberto `town_square.json` (documentado em `docs/art/TOWN_SQUARE_STUDY.md`) passa a ser a **referência principal de direção de arte** do HyColonies — não só para paredes, mas para paleta, janelas, telhados, proporções, composição e calçamento.
+
+### O que adotamos do town square
+1. **Paleta em 4 camadas:** base cinza-pedra mesclada (`STONE_BRICK` + `STONE_COBBLE` + variantes `_MOSSY`), corpo superior em reboco creme com enxaimel (`PLASTER_TIMBER`), madeira estrutural escura/média (`WOOD_LOG`, `WOOD_BEAM`, `WOOD_BRANCH`) e acentos quentes (telhados, tochas/lanternas, banners e flores). Quando entrarem no enum: telhados `Redwood`, vigas `Goldenwood` e acento `Runic_Teal` em torres Nv4.
+2. **Hierarquia de janelas por andar:**
+   - **Térreo:** janelas `2×2` ou `1×2` emolduradas em pedra/madeira, com peitoril (`WOOD_HALF:TOP` ou `STAIRS_STONE:*_INV`) e floreiras (`PLANTER`) na base.
+   - **2º andar (enxaimel):** ritmo regular com janelas `1×2` (`GLASS`) separadas por montantes (`WOOD_LOG` / `WOOD_BEAM`), nunca coladas.
+   - **Frontão / sótão:** aberturas `1×1` ou em arco pequeno sob o beiral.
+   - **Orientação:** `GLASS` (Village_Window) orienta-se pela parede; quando usar `:FACE`, usar `N/S` em paredes ao longo de X e `E/W` em paredes ao longo de Z.
+3. **Movimento de fachada sem cara de bloco cheio:** cinta horizontal de tronco entre andares (`WOOD_LOG:X/Z`), pilares finos (`WOOD_BEAM`, `STONE_WALL_THIN`), mãos-francesas (`WOOD_BRANCH`), mísulas invertidas (`STAIRS_WOOD:*_INV`, `STAIRS_STONE:*_INV`) e beiral vazado (`ROOF_HOLLOW`).
+4. **Silhueta e telhados:** coberturas íngremes (`ROOF`), empenas marcadas, beiral encostado sem fresta no telhado principal e quebra de planos longos em níveis altos (Nv3–Nv4).
+5. **Desgaste e vida assimétricos:** base com ~25–35% de pedra com musgo (`STONE_BRICK_MOSSY`, `STONE_COBBLE_MOSSY`), trepadeiras (`VINE_WALL`, `VINE_HANG`) em 1–2 pontos assimétricos, `MOSS_RUG`, `BUSH`, `FERN` e `GRASS_TALL` nos cantos mortos (sempre livres de portas e caminhos).
+6. **Chão e calçamento orgânico:** nas bordas externas livres do footprint, mesclar pedra, `SLAB_STONE` e vegetação rasteira em vez de retângulos rígidos.
+
+### O que é adaptação nossa (regras do HyColonies)
+- **Escala compacta:** o town square mede 84×60×51; nossos prédios têm footprints de 9×9 a 15×15 e precisam caber confortavelmente em colônias jogáveis mantendo o mesmo ritmo em escala reduzida.
+- **Progressão Nv1 → Nv4:** Nv1 nasce rústico (menos adornos, base simples, poucas trepadeiras) e evolui até o Nv4 rico (enxaimel completo, mísulas, vigas finas, floreiras, musgo e iluminação de fachada).
+- **Regras obrigatórias de jogabilidade:** toda entrada mantém **pelo menos 3 blocos livres de altura** (sem pórticos de tronco nem `STAIRS_STONE` na frente da porta); folhagem nunca bloqueia porta, caminho, cama ou móvel; nenhuma janela existente é removida sem substituição nem se reduz a iluminação interna.
+- **Iluminação de fachada:** na ausência de lanterna de parede vanilla, usamos `WALL_LANTERN:FACE` (`Wood_Torch_Wall`) na parede acima do beiral da entrada e abaixo da janela superior.
+- **Variação entre estilos:** variantes de pedra (`house_manor`, `town_hall_fortified`, `warehouse_vault`) preservam o corpo em pedra e aplicam o movimento via mescla de pedras, `STONE_WALL_THIN`, mísulas de pedra, janelas emolduradas e trepadeiras — sem virar enxaimel.

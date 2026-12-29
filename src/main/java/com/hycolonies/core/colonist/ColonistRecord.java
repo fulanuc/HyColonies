@@ -28,6 +28,8 @@ public class ColonistRecord {
     private double happiness;
     private Map<ColonistSkill, SkillProgress> skills = new EnumMap<>(ColonistSkill.class);
     private String npcUuid;
+    /** Stable skin seed derived from the colonist id. Saved so the look survives reloads. */
+    private Long skinSeed;
     private long bornDay;
     private boolean nativeResident;
     private ColonistInventory inventory = new ColonistInventory();
@@ -181,6 +183,17 @@ public class ColonistRecord {
 
     public double getSkillXp(ColonistSkill skill) {
         return getSkill(skill).getXp();
+    }
+
+    public long ensureSkinSeed() {
+        if (skinSeed == null) {
+            skinSeed = ColonistSkin.seedOf(id);
+        }
+        return skinSeed;
+    }
+
+    public Long getSkinSeed() {
+        return skinSeed;
     }
 
     public String getNpcUuid() {

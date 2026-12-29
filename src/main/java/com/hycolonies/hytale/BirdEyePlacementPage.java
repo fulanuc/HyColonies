@@ -147,6 +147,21 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
         sendUpdate(update, false);
     }
 
+
+    private static String diagramLabel(BirdEyePlacementSession session) {
+        try {
+            var type = com.hycolonies.core.building.BuildingType.valueOf(session.getBuildingType());
+            var variants = com.hycolonies.core.building.BlueprintRegistry.getInstance().getVariants(type);
+            var bp = com.hycolonies.core.building.BlueprintRegistry.getInstance()
+                    .getBlueprint(type, session.getBuildingVariant())
+                    .orElse(variants.isEmpty() ? null : variants.get(0));
+            String variant = bp == null ? String.valueOf(session.getBuildingVariant()) : bp.getDisplayName();
+            return type.getDisplayName() + " — " + variant + " — Nv 1";
+        } catch (RuntimeException e) {
+            return session.getColonyName();
+        }
+    }
+
     private void applyState(UICommandBuilder commands) {
         Optional<BirdEyePlacementSession> active = plugin.getBirdEyePlacement().getSessions().get(playerRef.getUuid());
         if (active.isEmpty()) {
@@ -157,7 +172,13 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
             return;
         }
         BirdEyePlacementSession session = active.get();
-        commands.set("#ColonyNameLabel.Text", session.getColonyName() + " (" + session.getSpecialization().name() + ")");
+        if (session.isBuildingPlacement()) {
+            commands.set("#Title.Text", "Posicionar Prédio");
+            commands.set("#ColonyNameLabel.Text", diagramLabel(session));
+        } else {
+            commands.set("#Title.Text", "Posicionar Colônia");
+            commands.set("#ColonyNameLabel.Text", session.getColonyName() + " (" + session.getSpecialization().name() + ")");
+        }
         commands.set(
                 "#CoordsLabel.Text",
                 "Posição: X " + session.getAnchorX() + ", Y " + session.getAnchorY() + ", Z " + session.getAnchorZ()

@@ -75,6 +75,7 @@ public final class FurnitureFootprint {
             case EAST -> new int[]{dz, -dx};
             case NORTH -> new int[]{-dx, -dz};
             case WEST -> new int[]{-dz, dx};
+            default -> new int[]{dx, dz};
         };
     }
 

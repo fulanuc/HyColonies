@@ -374,6 +374,7 @@ public final class BirdEyePlacementController {
         }
         BirdEyePlacementSession session = opt.get();
         session.addCameraLift(delta);
+        clampCameraLift(world, session);
         double[] playerPos = readPlayerPosition(ref, store);
         float camHeight = BirdEyeCameraRig.resolveCameraHeight(
                 world,
@@ -390,6 +391,31 @@ public final class BirdEyePlacementController {
                 camHeight + session.getCameraLift()
         );
         return true;
+    }
+
+
+    /** Camera stays at least 6 blocks above the terrain and buildings under the anchor and preview. */
+    private void clampCameraLift(World world, BirdEyePlacementSession session) {
+        float base = BirdEyeCameraRig.resolveCameraHeight(
+                world, session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(),
+                session.getMaxCameraHeight(), plugin.getConfig().birdEyeCeilingClearance);
+        int top = session.getAnchorY();
+        if (world != null) {
+            for (int dx = -8; dx <= 8; dx += 4) {
+                for (int dz = -8; dz <= 8; dz += 4) {
+                    Integer surface = SettlementBuilder.resolveSurfaceYIfLoaded(
+                            world, session.getAnchorX() + dx, session.getAnchorZ() + dz);
+                    if (surface != null) {
+                        top = Math.max(top, surface);
+                    }
+                }
+            }
+        }
+        double minY = top + 6.0;
+        double camY = session.getAnchorY() + base + session.getCameraLift();
+        if (camY < minY) {
+            session.addCameraLift((int) Math.ceil(minY - camY));
+        }
     }
 
     public boolean cycleDiagram(PlayerRef playerRef, boolean variant) {
@@ -564,7 +590,7 @@ public final class BirdEyePlacementController {
         BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
         closePlacementPageIfOpen(ref, store);
         String msg = "[HyColonies] Colocação de '" + ended.get().getColonyName()
-                + "' cancelada. Camera normal restaurada.";
+                + "' cancelada. Câmera normal restaurada.";
         playerRef.sendMessage(Message.raw(msg));
         return msg;
     }
@@ -598,7 +624,7 @@ public final class BirdEyePlacementController {
         BirdEyeCameraRig.restoreNormal(playerRef, ref, store);
             playerRef.sendMessage(Message.raw(
                     "[HyColonies] Colocação de '" + ended.get().getColonyName()
-                            + "' cancelada. Camera normal restaurada."
+                            + "' cancelada. Câmera normal restaurada."
             ));
         }
     }

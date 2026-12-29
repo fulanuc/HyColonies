@@ -77,7 +77,15 @@ public class SettlementBuilder {
         DOOR,
         BED_CRUDE, BED, TABLE, CHAIR, STOOL, SHELF, BOOKCASE, BARREL, WARDROBE,
         BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH, MAP, RUG, CANDLE, PLANTER,
-        STAIRS_STONE, STAIRS_WOOD, SLAB_STONE, SIGN
+        STAIRS_STONE, STAIRS_WOOD, SLAB_STONE, SIGN,
+        PLASTER_TIMBER, WOOD_BEAM, WOOD_BRANCH, WOOD_HALF, ROOF_HOLLOW,
+        STONE_WALL_THIN, STONE_BRICK_MOSSY, STONE_COBBLE_MOSSY,
+        VINE_WALL, VINE_HANG, MOSS_RUG, BUSH, FERN, GRASS_TALL, WALL_LANTERN,
+        WINDOW_TAVERN, ROOF_REDWOOD, ROOF_REDWOOD_STEEP, ROOF_REDWOOD_HOLLOW,
+        BEAM_GOLDENWOOD, FENCE_GOLDENWOOD,
+        PILLAR_STONE_BASE, PILLAR_STONE_MIDDLE, STONE_BRICK_WALL, SANDSTONE_RED_WALL,
+        RUNIC_TEAL_BRICK, RUNIC_TEAL_HALF, STAIRS_RUNIC_TEAL,
+        LANTERN_CEILING, IRON_BARS, FLOWER_RED, FLOWER_BLUE, FLOWER_YELLOW, GRAVEL, GRAVEL_MOSSY
     }
 
     public record BlockPlacement(int dx, int dy, int dz, BlockMaterial material) {
@@ -278,6 +286,22 @@ public class SettlementBuilder {
             }
         }
         ordered.addAll(beds);
+        java.util.List<BlueprintBlock> foliageBlocks = new java.util.ArrayList<>();
+        ordered.removeIf(b -> {
+            if (b.material() != null && b.material().isBlueprintFoliage()) {
+                foliageBlocks.add(b);
+                return true;
+            }
+            return false;
+        });
+        beds.removeIf(b -> {
+            if (b.material() != null && b.material().isBlueprintFoliage()) {
+                foliageBlocks.add(b);
+                return true;
+            }
+            return false;
+        });
+        ordered.addAll(foliageBlocks);
         for (BlueprintBlock b : ordered) {
             if (!com.hycolonies.core.building.FurnitureFootprint.isFurniture(b.material())
                     && reserved.contains(b.dx() + "," + b.dy() + "," + b.dz())) {
@@ -343,8 +367,24 @@ public class SettlementBuilder {
     }
 
     public static int nativeRotationIndex(BlueprintMaterial material, BlockFacing facing) {
-        if (material == BlueprintMaterial.STAIRS_STONE || material == BlueprintMaterial.STAIRS_WOOD) {
+
+        if (material == BlueprintMaterial.STAIRS_STONE || material == BlueprintMaterial.STAIRS_WOOD || material == BlueprintMaterial.STAIRS_RUNIC_TEAL) {
             return BlockFacing.nativeStairRotationIndex(facing);
+        }
+        if (material == BlueprintMaterial.WOOD_LOG || material == BlueprintMaterial.WOOD_BEAM || material == BlueprintMaterial.BEAM_GOLDENWOOD) {
+            if (facing == BlockFacing.AXIS_X) {
+                return 5;
+            }
+            if (facing == BlockFacing.AXIS_Z) {
+                return 4;
+            }
+            return 0;
+        }
+        if (material == BlueprintMaterial.WOOD_HALF || material == BlueprintMaterial.RUNIC_TEAL_HALF) {
+            return facing == BlockFacing.TOP ? 8 : 0;
+        }
+        if (material == BlueprintMaterial.WOOD_BRANCH || material == BlueprintMaterial.VINE_WALL) {
+            return BlockFacing.nativeRoofRotationIndex(facing);
         }
         return BlockFacing.nativeRoofRotationIndex(facing);
     }
@@ -362,6 +402,7 @@ public class SettlementBuilder {
         FootprintBox box = building.getFootprint();
         int top = baseY + Math.max(1, blueprint.getMaxHeight()); // all blueprint heights plus 1 above the top
         java.util.Set<String> solid = blueprintSolidCells(building, blueprint, level, baseY);
+        java.util.Set<String> foliage = blueprintFoliageCells(building, blueprint, level, baseY);
         ChunkStore chunkStore = world.getChunkStore();
         BlockTypeAssetMap<String, BlockType> assetMap = BlockType.getAssetMap();
         int cleared = 0;
@@ -388,6 +429,9 @@ public class SettlementBuilder {
                     boolean vegetation = com.hycolonies.core.building.VegetationClearing.isVegetation(bid)
                             || com.hycolonies.core.building.VegetationClearing.isPlantOrLeaves(bid);
                     boolean airCell = !solid.contains(x + "," + y + "," + z);
+                    if (foliage.contains(x + "," + y + "," + z)) {
+                        continue;
+                    }
                     // Vegetation anywhere in the volume, including filler cells of tall plants and furniture.
                     // Blueprint air cells (".") become real air: any leftover terrain block there is removed.
                     if (!vegetation && !airCell) {
@@ -408,6 +452,17 @@ public class SettlementBuilder {
     }
 
     /** Blocks that belong to the colony and must not be wiped from blueprint air cells (banners, rugs). */
+
+    private static java.util.Set<String> blueprintFoliageCells(ColonyBuilding building, BuildingBlueprint blueprint, int level, int baseY) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (BlueprintBlock b : blueprint.transformedBlocks(level, building.getRotationSteps(), building.isMirrored())) {
+            if (b.material() != null && b.material().isBlueprintFoliage()) {
+                out.add((building.getAnchorX() + b.dx()) + "," + (baseY + b.dy()) + "," + (building.getAnchorZ() + b.dz()));
+            }
+        }
+        return out;
+    }
+
     private static boolean isColonyKeptBlock(String id) {
         if (id == null) {
             return false;
@@ -844,23 +899,44 @@ public class SettlementBuilder {
     }
 
     private String sampleBiomeSurface(ChunkStore chunkStore, FootprintBox box, int baseY) {
-        int ring = com.hycolonies.core.building.TerrainFillPlan.MAX_RINGS + 1;
-        for (int z = box.minZ() - ring; z <= box.maxZ() + ring; z++) {
-            for (int x = box.minX() - ring; x <= box.maxX() + ring; x++) {
-                if (com.hycolonies.core.building.TerrainFillPlan.ringOf(box, x, z) != ring) {
-                    continue;
-                }
-                int top = naturalTop(chunkStore, x, z, baseY);
-                if (top == Integer.MIN_VALUE) {
-                    continue;
-                }
-                String id = readBlockId(chunkStore, x, top, z);
-                if (id != null && !isOpenForFoundation(id) && !isPlayerBuilt(id)) {
-                    return com.hycolonies.core.building.TerrainFillPlan.surfaceBlock(id);
+        java.util.Map<String, Integer> grass = new java.util.HashMap<>();
+        String firstNatural = null;
+        int outer = com.hycolonies.core.building.TerrainFillPlan.MAX_RINGS + 3;
+        for (int ring = com.hycolonies.core.building.TerrainFillPlan.MAX_RINGS + 1; ring <= outer; ring++) {
+            for (int z = box.minZ() - ring; z <= box.maxZ() + ring; z++) {
+                for (int x = box.minX() - ring; x <= box.maxX() + ring; x++) {
+                    if (com.hycolonies.core.building.TerrainFillPlan.ringOf(box, x, z) != ring) {
+                        continue;
+                    }
+                    int top = naturalTop(chunkStore, x, z, baseY);
+                    if (top == Integer.MIN_VALUE) {
+                        continue;
+                    }
+                    String id = readBlockId(chunkStore, x, top, z);
+                    if (id == null || isOpenForFoundation(id) || isPlayerBuilt(id)) {
+                        continue;
+                    }
+                    if (firstNatural == null) {
+                        firstNatural = id;
+                    }
+                    if (id.startsWith("Soil_Grass")) {
+                        grass.merge(id, 1, Integer::sum);
+                    }
                 }
             }
         }
-        return com.hycolonies.core.building.TerrainFillPlan.surfaceBlock(null);
+        String best = null;
+        int bestCount = 0;
+        for (var e : grass.entrySet()) {
+            if (e.getValue() > bestCount) {
+                best = e.getKey();
+                bestCount = e.getValue();
+            }
+        }
+        if (best != null) {
+            return best;
+        }
+        return com.hycolonies.core.building.TerrainFillPlan.surfaceBlock(firstNatural);
     }
 
     private boolean placeBlockId(ChunkStore chunkStore, String id, int x, int y, int z) {
@@ -1171,6 +1247,41 @@ public class SettlementBuilder {
             case STAIRS_WOOD -> BlockMaterial.STAIRS_WOOD;
             case SLAB_STONE -> BlockMaterial.SLAB_STONE;
             case SIGN -> BlockMaterial.SIGN;
+            case PLASTER_TIMBER -> BlockMaterial.PLASTER_TIMBER;
+            case WOOD_BEAM -> BlockMaterial.WOOD_BEAM;
+            case WOOD_BRANCH -> BlockMaterial.WOOD_BRANCH;
+            case WOOD_HALF -> BlockMaterial.WOOD_HALF;
+            case ROOF_HOLLOW -> BlockMaterial.ROOF_HOLLOW;
+            case STONE_WALL_THIN -> BlockMaterial.STONE_WALL_THIN;
+            case STONE_BRICK_MOSSY -> BlockMaterial.STONE_BRICK_MOSSY;
+            case STONE_COBBLE_MOSSY -> BlockMaterial.STONE_COBBLE_MOSSY;
+            case VINE_WALL -> BlockMaterial.VINE_WALL;
+            case VINE_HANG -> BlockMaterial.VINE_HANG;
+            case MOSS_RUG -> BlockMaterial.MOSS_RUG;
+            case BUSH -> BlockMaterial.BUSH;
+            case FERN -> BlockMaterial.FERN;
+            case GRASS_TALL -> BlockMaterial.GRASS_TALL;
+            case WALL_LANTERN -> BlockMaterial.WALL_LANTERN;
+            case WINDOW_TAVERN -> BlockMaterial.WINDOW_TAVERN;
+            case ROOF_REDWOOD -> BlockMaterial.ROOF_REDWOOD;
+            case ROOF_REDWOOD_STEEP -> BlockMaterial.ROOF_REDWOOD_STEEP;
+            case ROOF_REDWOOD_HOLLOW -> BlockMaterial.ROOF_REDWOOD_HOLLOW;
+            case BEAM_GOLDENWOOD -> BlockMaterial.BEAM_GOLDENWOOD;
+            case FENCE_GOLDENWOOD -> BlockMaterial.FENCE_GOLDENWOOD;
+            case PILLAR_STONE_BASE -> BlockMaterial.PILLAR_STONE_BASE;
+            case PILLAR_STONE_MIDDLE -> BlockMaterial.PILLAR_STONE_MIDDLE;
+            case STONE_BRICK_WALL -> BlockMaterial.STONE_BRICK_WALL;
+            case SANDSTONE_RED_WALL -> BlockMaterial.SANDSTONE_RED_WALL;
+            case RUNIC_TEAL_BRICK -> BlockMaterial.RUNIC_TEAL_BRICK;
+            case RUNIC_TEAL_HALF -> BlockMaterial.RUNIC_TEAL_HALF;
+            case STAIRS_RUNIC_TEAL -> BlockMaterial.STAIRS_RUNIC_TEAL;
+            case LANTERN_CEILING -> BlockMaterial.LANTERN_CEILING;
+            case IRON_BARS -> BlockMaterial.IRON_BARS;
+            case FLOWER_RED -> BlockMaterial.FLOWER_RED;
+            case FLOWER_BLUE -> BlockMaterial.FLOWER_BLUE;
+            case FLOWER_YELLOW -> BlockMaterial.FLOWER_YELLOW;
+            case GRAVEL -> BlockMaterial.GRAVEL;
+            case GRAVEL_MOSSY -> BlockMaterial.GRAVEL_MOSSY;
         };
     }
 

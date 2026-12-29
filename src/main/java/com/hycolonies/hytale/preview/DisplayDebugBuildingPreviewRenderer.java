@@ -383,6 +383,7 @@ public final class DisplayDebugBuildingPreviewRenderer implements BuildingPrevie
             case WEST -> 0.86f;
             case EAST -> 1.0f;
             case SOUTH -> 1.12f;
+            default -> 1.0f;
         };
         return new Vector3f(Math.min(1f, base.x() * f), Math.min(1f, base.y() * f), Math.min(1f, base.z() * f));
     }
@@ -416,6 +417,18 @@ public final class DisplayDebugBuildingPreviewRenderer implements BuildingPrevie
             case STAIRS_STONE, SLAB_STONE -> COLOR_STONE;
             case STAIRS_WOOD -> COLOR_WOOD;
             case SIGN -> COLOR_WOOD;
+            case PLASTER_TIMBER -> COLOR_PLASTER;
+            case WOOD_BEAM, WOOD_BRANCH, WOOD_HALF -> COLOR_WOOD;
+            case ROOF_HOLLOW -> COLOR_ROOF;
+            case STONE_WALL_THIN, STONE_BRICK_MOSSY, STONE_COBBLE_MOSSY -> COLOR_STONE;
+            case VINE_WALL, VINE_HANG, MOSS_RUG, BUSH, FERN, GRASS_TALL -> COLOR_LEAVES;
+            case WALL_LANTERN, LANTERN_CEILING -> COLOR_LANTERN;
+            case WINDOW_TAVERN -> COLOR_GLASS;
+            case ROOF_REDWOOD, ROOF_REDWOOD_STEEP, ROOF_REDWOOD_HOLLOW -> COLOR_ROOF;
+            case BEAM_GOLDENWOOD, FENCE_GOLDENWOOD -> COLOR_WOOD;
+            case PILLAR_STONE_BASE, PILLAR_STONE_MIDDLE, STONE_BRICK_WALL, SANDSTONE_RED_WALL,
+                 RUNIC_TEAL_BRICK, RUNIC_TEAL_HALF, STAIRS_RUNIC_TEAL, IRON_BARS, GRAVEL, GRAVEL_MOSSY -> COLOR_STONE;
+            case FLOWER_RED, FLOWER_BLUE, FLOWER_YELLOW -> COLOR_FLOWER;
         };
     }
 }

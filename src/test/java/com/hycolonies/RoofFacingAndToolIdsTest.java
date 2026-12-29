@@ -88,9 +88,15 @@ class RoofFacingAndToolIdsTest {
                                         || b.material() == BlueprintMaterial.STAIRS_STONE
                                         || b.material() == BlueprintMaterial.STAIRS_WOOD
                                         || b.material() == BlueprintMaterial.SLAB_STONE
-                                        || b.material() == BlueprintMaterial.SIGN,
+                                        || b.material() == BlueprintMaterial.SIGN
+                                        || b.material() == BlueprintMaterial.WALL_LANTERN
+                                        || b.material() == BlueprintMaterial.WOOD_LOG
+                                        || b.material() == BlueprintMaterial.WOOD_BEAM
+                                        || b.material() == BlueprintMaterial.WOOD_BRANCH
+                                        || b.material() == BlueprintMaterial.WOOD_HALF
+                                        || b.material() == BlueprintMaterial.VINE_WALL,
                                 bp.getVariantId() + " lv" + lv + " facing on non-orientable " + b.material());
-                        assertTrue(b.nativeRotationIndex() >= 0 && b.nativeRotationIndex() <= 3);
+                        assertTrue(b.nativeRotationIndex() >= 0 && b.nativeRotationIndex() <= 11);
                         if (b.material() == BlueprintMaterial.STAIRS_STONE || b.material() == BlueprintMaterial.STAIRS_WOOD) {
                             assertEquals(b.facing().nativeStairRotationIndex(), b.nativeRotationIndex());
                         } else {
@@ -104,7 +110,7 @@ class RoofFacingAndToolIdsTest {
         }
         assertEquals(16, blueprints, "all shipped blueprints load");
         assertTrue(facedRoofBlocks > 0, "shipped blueprints carry :FACE roof pieces");
-        assertEquals(Set.of(BlockFacing.values()), seen, "all four slope directions are used");
+        assertTrue(seen.containsAll(Set.of(BlockFacing.NORTH, BlockFacing.EAST, BlockFacing.SOUTH, BlockFacing.WEST)), "all four slope directions are used");
     }
 
     @Tag("fast")
@@ -297,8 +303,18 @@ class RoofFacingAndToolIdsTest {
                         default -> { rx = x; rz = z; }
                     }
                     BlockFacing t = f.transform(rot, mir);
-                    assertEquals(rx, t.dx(), f + " rot " + rot + " mir " + mir);
-                    assertEquals(rz, t.dz(), f + " rot " + rot + " mir " + mir);
+                    if (f == BlockFacing.AXIS_X || f == BlockFacing.AXIS_Z || f == BlockFacing.TOP) {
+                        boolean sameAxis = (f == BlockFacing.TOP) ? t == BlockFacing.TOP
+                                : (t == BlockFacing.AXIS_X || t == BlockFacing.AXIS_Z);
+                        assertTrue(sameAxis, f + " stays an axis");
+                        if (f != BlockFacing.TOP) {
+                            assertEquals(Math.abs(rx) + Math.abs(rz), Math.abs(t.dx()) + Math.abs(t.dz()));
+                            assertEquals(rx == 0, t.dx() == 0, f + " axis");
+                        }
+                    } else {
+                        assertEquals(rx, t.dx(), f + " rot " + rot + " mir " + mir);
+                        assertEquals(rz, t.dz(), f + " rot " + rot + " mir " + mir);
+                    }
                 }
             }
         }

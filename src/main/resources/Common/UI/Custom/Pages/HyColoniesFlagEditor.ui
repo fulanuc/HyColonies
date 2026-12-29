@@ -110,7 +110,7 @@ Group {
       Padding: (Full: 12);
 
       Label #PreviewHeader {
-        Text: "Previa em tempo real";
+        Text: "Prévia em tempo real";
         Anchor: (Height: 24);
         Style: $T.@SectionLabelStyle;
       }

@@ -179,7 +179,7 @@ public final class AsciiColonyMap {
                 sb.append(" | ").append(insideCount).append(" dentro de prédios");
             }
         }
-        sb.append("\nPredios (").append(snap.getBuildings().size()).append("):");
+        sb.append("\nPrédios (").append(snap.getBuildings().size()).append("):");
         Set<BuildingType> seen = new LinkedHashSet<>();
         for (ColonyMapSnapshot.BuildingView b : snap.getBuildings()) {
             seen.add(b.type());

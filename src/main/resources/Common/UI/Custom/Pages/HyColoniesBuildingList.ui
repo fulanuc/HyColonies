@@ -79,7 +79,7 @@ Group {
     LayoutMode: Left;
 
     $T.@ButtonPrimary #BtnPreviewHere {
-      @Text = "Pre-visualizar (Nv 4)";
+      @Text = "Pré-visualizar (Nv 4)";
       Anchor: (Width: 210, Height: 34);
     }
 
@@ -93,7 +93,7 @@ Group {
     Group { Anchor: (Width: 10); }
 
     $T.@ButtonDanger #BtnClearPreview {
-      @Text = "Limpar Previa";
+      @Text = "Limpar Prévia";
       Anchor: (Width: 160, Height: 34);
     }
   }

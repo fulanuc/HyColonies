@@ -524,12 +524,35 @@ public final class PhysicalBuilderEngine {
             for (int z = box.minZ(); z <= box.maxZ(); z++) {
                 for (int x = box.minX(); x <= box.maxX(); x++) {
                     String id = world.getBlockId(x, y, z);
+                    if (blueprintFoliageAt(building, bp, x, y, z)) {
+                        continue;
+                    }
                     if ((VegetationClearing.isVegetation(id) || VegetationClearing.isPlantOrLeaves(id)) && queued.add(x + "," + y + "," + z)) {
                         order.getPendingRemovals().add(new BuildOrder.PendingRemoval(x, y, z, id, List.of()));
                     }
                 }
             }
         }
+    }
+
+
+    static boolean blueprintFoliageAt(ColonyBuilding building, BuildingBlueprint bp, int x, int y, int z) {
+        if (building == null || bp == null) {
+            return false;
+        }
+        int level = building.getTargetLevel() > building.getLevel() ? building.getTargetLevel() : building.getLevel();
+        if (level <= 0) {
+            return false;
+        }
+        for (BlueprintBlock b : bp.transformedBlocks(level, building.getRotationSteps(), building.isMirrored())) {
+            if (b.material() != null && b.material().isBlueprintFoliage()
+                    && building.getAnchorX() + b.dx() == x
+                    && building.getAnchorY() + b.dy() == y
+                    && building.getAnchorZ() + b.dz() == z) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static BuildOrder.PendingRemoval nextUnclearRemoval(BuildOrder order) {

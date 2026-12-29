@@ -128,3 +128,61 @@ FACE S        FACE N        FACE E          FACE W
 `#` é célula reservada. Com FACE S a cama ocupa x 0 e +1 e z 0, +1 e +2. Com FACE N ocupa x 0 e -1 e z 0, -1 e -2. Com FACE E ocupa x 0, +1 e +2 e z 0 e -1. Com FACE W ocupa x 0, -1 e -2 e z 0 e +1. As duas camadas (y e y+1) são reservadas na BED; a BED_CRUDE só ocupa y.
 
 Giro a partir de FACE S, igual ao da rotação do motor: E leva (dx,dz) para (dz,-dx); N leva para (-dx,-dz); W leva para (-dz,dx).
+
+## 7. Materiais de fachada (0.1.13)
+
+A paleta das plantas usa nomes, não chars fixos. O char é escolhido em cada arquivo. O formato é `NOME` ou `NOME:FACE`.
+
+| Material | Id vanilla 0.8.3 | FACE aceito | Rotação nativa |
+|---|---|---|---|
+| PLASTER | Soil_Clay_Smooth_White | nenhum | inalterado |
+| PLASTER_TIMBER | Wood_Village_Wall_Full | nenhum; conexão vertical automática | 0 |
+| WOOD_LOG | Wood_Oak_Trunk | `:X` tronco ao longo de X; `:Z` ao longo de Z; sem FACE = vertical | X = 5, Z = 4, vertical = 0 |
+| WOOD_BEAM | Wood_Hardwood_Beam | igual ao WOOD_LOG | X = 5, Z = 4, vertical = 0 |
+| WOOD_BRANCH | Wood_Oak_Branch_Short | `:N` `:E` `:S` `:W` | mesma convenção dos telhados: S=0, E=1, N=2, W=3 |
+| WOOD_HALF | Wood_Hardwood_Planks_Half | `:TOP` = metade de cima | TOP = 8, baixo = 0 |
+| STAIRS_WOOD / STAIRS_STONE | escadas já existentes | `:N` `:E` `:S` `:W` e `:N_INV` `:E_INV` `:S_INV` `:W_INV` | invertidas: N=8, W=9, S=10, E=11 |
+| ROOF_HOLLOW | Wood_Hardwood_Roof_Hollow | `:N` `:E` `:S` `:W`, convenção dos telhados | S=0, E=1, N=2, W=3 |
+| STONE_WALL_THIN | Rock_Stone_Cobble_Wall | nenhum | 0 |
+| STONE_BRICK_MOSSY | Rock_Stone_Brick_Mossy | nenhum | 0 |
+| STONE_COBBLE_MOSSY | Rock_Stone_Cobble_Mossy | nenhum | 0 |
+| VINE_WALL | Plant_Vine_Wall | `:N` `:E` `:S` `:W` | convenção dos telhados |
+| VINE_HANG | Plant_Vine | nenhum | 0 |
+| MOSS_RUG | Plant_Moss_Rug_Green_Dark | nenhum | 0 |
+| BUSH | Plant_Bush_Green | nenhum | 0 |
+| FERN | Plant_Fern_Forest | nenhum | 0 |
+| GRASS_TALL | Plant_Grass_Lush_Tall | nenhum | 0 |
+| WALL_LANTERN | Wood_Torch_Wall | `:N` `:E` `:S` `:W` = direção para onde a frente aponta, saindo da parede | S=0, E=1, N=2, W=3 |
+
+Nenhum id pedido faltou no catálogo 0.8.3, então não houve troca de id.
+
+WALL_LANTERN: não existe lanterna de parede, arandela nem sconce vanilla. `Deco_Lantern` só apoia embaixo ou no teto (`Deco_Lantern_Ceiling`); o `FaceType: Wall` dele é suporte de piso, não um modelo preso na parede. A alternativa é `Wood_Torch_Wall`. No JSON, `Support.North` e `VariantRotation: NESW`. No modelo, o encaixe `R-Attachment` fica em z = -8 (lado norte), então a frente sai para o sul. Por isso FACE S é a rotação 0, igual aos telhados. É decoração leve e fonte de luz.
+
+Folhagem da planta (VINE_WALL, VINE_HANG, MOSS_RUG, BUSH, FERN, GRASS_TALL, e também LEAVES, FLOWER_BED e RUG) entra na etapa de decoração, depois da limpeza, e a limpeza de vegetação não remove a célula se ela continua na planta nova. Vegetação natural fora da planta continua sendo removida. Essas células são decoração leve.
+
+### Estilo town square (0.1.13)
+
+Ids conferidos no Assets.zip completo do Odyssey. A paleta usa nomes; o formato é `NOME` ou `NOME:FACE`.
+
+| Material | Id vanilla | FACE |
+|---|---|---|
+| WINDOW_TAVERN | Furniture_Tavern_Window | orientação de parede, igual à GLASS (`:N` `:E` `:S` `:W`) |
+| ROOF_REDWOOD | Wood_Redwood_Roof | `:N` `:E` `:S` `:W`, convenção dos telhados |
+| ROOF_REDWOOD_STEEP | Wood_Redwood_Roof_Steep | `:N` `:E` `:S` `:W`, convenção dos telhados |
+| ROOF_REDWOOD_HOLLOW | Wood_Redwood_Roof_Hollow | `:N` `:E` `:S` `:W`, convenção dos telhados |
+| BEAM_GOLDENWOOD | Wood_Goldenwood_Beam | vertical por padrão; `:X` e `:Z` horizontais (5 e 4) |
+| FENCE_GOLDENWOOD | Wood_Goldenwood_Fence | nenhum |
+| PILLAR_STONE_BASE | Rock_Stone_Brick_Pillar_Base | nenhum |
+| PILLAR_STONE_MIDDLE | Rock_Stone_Brick_Pillar_Middle | nenhum |
+| STONE_BRICK_WALL | Rock_Stone_Brick_Wall | nenhum |
+| SANDSTONE_RED_WALL | Rock_Sandstone_Red_Brick_Wall | nenhum |
+| RUNIC_TEAL_BRICK | Rock_Runic_Teal_Brick | nenhum |
+| RUNIC_TEAL_HALF | Rock_Runic_Teal_Brick_Half | `:TOP` = metade de cima (8) |
+| STAIRS_RUNIC_TEAL | Rock_Runic_Teal_Brick_Stairs | `:N` `:E` `:S` `:W` e `:N_INV` `:E_INV` `:S_INV` `:W_INV` |
+| LANTERN_CEILING | Deco_Lantern_Ceiling | nenhum |
+| IRON_BARS | Deco_Iron_Bars | nenhum |
+| FLOWER_RED | Plant_Flower_Common_Red | nenhum; folhagem protegida da limpeza |
+| FLOWER_BLUE | Plant_Flower_Common_Blue | nenhum; folhagem protegida da limpeza |
+| FLOWER_YELLOW | Plant_Flower_Common_Yellow | nenhum; folhagem protegida da limpeza |
+| GRAVEL | Soil_Gravel | nenhum |
+| GRAVEL_MOSSY | Soil_Gravel_Mossy | nenhum |

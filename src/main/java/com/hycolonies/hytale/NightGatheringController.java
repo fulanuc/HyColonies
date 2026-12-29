@@ -286,6 +286,10 @@ public class NightGatheringController {
         try {
             IndexedLookupTableAssetMap<String, EmoteAsset> map = EmoteAsset.getAssetMap();
             if (map != null) {
+                if (map.getAssetMap().containsKey("SitGround")) {
+                    cachedSitEmoteId = "SitGround";
+                    return cachedSitEmoteId;
+                }
                 for (String key : map.getAssetMap().keySet()) {
                     if (key != null && key.toLowerCase(Locale.ROOT).contains("sit")) {
                         cachedSitEmoteId = key;

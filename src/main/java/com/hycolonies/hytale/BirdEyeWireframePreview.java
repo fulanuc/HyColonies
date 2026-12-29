@@ -89,14 +89,11 @@ public final class BirdEyeWireframePreview {
         if (bp == null) {
             return List.of();
         }
-        var box = bp.footprintBounds(session.getAnchorX(), session.getAnchorY(), session.getAnchorZ(), session.getRotationSteps());
         Vector3fc color = session.isValid() ? DebugUtils.COLOR_LIME : DebugUtils.COLOR_RED;
-        List<EdgeSegment> edges = new ArrayList<>();
-        double y = session.getAnchorY() + 1.0 + GROUND_LIFT;
-        addRectangle(edges, box.minX(), box.maxX() + 1.0, box.minZ(), box.maxZ() + 1.0, y);
+        List<EdgeSegment> edges = ghostColumns(bp, session);
         List<DisplayDebug> packets = new ArrayList<>();
         for (EdgeSegment edge : edges) {
-            Matrix4d matrix = buildCylinderMatrix(edge, EDGE_THICKNESS);
+            Matrix4d matrix = buildCylinderMatrix(edge, 0.85);
             if (matrix == null) {
                 continue;
             }
@@ -107,11 +104,68 @@ public final class BirdEyeWireframePreview {
                     DISPLAY_DURATION_SECONDS,
                     DISPLAY_FLAGS,
                     null,
-                    DISPLAY_OPACITY,
+                    0.35f,
                     null
             ));
         }
         return packets;
+    }
+
+
+    static final int GHOST_LIMIT = 160;
+
+    /** Vertical columns of the outer shell and the roof, capped so the preview stays cheap. */
+    static List<EdgeSegment> ghostColumns(com.hycolonies.core.building.BuildingBlueprint bp, BirdEyePlacementSession session) {
+        var blocks = bp.transformedBlocks(1, session.getRotationSteps(), session.isBuildingMirrored());
+        java.util.Set<Long> solid = new java.util.HashSet<>();
+        for (var b : blocks) {
+            if (b.material() != null && b.material() != com.hycolonies.core.building.BlueprintMaterial.AIR) {
+                solid.add(pack(b.dx(), b.dy(), b.dz()));
+            }
+        }
+        java.util.Map<Long, int[]> columns = new java.util.LinkedHashMap<>();
+        for (var b : blocks) {
+            if (b.material() == null || b.material() == com.hycolonies.core.building.BlueprintMaterial.AIR) {
+                continue;
+            }
+            boolean roof = b.material().name().startsWith("ROOF");
+            boolean edge = !solid.contains(pack(b.dx() + 1, b.dy(), b.dz()))
+                    || !solid.contains(pack(b.dx() - 1, b.dy(), b.dz()))
+                    || !solid.contains(pack(b.dx(), b.dy(), b.dz() + 1))
+                    || !solid.contains(pack(b.dx(), b.dy(), b.dz() - 1));
+            if (!roof && !edge) {
+                continue;
+            }
+            long key = (((long) b.dx()) << 32) ^ (b.dz() & 0xffffffffL);
+            int[] span = columns.get(key);
+            if (span == null) {
+                columns.put(key, new int[]{b.dx(), b.dz(), b.dy(), b.dy()});
+            } else {
+                span[2] = Math.min(span[2], b.dy());
+                span[3] = Math.max(span[3], b.dy());
+            }
+        }
+        List<EdgeSegment> edges = new ArrayList<>();
+        int step = Math.max(1, (columns.size() + GHOST_LIMIT - 1) / GHOST_LIMIT);
+        int i = 0;
+        for (int[] span : columns.values()) {
+            if (i++ % step != 0) {
+                continue;
+            }
+            double x = session.getAnchorX() + span[0] + 0.5;
+            double z = session.getAnchorZ() + span[1] + 0.5;
+            double y0 = session.getAnchorY() + span[2];
+            double y1 = session.getAnchorY() + span[3] + 1.0;
+            edges.add(new EdgeSegment(x, y0, z, x, y1, z));
+            if (edges.size() >= GHOST_LIMIT) {
+                break;
+            }
+        }
+        return edges;
+    }
+
+    private static long pack(int x, int y, int z) {
+        return (((long) (x + 512)) << 42) | (((long) (y + 512)) << 21) | (long) (z + 512);
     }
 
     /** Pure packet factory for unit tests and live sending. */

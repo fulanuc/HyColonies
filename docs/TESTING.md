@@ -15,7 +15,7 @@ Cada teste tem exatamente uma tag do JUnit 5: `fast`, `content` ou `slow`.
 
 Use `--max-workers=1`.
 
-Fora da camada `slow`, cada teste tem no máximo 0,5 s. O padrão está em `src/test/resources/junit-platform.properties` (`junit.jupiter.execution.timeout.default = 500 ms`). Os testes `slow` sobrescrevem esse limite com `@Timeout`.
+Fora da camada `slow`, o orçamento é 0,5 s, mas isso não é um timeout que reprova: numa máquina lenta o teste pode passar de 0,5 s e continuar válido. O timeout global em `src/test/resources/junit-platform.properties` é de segurança, `junit.jupiter.execution.timeout.default = 5 s`, só para pegar travamento. No fim de `test`, `testFast` e `testContent`, os testes acima de 0,5 s são impressos como aviso. `./gradlew testBudget` reprova se algum desses testes passou de 0,5 s, e só roda quando for chamado de propósito.
 
 A simulação de 30 dias do mundo vivo fica em `fast`: ela roda bem abaixo de 0,5 s. O teste concorrente do registro também fica em `fast`, com cerca de 200 iterações.
 

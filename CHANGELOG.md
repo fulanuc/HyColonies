@@ -9,6 +9,25 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.13-alpha] - 2026-12-29
+
+`./gradlew test --max-workers=1`: 210 testes, 0 falhas. Camadas: testFast 170, testContent 36, testSlow 4. JAR `hycolonies-0.1.13-alpha.jar`: 1.401.931 bytes, SHA256 `7d7a8180121063410c23a29eaa5f63e42ba16054d619b2db34981f4b3c3938b9`. Instalada no Odyssey em 29/12/2026 às 17:23 (horário de Brasília), com backup da 0.1.12 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.12-alpha-pre-0.1.13-20261229-172350.jar`. Teste offline em `D:\Temp\hc0113`: carregou `HyColonies:HyColonies`, `[HyColonies] Setup complete`, sem `pluginDuplicate`. O universo novo tinha 0 colônias e o `npc spawn` pelo console não criou colono, então a skin não foi observada na entidade.
+
+### Adicionado
+- Colonos humanos (caminho A): o role `HyColonies_Colonist` usa `Appearance: Player`. Cada colono recebe uma `PlayerSkin` determinística pelo id, guardada como seed na ficha e reaplicada no spawn e quando o NPC já carregado é reconciliado. A roupa segue a profissão.
+- Materiais de fachada: PLASTER_TIMBER, WOOD_BEAM, WOOD_BRANCH, WOOD_HALF, ROOF_HOLLOW, STONE_WALL_THIN, STONE_BRICK_MOSSY, STONE_COBBLE_MOSSY, VINE_WALL, VINE_HANG, MOSS_RUG, BUSH, FERN, GRASS_TALL e WALL_LANTERN (`Wood_Torch_Wall`; não há lanterna de parede vanilla).
+- Materiais town square: WINDOW_TAVERN, ROOF_REDWOOD, ROOF_REDWOOD_STEEP, ROOF_REDWOOD_HOLLOW, BEAM_GOLDENWOOD, FENCE_GOLDENWOOD, PILLAR_STONE_BASE, PILLAR_STONE_MIDDLE, STONE_BRICK_WALL, SANDSTONE_RED_WALL, RUNIC_TEAL_BRICK, RUNIC_TEAL_HALF, STAIRS_RUNIC_TEAL, LANTERN_CEILING, IRON_BARS, FLOWER_RED, FLOWER_BLUE, FLOWER_YELLOW, GRAVEL, GRAVEL_MOSSY.
+- Fantasma 3D do diagrama na visão aérea.
+
+### Alterado
+- Timeout global dos testes: 5 s. O orçamento de 0,5 s só avisa; `testBudget` reprova só quando chamado.
+- Fallback dos colonos sem Kweebec: `HyColonies_Colonist` e `Test_Tag_PlayerTestModel_V`.
+- Sentar na fogueira prefere o emote `SitGround`.
+- `RoofFacingAndToolIdsTest` aceita rotação nativa até 11.
+- Folhagem da planta não é removida pela limpeza quando continua na planta nova.
+- Visão aérea: título Posicionar Prédio, subtítulo com diagrama, variante e nível, limite de descida.
+- Topo do aterro usa o `Soil_Grass*` mais comum do terreno vizinho.
+
 ## [0.1.12-alpha] - 2026-12-29
 
 `./gradlew test jar --max-workers=1`: 203 testes, 0 falhas. JAR `hycolonies-0.1.12-alpha.jar`: 1.380.847 bytes, SHA256 `c361b08c04c29fe74a2b436e6363ae028d891a6a0082fd3c74260f246c255090`. Instalada no Odyssey em 29/12/2026 às 16:45 (horário de Brasília), com backup da 0.1.11 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.11-alpha-pre-0.1.12-20261229-164551.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.12-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.

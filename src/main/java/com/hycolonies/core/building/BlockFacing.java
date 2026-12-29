@@ -20,7 +20,17 @@ public enum BlockFacing {
     NORTH(0, -1),
     EAST(1, 0),
     SOUTH(0, 1),
-    WEST(-1, 0);
+    WEST(-1, 0),
+    /** Horizontal trunk/beam along X. */
+    AXIS_X(1, 0),
+    /** Horizontal trunk/beam along Z. */
+    AXIS_Z(0, 1),
+    /** Upper half slab. */
+    TOP(0, 0),
+    NORTH_INV(0, -1),
+    EAST_INV(1, 0),
+    SOUTH_INV(0, 1),
+    WEST_INV(-1, 0);
 
     private final int dx;
     private final int dz;
@@ -48,6 +58,13 @@ public enum BlockFacing {
             case "E", "EAST" -> Optional.of(EAST);
             case "S", "SOUTH" -> Optional.of(SOUTH);
             case "W", "WEST" -> Optional.of(WEST);
+            case "X" -> Optional.of(AXIS_X);
+            case "Z" -> Optional.of(AXIS_Z);
+            case "TOP" -> Optional.of(TOP);
+            case "N_INV", "NORTH_INV" -> Optional.of(NORTH_INV);
+            case "E_INV", "EAST_INV" -> Optional.of(EAST_INV);
+            case "S_INV", "SOUTH_INV" -> Optional.of(SOUTH_INV);
+            case "W_INV", "WEST_INV" -> Optional.of(WEST_INV);
             default -> Optional.empty();
         };
     }
@@ -58,6 +75,11 @@ public enum BlockFacing {
             case SOUTH -> NORTH;
             case EAST -> WEST;
             case WEST -> EAST;
+            case AXIS_X, AXIS_Z, TOP -> this;
+            case NORTH_INV -> SOUTH_INV;
+            case SOUTH_INV -> NORTH_INV;
+            case EAST_INV -> WEST_INV;
+            case WEST_INV -> EAST_INV;
         };
     }
 
@@ -68,6 +90,13 @@ public enum BlockFacing {
             case EAST -> SOUTH;
             case SOUTH -> WEST;
             case WEST -> NORTH;
+            case AXIS_X -> AXIS_Z;
+            case AXIS_Z -> AXIS_X;
+            case TOP -> TOP;
+            case NORTH_INV -> EAST_INV;
+            case EAST_INV -> SOUTH_INV;
+            case SOUTH_INV -> WEST_INV;
+            case WEST_INV -> NORTH_INV;
         };
     }
 
@@ -76,6 +105,9 @@ public enum BlockFacing {
         return switch (this) {
             case EAST -> WEST;
             case WEST -> EAST;
+            case EAST_INV -> WEST_INV;
+            case WEST_INV -> EAST_INV;
+            case AXIS_X, AXIS_Z, TOP -> this;
             default -> this;
         };
     }
@@ -121,6 +153,7 @@ public enum BlockFacing {
             case EAST -> 1;
             case NORTH -> 2;
             case WEST -> 3;
+            case AXIS_X, AXIS_Z, TOP, NORTH_INV, EAST_INV, SOUTH_INV, WEST_INV -> 0;
         };
     }
 
@@ -137,6 +170,11 @@ public enum BlockFacing {
             case WEST -> 1;
             case SOUTH -> 2;
             case EAST -> 3;
+            case NORTH_INV -> 8;
+            case WEST_INV -> 9;
+            case SOUTH_INV -> 10;
+            case EAST_INV -> 11;
+            case AXIS_X, AXIS_Z, TOP -> 0;
         };
     }
 
