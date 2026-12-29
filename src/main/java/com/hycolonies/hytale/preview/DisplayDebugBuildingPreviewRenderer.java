@@ -54,6 +54,7 @@ public final class DisplayDebugBuildingPreviewRenderer implements BuildingPrevie
     private static final Vector3fc COLOR_HAY = new Vector3f(0.92f, 0.80f, 0.34f);
     private static final Vector3fc COLOR_FLOWER = new Vector3f(0.95f, 0.48f, 0.68f);
     private static final Vector3fc COLOR_LEAVES = new Vector3f(0.24f, 0.62f, 0.28f);
+    private static final Vector3fc COLOR_PLASTER = new Vector3f(0.93f, 0.90f, 0.82f);
     private static final Vector3fc COLOR_INVALID = new Vector3f(0.95f, 0.22f, 0.22f);
     private static final Vector3fc COLOR_VALID_BORDER = DebugUtils.COLOR_LIME;
     private static final Vector3fc COLOR_NEIGHBOUR_BORDER = new Vector3f(0.35f, 0.78f, 1.0f);
@@ -405,6 +406,8 @@ public final class DisplayDebugBuildingPreviewRenderer implements BuildingPrevie
             case ORE_BLOCK -> COLOR_ACCENT;
             case AIR -> new Vector3f(0.0f, 0.0f, 0.0f);
             case BANNER -> COLOR_ACCENT;
+            case PLASTER -> COLOR_PLASTER;
+            case DOOR -> COLOR_WOOD;
         };
     }
 }

@@ -63,7 +63,9 @@ public class SettlementBuilder {
         HAY_BALE,
         FLOWER_BED,
         LEAVES,
-        PATH
+        PATH,
+        PLASTER,
+        DOOR
     }
 
     public record BlockPlacement(int dx, int dy, int dz, BlockMaterial material) {
@@ -464,6 +466,8 @@ public class SettlementBuilder {
             case FLOWER_BED -> BlockMaterial.FLOWER_BED;
             case LEAVES -> BlockMaterial.LEAVES;
             case BANNER -> BlockMaterial.BANNER;
+            case PLASTER -> BlockMaterial.PLASTER;
+            case DOOR -> BlockMaterial.DOOR;
         };
     }
 

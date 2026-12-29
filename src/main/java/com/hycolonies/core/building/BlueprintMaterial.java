@@ -32,6 +32,10 @@ public enum BlueprintMaterial {
     LEAVES,
     ORE_BLOCK,
     PATH,
+    /** Light plaster infill of medieval half-timbered (enxaimel) walls. */
+    PLASTER,
+    /** Door block placed in a doorway (optional "DOOR:FACE" sets the facing). */
+    DOOR,
     /** Colony banner slot ("BANNER" or "BANNER:FACE"); FACE is the direction the cloth faces. */
     BANNER;
 
@@ -45,7 +49,7 @@ public enum BlueprintMaterial {
         if (this == BANNER) {
             return BuildStage.DECORATE;
         }
-        if (this == STONE_WALL || this == WOOD_PLANK || this == ORE_BLOCK || this == GLASS) {
+        if (this == STONE_WALL || this == WOOD_PLANK || this == PLASTER || this == DOOR || this == ORE_BLOCK || this == GLASS) {
             return BuildStage.SOLID;
         }
         return BuildStage.DECORATE;

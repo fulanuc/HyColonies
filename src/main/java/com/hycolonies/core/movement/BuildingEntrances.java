@@ -114,7 +114,8 @@ public final class BuildingEntrances {
 
     private static boolean isWallLike(BlueprintMaterial m) {
         return m == BlueprintMaterial.WOOD_PLANK || m == BlueprintMaterial.WOOD_LOG
-                || m == BlueprintMaterial.STONE_WALL || m == BlueprintMaterial.STONE_FLOOR;
+                || m == BlueprintMaterial.STONE_WALL || m == BlueprintMaterial.STONE_FLOOR
+                || m == BlueprintMaterial.PLASTER;
     }
 
     /** Applies mirror then rotation like {@link BuildingBlueprint#transformedBlocks}, including the outward step. */

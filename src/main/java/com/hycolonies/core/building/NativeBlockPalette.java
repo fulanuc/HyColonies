@@ -77,6 +77,10 @@ public final class NativeBlockPalette {
                 "Rock_Slate_Cobble_Roof_Shallow", "Build_Grey_Roof_Shallow", "Rock_Slate_Brick_Roof", "Rock_Slate_Brick");
         put("ROOF_SLATE_FLAT", "Rock_Slate_Brick_Roof_Flat", "Rock_Slate_Brick_Roof",
                 "Rock_Slate_Cobble_Roof_Flat", "Build_Grey_Roof_Flat", "Rock_Slate_Brick_Roof", "Rock_Slate_Brick");
+        // Medieval style pack: plaster infill (reboco) of half-timbered walls.
+        put("PLASTER", "Soil_Clay_Smooth_White", "Soil_Clay_Smooth_Yellow", "Soil_Clay_Smooth_Yellow");
+        // Door block for doorways (vanilla doors are passable when opened by the player).
+        put("DOOR", "Furniture_Tavern_Door", "Furniture_Village_Door", "Furniture_Lumberjack_Door", "Furniture_Village_Door");
         put("FENCE", "Wood_Softwood_Fence", "Wood_Softwood_Planks", "Wood_Hardwood_Fence", "Wood_Darkwood_Fence");
         put("GLASS", "Furniture_Village_Window", "Furniture_Crude_Window",
                 "Furniture_Lumberjack_Window", "Furniture_Ancient_Window", "Glass_Test_White");
