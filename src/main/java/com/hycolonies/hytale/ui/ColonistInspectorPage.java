@@ -217,7 +217,7 @@ public class ColonistInspectorPage extends InteractiveCustomUIPage<ColonistInspe
         ));
         commands.set("#GenNeedsLine2.Text", String.format(
                 Locale.US,
-                "Felicidade: %.1f / 10.0 | Dia atual da colonia: %d",
+                "Felicidade: %.1f / 10.0 | Dia atual da colônia: %d",
                 c.getHappiness(),
                 plugin.getCoordinator().getRegistry().getCurrentDay()
         ));

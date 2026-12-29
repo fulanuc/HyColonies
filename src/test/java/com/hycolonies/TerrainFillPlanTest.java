@@ -48,7 +48,7 @@ class TerrainFillPlanTest {
     void surfaceUsesSampledBiomeTop() {
         assertEquals("Soil_Grass_Cold", TerrainFillPlan.surfaceBlock("Soil_Grass_Cold"));
         assertEquals("Sand_White", TerrainFillPlan.surfaceBlock("Sand_White"));
-        assertEquals("Soil_Dirt", TerrainFillPlan.surfaceBlock(null));
+        assertEquals("Soil_Grass", TerrainFillPlan.surfaceBlock(null));
     }
 
     @Tag("fast")

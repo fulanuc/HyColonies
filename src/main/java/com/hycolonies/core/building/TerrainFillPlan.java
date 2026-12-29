@@ -40,8 +40,9 @@ public final class TerrainFillPlan {
 
     /** Surface of the fill is the neighbouring biome top, never a fixed grass when that sample exists. */
     public static String surfaceBlock(String sampledBiomeTop) {
-        if (sampledBiomeTop == null || sampledBiomeTop.isBlank() || "Empty".equalsIgnoreCase(sampledBiomeTop)) {
-            return "Soil_Dirt";
+        if (sampledBiomeTop == null || sampledBiomeTop.isBlank() || "Empty".equalsIgnoreCase(sampledBiomeTop)
+                || "Soil_Dirt".equalsIgnoreCase(sampledBiomeTop)) {
+            return "Soil_Grass";
         }
         return sampledBiomeTop;
     }

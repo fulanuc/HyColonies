@@ -216,6 +216,30 @@ public final class BirdEyeCameraRig {
         );
     }
 
+
+    /**
+     * Detached overhead camera at a world position. Not attached to the player body,
+     * third-person so the body stays visible below, held item hidden.
+     */
+    public static SetServerCamera freeCameraPacket(double x, double y, double z) {
+        ServerCameraSettings settings = new ServerCameraSettings();
+        settings.positionLerpSpeed = 0.18f;
+        settings.rotationLerpSpeed = 0.18f;
+        settings.displayCursor = true;
+        settings.displayReticle = false;
+        settings.isFirstPerson = false;
+        settings.hideHeldItem = true;
+        settings.skipCharacterPhysics = false;
+        settings.attachedToType = com.hypixel.hytale.protocol.AttachedToType.None;
+        settings.positionType = com.hypixel.hytale.protocol.PositionType.Custom;
+        settings.position = new Position(x, y, z);
+        settings.rotationType = RotationType.Custom;
+        settings.rotation = new Direction(0.0f, DOWNWARD_PITCH, 0.0f);
+        settings.allowPitchControls = false;
+        settings.canMoveType = com.hypixel.hytale.protocol.CanMoveType.AttachedToLocalPlayer;
+        return new SetServerCamera(ClientCameraView.Custom, true, settings);
+    }
+
     /** Packet that unlocks the server camera, returning the client to its normal first/third-person view. */
     public static SetServerCamera releasePacket() {
         return new SetServerCamera(ClientCameraView.Custom, false, null);
@@ -248,10 +272,11 @@ public final class BirdEyeCameraRig {
         if (playerRef == null || playerRef.getPacketHandler() == null) {
             return;
         }
-        double dx = (anchorX + 0.5) - playerX;
-        double dy = anchorY - playerY;
-        double dz = (anchorZ + 0.5) - playerZ;
-        playerRef.getPacketHandler().writeNoCache(ceilingAwareOverheadPacket(cameraHeight, dx, dy, dz));
+        playerRef.getPacketHandler().writeNoCache(freeCameraPacket(
+                anchorX + 0.5,
+                anchorY + cameraHeight,
+                anchorZ + 0.5
+        ));
     }
 
     /**

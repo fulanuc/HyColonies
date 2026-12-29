@@ -401,9 +401,9 @@ public final class BuildingManager {
         String removalNote = "";
         if (totalRemovals > 0) {
             if (WarehouseStorageService.countWarehouseChests(site) > 0) {
-                removalNote = " (" + totalRemovals + " bloco(s)/objeto(s) na area serao removidos pelo Construtor e guardados no Armazem)";
+                removalNote = " (" + totalRemovals + " bloco(s)/objeto(s) na área serão removidos pelo Construtor e guardados no Armazém)";
             } else {
-                removalNote = " (" + totalRemovals + " bloco(s)/objeto(s) na area serao guardados no estoque pendente ate voce construir um Armazem)";
+                removalNote = " (" + totalRemovals + " bloco(s)/objeto(s) na área serão guardados no estoque pendente até você construir um Armazém)";
             }
         }
         return ActionResult.ok(
@@ -801,7 +801,7 @@ public final class BuildingManager {
         }
         for (BuildOrder existing : site.getBuildOrderQueue().getOrders()) {
             if (!existing.isCompleted() && building.getId().equals(existing.getBuildingId())) {
-                return ActionResult.fail("Ja existe uma ordem ativa para este prédio.");
+                return ActionResult.fail("Já existe uma ordem ativa para este prédio.");
             }
         }
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
@@ -845,7 +845,7 @@ public final class BuildingManager {
         }
         for (BuildOrder existing : site.getBuildOrderQueue().getOrders()) {
             if (!existing.isCompleted() && building.getId().equals(existing.getBuildingId())) {
-                return ActionResult.fail("Ja existe uma ordem ativa para este prédio.");
+                return ActionResult.fail("Já existe uma ordem ativa para este prédio.");
             }
         }
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
@@ -876,7 +876,7 @@ public final class BuildingManager {
         }
         building.setState(ColonyBuilding.State.DECONSTRUCTING);
         site.getBuildOrderQueue().enqueue(order);
-        return ActionResult.ok("Ordem de desconstrucao criada para " + building.getType().getDisplayName()
+        return ActionResult.ok("Ordem de desconstrução criada para " + building.getType().getDisplayName()
                 + " (" + order.getPendingRemovals().size() + " blocos serão devolvidos ao Armazém).",
                 building, order);
     }
@@ -1134,7 +1134,7 @@ public final class BuildingManager {
 
     public static String formatRequirementsSummary(ColonySite site, ColonyBuilding building) {
         if (building.getLevel() >= BuildingType.MAX_LEVEL) {
-            return "Nivel maximo atingido (Nv 4/4).";
+            return "Nível máximo atingido (Nv 4/4).";
         }
         int next = building.getLevel() + 1;
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();

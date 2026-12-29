@@ -53,6 +53,10 @@ public final class BirdEyePlacementSession {
     private String buildingType;
     private String buildingVariant;
     private boolean buildingMirrored;
+    private int cameraLift;
+    private boolean choosingBuilding;
+    private int diagramTypeIdx = 1;
+    private int diagramVariantIdx;
 
     public BirdEyePlacementSession(
             UUID playerId,
@@ -113,6 +117,17 @@ public final class BirdEyePlacementSession {
         this.buildingVariant = variant;
         this.buildingMirrored = mirrored;
     }
+
+    public int getCameraLift() { return cameraLift; }
+    public void addCameraLift(int delta) {
+        cameraLift = Math.max(-8, Math.min(24, cameraLift + delta));
+    }
+    public boolean isChoosingBuilding() { return choosingBuilding || buildingType != null; }
+    public void setChoosingBuilding(boolean v) { choosingBuilding = v; }
+    public int getDiagramTypeIdx() { return diagramTypeIdx; }
+    public void setDiagramTypeIdx(int v) { diagramTypeIdx = v; }
+    public int getDiagramVariantIdx() { return diagramVariantIdx; }
+    public void setDiagramVariantIdx(int v) { diagramVariantIdx = v; }
 
     public boolean isBuildingPlacement() {
         return buildingType != null;

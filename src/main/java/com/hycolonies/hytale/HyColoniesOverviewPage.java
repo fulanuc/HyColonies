@@ -223,7 +223,7 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
         if (activeColony.isPresent()) {
             ColonySite a = activeColony.get();
             com.hycolonies.core.ui.ColonyUiData.OverviewKpis k = com.hycolonies.core.ui.ColonyUiData.kpis(a);
-            commands.set("#KpiPopulationLabel.Text", a.getName() + ": populacao / vagas");
+            commands.set("#KpiPopulationLabel.Text", a.getName() + ": população / vagas");
             commands.set("#KpiPopulationValue.Text", k.populationText());
             commands.set("#KpiBuildingsValue.Text", k.buildingsActive() + " / " + k.buildingsInProgress());
             commands.set("#KpiMoodValue.Text", k.avgMoodPct() + "%");

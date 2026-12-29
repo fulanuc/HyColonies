@@ -12,7 +12,7 @@ public enum ColonyAction {
     PLACE_BLOCKS("Colocar blocos"),
     BREAK_BLOCKS("Quebrar blocos"),
     OPEN_CONTAINERS("Abrir baus e o Armazém"),
-    USE_CITY_CANE("Usar o City Cane / modo construcao"),
+    USE_CITY_CANE("Usar o City Cane / modo construção"),
     PLACE_BUILDING("Posicionar prédios"),
     UPGRADE_BUILDING("Melhorar prédios"),
     REPAIR_BUILDING("Reparar prédios"),

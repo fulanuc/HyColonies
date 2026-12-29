@@ -168,7 +168,7 @@ Group {
     Group { Anchor: (Width: 12); }
 
     Label #BirdEyeHint {
-      Text: "Clique esquerdo no chao funda; clique direito cancela.";
+      Text: "Clique esquerdo no chão funda; clique direito cancela.";
       Anchor: (Width: 400, Height: 34);
       Style: (FontSize: 12, TextColor: #8e9fb3, VerticalAlignment: Center);
     }

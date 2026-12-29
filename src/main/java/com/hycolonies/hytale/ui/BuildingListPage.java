@@ -221,7 +221,7 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
         commands.set("#ListTitle.Text", "Prédios — " + site.getName());
         commands.set("#ListSummary.Text", String.format(
                 Locale.US,
-                "Prefeitura Nv %d/4 | Predios: %d | Ordens ativas: %d",
+                "Prefeitura Nv %d/4 | Prédios: %d | Ordens ativas: %d",
                 site.getTownHallLevel(),
                 site.getBuildings().size(),
                 site.getBuildOrderQueue().getActiveOrders().size()

@@ -193,7 +193,7 @@ public final class RequestManager {
         if (colonist.getInventory().hasItem(req.getItemId(), needed)) {
             req.setResolverType(ResolverType.SELF_INVENTORY);
             req.setResolverId(colonist.getId());
-            req.setNote("Ja disponível no inventario do colono");
+            req.setNote("Já disponível no inventario do colono");
             // If this is a build order request, credit the order's delivered materials too
             creditBuildOrderIfApplicable(site, req, needed);
             req.recordDelivery(needed, currentDay);

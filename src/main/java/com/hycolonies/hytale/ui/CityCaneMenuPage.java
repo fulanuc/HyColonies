@@ -126,7 +126,20 @@ public class CityCaneMenuPage extends InteractiveCustomUIPage<CityCaneMenuPage.C
         }
         switch (a) {
             case "overview" -> player.getPageManager().openCustomPage(ref, store, new HyColoniesOverviewPage(playerRef, plugin, world));
-            case "buildings" -> player.getPageManager().openCustomPage(ref, store, new BuildingListPage(playerRef, plugin, world, colonyId));
+            case "buildings" -> {
+                String chosen = colonyId;
+                var tc = store.getComponent(ref, com.hypixel.hytale.server.core.modules.entity.component.TransformComponent.getComponentType());
+                double px = tc != null ? tc.getPosition().x() : 0;
+                double pz = tc != null ? tc.getPosition().z() : 0;
+                var near = com.hycolonies.core.building.CaneColonyChoice.choose(null, plugin.getCoordinator().getRegistry().getSites(), px, pz);
+                if (near != null) {
+                    chosen = near.getId();
+                }
+                var variants = com.hycolonies.core.building.BlueprintRegistry.getInstance().getVariants(com.hycolonies.core.building.BuildingType.HOUSE);
+                String variant = variants.isEmpty() ? null : variants.get(0).getVariantId();
+                plugin.getBirdEyePlacement().beginBuilding(playerRef, ref, store, world, chosen,
+                        com.hycolonies.core.building.BuildingType.HOUSE, variant, 0, false);
+            }
             case "colonists" -> player.getPageManager().openCustomPage(ref, store, new ColonistListPage(playerRef, plugin, world, colonyId));
             case "warehouse" -> player.getPageManager().openCustomPage(ref, store, new WarehousePage(playerRef, plugin, world, colonyId));
             case "plan" -> player.getPageManager().openCustomPage(ref, store, new ColonyMapPage(playerRef, plugin, world, colonyId));

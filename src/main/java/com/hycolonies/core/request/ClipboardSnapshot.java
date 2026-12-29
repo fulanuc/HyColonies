@@ -179,7 +179,7 @@ public record ClipboardSnapshot(
             } else {
                 for (MaterialLine m : currentBuild.materials()) {
                     sb.append(String.format(Locale.US,
-                            " - %s: %d/%d entregues (faltam %d | Armazem: %d)%n",
+                            " - %s: %d/%d entregues (faltam %d | Armazém: %d)%n",
                             m.itemId(), m.delivered(), m.required(), m.remaining(), m.inWarehouse()));
                 }
             }

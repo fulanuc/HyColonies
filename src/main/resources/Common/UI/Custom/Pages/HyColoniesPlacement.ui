@@ -1,7 +1,7 @@
 $T = "../HyColonies/HyColoniesTheme.ui";
 
 Group #HyColoniesPlacementPanel {
-  Anchor: (Left: 20, Top: 24, Width: 312, Height: 484);
+  Anchor: (Left: 20, Top: 24, Width: 312, Height: 620);
   Background: $T.@PanelBackground;
   LayoutMode: Top;
   Padding: (Full: 16);
@@ -55,7 +55,7 @@ Group #HyColoniesPlacementPanel {
   Group { Anchor: (Height: 10); }
 
   Label #MoveHeader {
-    Text: "Mover Ancora";
+    Text: "Mover a câmera";
     Anchor: (Height: 18);
     Style: (FontSize: 12, TextColor: #f5d07a, HorizontalAlignment: Center, RenderBold: true);
   }
@@ -103,6 +103,45 @@ Group #HyColoniesPlacementPanel {
     }
   }
 
+
+  Group { Anchor: (Height: 6); }
+
+  Group #RowLift {
+    Anchor: (Height: 38);
+    LayoutMode: Left;
+
+    $T.@ButtonSecondary #BtnUp {
+      @Text = "Subir";
+      Anchor: (Width: 132, Height: 34);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $T.@ButtonSecondary #BtnDown {
+      @Text = "Descer";
+      Anchor: (Width: 132, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+
+  Group #RowDiagram {
+    Anchor: (Height: 38);
+    LayoutMode: Left;
+
+    $T.@ButtonSecondary #BtnDiagramType {
+      @Text = "Diagrama";
+      Anchor: (Width: 132, Height: 34);
+    }
+
+    Group { Anchor: (Width: 12); }
+
+    $T.@ButtonSecondary #BtnDiagramVariant {
+      @Text = "Variante";
+      Anchor: (Width: 132, Height: 34);
+    }
+  }
+
   Group { Anchor: (Height: 10); }
 
   Group #RowTools {
@@ -144,7 +183,7 @@ Group #HyColoniesPlacementPanel {
   Group { Anchor: (Height: 8); }
 
   Label #FooterHint {
-    Text: "Verde = válido | Vermelho = inválido";
+    Text: "Mova, suba ou desça, gire o prédio, confirme ou cancele. Verde = válido.";
     Anchor: (Height: 18);
     Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
   }

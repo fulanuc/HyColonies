@@ -354,7 +354,7 @@ public class HyColoniesCommandHandler {
                 .append(site.getName())
                 .append(" (Prefeitura Nv ").append(site.getTownHallLevel()).append("/4):");
         if (site.getBuildings().isEmpty()) {
-            sb.append("\n - Nenhum predio registrado ainda. Use /hycolonies placebuilding <colonia> <tipo> [planta].");
+            sb.append("\n - Nenhum prédio registrado ainda. Use /hycolonies placebuilding <colônia> <tipo> [planta].");
             return sb.toString();
         }
         for (ColonyBuilding b : site.getBuildings()) {

@@ -9,6 +9,15 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.12-alpha] - 2026-12-29
+
+`./gradlew test jar --max-workers=1`: 203 testes, 0 falhas. JAR `hycolonies-0.1.12-alpha.jar`: 1.380.847 bytes, SHA256 `c361b08c04c29fe74a2b436e6363ae028d891a6a0082fd3c74260f246c255090`. Instalada no Odyssey em 29/12/2026 às 16:45 (horário de Brasília), com backup da 0.1.11 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.11-alpha-pre-0.1.12-20261229-164551.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.12-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.
+
+### Alterado
+- Visão aérea: a câmera passa a ter posição absoluta sobre a âncora, sem ficar presa ao corpo. O item na mão fica oculto e a vista não é em primeira pessoa. O painel ganhou Subir, Descer, Diagrama e Variante. "Construir Prédio" abre essa visão direto, na colônia mais próxima do jogador. Detalhes em `docs/design/visao-aerea.md`.
+- Topo do aterro: se a amostra falha ou é terra, o topo usa `Soil_Grass`.
+- Acentos em textos visíveis que ainda estavam sem acento, incluindo "Prédios" e "chão".
+
 ## [0.1.11-alpha] - 2026-12-29
 
 `./gradlew test jar --max-workers=1`: 201 testes, 0 falhas. JAR `hycolonies-0.1.11-alpha.jar`: 1.376.971 bytes, SHA256 `b2290f44e2364a42b3aae15eb7be4651e547a27b66bcc00d64db6b52856ec64b`. Instalada no Odyssey em 29/12/2026 às 15:49 (horário de Brasília), com backup da 0.1.10 em `D:\Hytale\HyColonies-backups\hycolonies-0.1.10-alpha-pre-0.1.11-20261229-154956.jar`. Teste offline: o servidor carregou `HyColonies:HyColonies` de `hycolonies-0.1.11-alpha.jar`, `[HyColonies] Setup complete`, sem exceção do mod e sem `pluginDuplicate`.

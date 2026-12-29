@@ -273,7 +273,7 @@ public final class ColonyEventObserver {
                 parts.add(e.getValue() + "x " + e.getKey());
             }
             log.add(day, ColonyEventCategory.WAREHOUSE, "O Construtor removeu " + fresh.size()
-                    + " bloco(s)/objeto(s) de areas de obra e guardou no Armazem: " + String.join(", ", parts) + ".", null, null);
+                    + " bloco(s)/objeto(s) de áreas de obra e guardou no Armazém: " + String.join(", ", parts) + ".", null, null);
         }
 
         // Night gathering

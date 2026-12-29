@@ -67,6 +67,10 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnWest", EventData.of("Action", "west"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnStep", EventData.of("Action", "toggle_step"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnRotate", EventData.of("Action", "rotate"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnUp", EventData.of("Action", "up"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnDown", EventData.of("Action", "down"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnDiagramType", EventData.of("Action", "diagram_type"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnDiagramVariant", EventData.of("Action", "diagram_variant"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnConfirm", EventData.of("Action", "confirm"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnCancel", EventData.of("Action", "cancel"), false);
 
@@ -90,6 +94,16 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
             case "west" -> handleContinueOrClose(controller.move(playerRef, ref, store, world, BirdEyePlacementSession.Direction.WEST));
             case "toggle_step" -> handleContinueOrClose(controller.toggleStep(playerRef, ref, store));
             case "rotate" -> handleContinueOrClose(controller.rotate(playerRef, ref, store));
+            case "up" -> handleContinueOrClose(controller.liftCamera(playerRef, ref, store, world, 2));
+            case "down" -> handleContinueOrClose(controller.liftCamera(playerRef, ref, store, world, -2));
+            case "diagram_type" -> {
+                controller.cycleDiagram(playerRef, false);
+                refreshPanel();
+            }
+            case "diagram_variant" -> {
+                controller.cycleDiagram(playerRef, true);
+                refreshPanel();
+            }
             case "confirm" -> {
                 boolean finished = controller.confirm(playerRef, ref, store, world);
                 if (finished) {
