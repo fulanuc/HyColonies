@@ -60,7 +60,8 @@ class WindowWaterVegetationTest {
         List<BlueprintBlock> a = PanelOrientation.orient(bp.transformedBlocks(4, 0, false));
         List<BlueprintBlock> b = PanelOrientation.orient(bp.transformedBlocks(4, 1, false));
         for (int i = 0; i < a.size() && i < b.size(); i++) {
-            if (a.get(i).material() != BlueprintMaterial.GLASS || a.get(i).facing() == null || b.get(i).facing() == null) {
+            if ((a.get(i).material() != BlueprintMaterial.GLASS && a.get(i).material() != BlueprintMaterial.WINDOW_TAVERN)
+                    || a.get(i).facing() == null || b.get(i).facing() == null) {
                 continue;
             }
             compared++;

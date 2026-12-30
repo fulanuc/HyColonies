@@ -107,7 +107,8 @@ public class RevitalizationEngine {
             case PIONEERS_ARRIVED -> {
                 if (com.hycolonies.core.housing.PopulationCap.population(site) == 0) {
                     // Founding pioneers of an empty ruin: they are needed to build the first houses.
-                    eco.setColonists(Math.min(4, com.hycolonies.core.housing.PopulationCap.configuredCap()));
+                    eco.setColonists(Math.min(com.hycolonies.core.housing.PopulationCap.FOUNDING_PIONEERS,
+                            com.hycolonies.core.housing.PopulationCap.configuredCap()));
                 } else {
                     milestone(site, 4, false);
                 }

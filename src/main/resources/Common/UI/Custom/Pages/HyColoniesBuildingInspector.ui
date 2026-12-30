@@ -1,7 +1,7 @@
 $T = "../HyColonies/HyColoniesTheme.ui";
 
 Group {
-  Anchor: (Width: 820, Height: 648);
+  Anchor: (Width: 940, Height: 648);
   Background: $T.@PanelBackground;
   LayoutMode: Top;
   Padding: (Full: 20);
@@ -167,7 +167,7 @@ Group {
   }
 
   Group #RosterRows {
-    Anchor: (Width: 780, Height: 176);
+    Anchor: (Width: 900, Height: 176);
     LayoutMode: TopScrolling;
   }
 }

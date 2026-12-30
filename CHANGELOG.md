@@ -13,6 +13,20 @@ A pasta do projeto não é um repositório git. Este histórico foi reconstruíd
 
 Nada por enquanto.
 
+## [0.1.18-alpha] - 2026-12-30
+
+### Corrigido
+- Skins de corretores e mercadores: as calças e botas de mercador usavam BrownDark e Orange_Tan, cores inexistentes em Colored_Cotton, causando NullPointerException principalmente nos visitantes. Agora usam Brown e Orange.
+- Visitantes sentam com a mesma pose dos colonos na fogueira, a 0,4 bloco do piso, voltados para a frente do móvel e mantidos no assento. Cada TAVERN_BENCH conta como 2 lugares: 6, 7, 8 e 8 assentos por nível.
+- Caminho até os quartos superiores: os colonos entram pela porta, sobem seguindo os degraus em 3D sem a rota de estrada no térreo, olham adiante na escada e guardam o progresso por colono.
+- A visão geral mostra a colônia onde o jogador está ou, fora dela, a mais próxima (a própria, quando a posição é desconhecida). A lista de assentamentos agora tem páginas de 5 para alcançar todas as colônias.
+- Textos da lista de prédios, do inspetor da taverna e da placa dos visitantes deixam de aparecer cortados.
+
+### Alterado
+- Uma nova colônia de jogador começa com 4 pioneiros, em vez de 14. Novos moradores só chegam com cama livre. Colônias existentes não perdem moradores.
+- Tavernas de nível 3 e 4 recebem um visitante por dia, para alcançar o limite de 3 e 4 visitantes simultâneos durante os 4 dias de permanência.
+- Plantas atualizadas pelo Arteiro: mobília real nas duas tavernas e novo chalé.
+
 ## [0.1.17-alpha] - 2026-12-30
 
 ### Adicionado

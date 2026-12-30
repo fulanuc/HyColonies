@@ -179,6 +179,7 @@ class BuildingSystemTest {
         site.getBuildOrderQueue().getActiveOrderForBuilding(hut.getId()).ifPresent(o -> o.setCompleted(true));
 
         ColonistRecord builder = site.getColonists().get(0);
+        builder.setHousingLevel(3);
         builder.getSkill(ColonistSkill.ADAPTABILITY).setLevel(30);
         builder.getSkill(ColonistSkill.ATHLETICS).setLevel(20);
         assertTrue(BuildingManager.hireWorker(site, hut.getId(), builder.getId()).success());

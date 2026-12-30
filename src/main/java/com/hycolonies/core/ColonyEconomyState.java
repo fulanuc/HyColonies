@@ -48,8 +48,11 @@ public class ColonyEconomyState {
                 state.setStock(Commodity.CRAFTED_GOODS, 22.0);
             }
             case PLAYER_COLONY -> {
-                state.nativeResidents = 4;
-                state.colonists = 10;
+                // Founding exception: four pioneers can build the first houses without beds.
+                // Every later arrival requires a free bed (PopulationCap).
+                state.nativeResidents = 0;
+                state.colonists = Math.min(com.hycolonies.core.housing.PopulationCap.FOUNDING_PIONEERS,
+                        com.hycolonies.core.housing.PopulationCap.configuredCap());
                 state.treasuryHyCoins = 250.0;
                 state.setStock(Commodity.FOOD, 110.0);
                 state.setStock(Commodity.TIMBER, 90.0);

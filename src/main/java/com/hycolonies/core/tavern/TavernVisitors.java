@@ -9,6 +9,7 @@ import com.hycolonies.core.building.BlueprintMaterial;
 import com.hycolonies.core.building.BlueprintRegistry;
 import com.hycolonies.core.building.BuildingBlueprint;
 import com.hycolonies.core.building.ColonyBuilding;
+import com.hycolonies.core.building.FurnitureFootprint;
 import com.hycolonies.core.building.StoredItemEntry;
 import com.hycolonies.core.colonist.ColonistFactory;
 import com.hycolonies.core.colonist.ColonistRecord;
@@ -98,7 +99,22 @@ public final class TavernVisitors {
         public int cost() { return foodCost(getLevel()); }
     }
 
-    public record Seat(int x, int y, int z) {
+    /** Same height as the chairs and benches used by the campfire gathering. */
+    public static final double SEAT_HEIGHT = 0.4;
+
+    public record Seat(int x, int y, int z, com.hycolonies.core.building.BlockFacing facing) {
+        public Seat(int x, int y, int z) {
+            this(x, y, z, com.hycolonies.core.building.BlockFacing.SOUTH);
+        }
+
+        public double sitX() { return x + 0.5; }
+        public double sitY() { return y + SEAT_HEIGHT; }
+        public double sitZ() { return z + 0.5; }
+
+        public float yaw() {
+            var f = facing == null ? com.hycolonies.core.building.BlockFacing.SOUTH : facing;
+            return com.hycolonies.core.colonist.NightGatheringPlanner.yawFacing(0, 0, f.dx(), f.dz());
+        }
     }
 
     /** Food inventory used for payment (warehouse or a player's inventory). */
@@ -148,7 +164,14 @@ public final class TavernVisitors {
         // Only the ground-floor hall seats; the upper floor is the bedroom.
         for (BlueprintBlock block : found) {
             if (block.dy() == lowest) {
-                out.add(new Seat(b.getAnchorX() + block.dx(), b.getAnchorY() + block.dy(), b.getAnchorZ() + block.dz()));
+                var facing = block.facing() == null ? com.hycolonies.core.building.BlockFacing.SOUTH : block.facing();
+                out.add(new Seat(b.getAnchorX() + block.dx(), b.getAnchorY() + block.dy(), b.getAnchorZ() + block.dz(), facing));
+                if (block.material() == BlueprintMaterial.TAVERN_BENCH) {
+                    // The vanilla tavern bench has two native seat points.
+                    int[] second = FurnitureFootprint.rotate(-1, 0, facing);
+                    out.add(new Seat(b.getAnchorX() + block.dx() + second[0], b.getAnchorY() + block.dy(),
+                            b.getAnchorZ() + block.dz() + second[1], facing));
+                }
             }
         }
         return out;
@@ -254,7 +277,10 @@ public final class TavernVisitors {
                 v.arrivedDay = day;
                 v.leaveDay = day + STAY_DAYS;
                 s.visitors.add(v);
-                s.nextArrivalDay.put(b.getId(), day + 1 + roll(key + ":next", 2));
+                // Visitors stay 4 days. With one arrival every 1-2 days a large tavern rarely holds 4.
+                // Fill levels 3 and 4 daily, and return to the relaxed pace for smaller taverns.
+                int gap = limit >= 3 ? 1 : 1 + roll(key + ":next", 2);
+                s.nextArrivalDay.put(b.getId(), day + gap);
                 changed = true;
             }
             return changed;
@@ -277,6 +303,18 @@ public final class TavernVisitors {
             return "Não é possível recrutar " + v.name + ": limite de população atingido (" + pop + "/" + cap + ").";
         }
         return null;
+    }
+
+    /** Compact reason for the visitor row; the row itself already names the visitor. */
+    public static String shortBlockedReason(ColonySite site, String visitorId, long day) {
+        String full = blockedReason(site, visitorId, day);
+        if (full == null) return "";
+        int colon = full.indexOf(": ");
+        if (full.startsWith("Não é possível recrutar ") && colon >= 0) {
+            String reason = full.substring(colon + 2);
+            return "Bloqueado: " + reason;
+        }
+        return "Bloqueado: " + full;
     }
 
     private static ColonyBuilding freeHome(ColonySite site, ColonyBuilding preferred) {

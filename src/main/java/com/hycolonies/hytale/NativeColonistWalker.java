@@ -204,6 +204,39 @@ public final class NativeColonistWalker {
         return WalkStatus.WALKING;
     }
 
+    /**
+     * Walks inside a building toward its stairs without the ground-level road route, which would
+     * flatten every intermediate point to the ground floor.
+     */
+    public WalkStatus walkStairs(String npcUuid, double x, double y, double z,
+                                 double steerX, double steerY, double steerZ) {
+        Ref<EntityStore> ref = resolve(npcUuid);
+        if (ref == null) return WalkStatus.NOT_LOADED;
+        if (!isEnabled() || !ensureColonistRole(ref) || !isOnColonistRole(ref)) return WalkStatus.NEEDS_FALLBACK;
+        Vector3d pos = position(ref);
+        if (pos == null) return WalkStatus.NEEDS_FALLBACK;
+        long now = System.currentTimeMillis();
+        String key = "stairs:" + Math.round(x * 2) + ":" + Math.round(y * 2) + ":" + Math.round(z * 2);
+        trips.remove(npcUuid);
+        // Horizontal distance alone would report arrival while standing under the next step.
+        double distance = Math.sqrt((x - pos.x) * (x - pos.x) + (y - pos.y) * (y - pos.y)
+                + (z - pos.z) * (z - pos.z));
+        double steerDistance = Math.sqrt((steerX - pos.x) * (steerX - pos.x)
+                + (steerY - pos.y) * (steerY - pos.y) + (steerZ - pos.z) * (steerZ - pos.z));
+        WalkProgressTracker.Decision decision = progress.update(npcUuid, key, Math.min(distance, steerDistance), false, now);
+        if (decision == WalkProgressTracker.Decision.FALLBACK) {
+            if (progress.shouldLogFallback(npcUuid)) {
+                LOG.warning(String.format(
+                        "[HyColonies] Colonist NPC %s stuck on stairs walking to (%.1f, %.1f, %.1f) for %.0fs; using step fallback.",
+                        npcUuid, x, y, z, config.nativePathStuckSeconds));
+            }
+            setLeash(ref, pos.x, pos.y, pos.z);
+            return WalkStatus.NEEDS_FALLBACK;
+        }
+        setLeash(ref, steerX, steerY, steerZ);
+        return WalkStatus.WALKING;
+    }
+
     private List<RoadRoutePlanner.Waypoint> planRoute(ColonySite site, Vector3d pos, double destX, double destY, double destZ) {
         RoadRoutePlanner.Waypoint dest = new RoadRoutePlanner.Waypoint(destX, destY, destZ);
         if (!config.preferRoads || site == null) {

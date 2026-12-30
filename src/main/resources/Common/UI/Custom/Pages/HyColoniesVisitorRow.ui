@@ -1,0 +1,45 @@
+$T = "../HyColonies/HyColoniesTheme.ui";
+
+Group {
+  Anchor: (Height: 92);
+  LayoutMode: Top;
+
+  Group #Card {
+    Anchor: (Height: 86);
+    Background: $T.@CardBackground;
+    LayoutMode: Left;
+    Padding: (Horizontal: 14, Vertical: 6);
+
+    Group #Info {
+      Anchor: (Width: 720, Height: 74);
+      LayoutMode: Top;
+
+      Label #RowTitle {
+        Text: "";
+        Anchor: (Height: 22);
+        Style: (FontSize: 14, TextColor: #f2f5f9, RenderBold: true);
+      }
+
+      Label #RowDetails {
+        Text: "";
+        Anchor: (Height: 20);
+        Style: (FontSize: 12, TextColor: #8e9fb3);
+      }
+
+      Label #RowBlocked {
+        Text: "";
+        Anchor: (Height: 32);
+        Style: (FontSize: 12, TextColor: #f3c969, Wrap: true);
+      }
+    }
+
+    Group { Anchor: (Width: 8); }
+
+    $T.@ButtonSecondary #BtnInspect {
+      @Text = "Recrutar";
+      Anchor: (Width: 136, Height: 34);
+    }
+  }
+
+  Group { Anchor: (Height: 6); }
+}

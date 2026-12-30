@@ -61,6 +61,23 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
     }
 
     private boolean caneHeld;
+    private int page = -1;
+    private String shownColonyId;
+
+    private java.util.Optional<ColonySite> activeColony() {
+        Double x = null, z = null;
+        try {
+            var transform = playerRef.getTransform();
+            if (transform != null && transform.getPosition() != null) {
+                x = transform.getPosition().x;
+                z = transform.getPosition().z;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall back to an owned colony when the player position is unavailable.
+        }
+        return com.hycolonies.core.ui.ColonySelector.select(
+                plugin.getCoordinator().getRegistry().getSites(), x, z, playerRef.getUuid());
+    }
 
     @Override
     public void handleDataEvent(
@@ -73,7 +90,9 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
             return;
         }
         if (com.hycolonies.hytale.ui.ColonyTabs.isTabAction(data.action)) {
-            var active = com.hycolonies.hytale.ui.ColonyTabs.activeColony(plugin);
+            var active = shownColonyId == null
+                    ? activeColony()
+                    : plugin.getCoordinator().getRegistry().findSite(shownColonyId).or(this::activeColony);
             if (active.isEmpty()) {
                 playerRef.sendMessage(Message.raw("[HyColonies] Nenhuma colônia registrada ainda."));
                 return;
@@ -122,6 +141,14 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 plugin.getBirdEyePlacement().begin(playerRef, ref, store, world, name, null);
             }
             case "refresh" -> refreshPage();
+            case "prev_page" -> {
+                page = Math.max(0, page - 1);
+                refreshPage();
+            }
+            case "next_page" -> {
+                page = page + 1;
+                refreshPage();
+            }
             case "buildings" -> {
                 if (data.target != null && !data.target.isBlank()) {
                     String denied = com.hycolonies.hytale.permission.GovernanceCommandSupport.deny(playerRef, data.target, com.hycolonies.core.permission.ColonyAction.ACCESS_UI);
@@ -217,7 +244,8 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                     EventData.of("Action", "bird_eye_place"), false);
         }
 
-        var activeColony = com.hycolonies.hytale.ui.ColonyTabs.activeColony(plugin);
+        var activeColony = activeColony();
+        shownColonyId = activeColony.map(ColonySite::getId).orElse(null);
         com.hycolonies.hytale.ui.ColonyTabs.attach(commands, events, "#OverviewTabs",
                 com.hycolonies.hytale.ui.ColonyTabs.Tab.OVERVIEW);
         if (activeColony.isPresent()) {
@@ -236,13 +264,31 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
         }
 
         List<HyColoniesOverviewSnapshot.ColonyCardView> cards = snapshot.colonies();
+        if (page < 0) {
+            int selected = -1;
+            for (int i = 0; i < cards.size(); i++) {
+                if (cards.get(i).id().equals(shownColonyId)) selected = i;
+            }
+            page = com.hycolonies.core.ui.ColonySelector.pageOf(selected, MAX_VISIBLE_ROWS);
+        }
+        int pages = com.hycolonies.core.ui.ColonySelector.pageCount(cards.size(), MAX_VISIBLE_ROWS);
+        page = Math.max(0, Math.min(page, pages - 1));
+        commands.set("#SectionHeader.Text", "Assentamentos Registrados");
+        commands.set("#PageLabel.Text", (page + 1) + " / " + pages);
+        commands.set("#BtnPrevPage.Disabled", page == 0);
+        commands.set("#BtnNextPage.Disabled", page >= pages - 1);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnPrevPage",
+                EventData.of("Action", "prev_page"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnNextPage",
+                EventData.of("Action", "next_page"), false);
         for (int i = 0; i < MAX_VISIBLE_ROWS; i++) {
+            int cardIndex = page * MAX_VISIBLE_ROWS + i;
             String rowTextId = "#Row" + i + "Text.Text";
             String btnBldId = "#BtnBuildings" + i;
             String btnColId = "#BtnColonists" + i;
             String btnId = "#BtnTp" + i;
-            if (i < cards.size()) {
-                HyColoniesOverviewSnapshot.ColonyCardView c = cards.get(i);
+            if (cardIndex < cards.size()) {
+                HyColoniesOverviewSnapshot.ColonyCardView c = cards.get(cardIndex);
                 var rowSite = plugin.getCoordinator().getRegistry().findSite(c.id());
                 int openReqs = rowSite.map(s -> RequestManager.getOpenRequests(s).size()).orElse(0);
                 String popText = rowSite.map(com.hycolonies.core.housing.PopulationCap::format)
@@ -263,7 +309,7 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
                 events.addEventBinding(CustomUIEventBindingType.Activating, btnId,
                         EventData.of("Action", "teleport").append("Target", c.id()), false);
             } else {
-                commands.set(rowTextId, i == 0 ? "Nenhuma colônia registrada. Clique em 'Fundar Aqui'!" : "");
+                commands.set(rowTextId, i == 0 && cards.isEmpty() ? "Nenhuma colônia registrada. Clique em 'Fundar Aqui'!" : "");
                 commands.set(btnBldId + ".Visible", false);
                 commands.set(btnColId + ".Visible", false);
                 commands.set(btnId + ".Visible", false);

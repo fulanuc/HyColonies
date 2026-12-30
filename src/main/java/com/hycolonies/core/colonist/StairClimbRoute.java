@@ -45,6 +45,57 @@ public final class StairClimbRoute {
         return out;
     }
 
+    /** True when the colonist is on the outer side of the building's door plane. */
+    public static boolean outsideDoor(ColonyBuilding building, double x, double z) {
+        int[] outside = com.hycolonies.core.movement.BuildingEntrances.entranceOutside(building);
+        int[] inside = com.hycolonies.core.movement.BuildingEntrances.entranceInside(building);
+        if (outside == null || inside == null) return false;
+        double doorX = (outside[0] + inside[0]) / 2.0 + 0.5;
+        double doorZ = (outside[2] + inside[2]) / 2.0 + 0.5;
+        double ox = (outside[0] - inside[0]) / 2.0;
+        double oz = (outside[2] - inside[2]) / 2.0;
+        return (x - doorX) * ox + (z - doorZ) * oz > 0.5;
+    }
+
+    /** Whether the colonist has actually stepped onto this stair (horizontal and vertical). */
+    public static boolean reached(Point step, double x, double y, double z) {
+        return Math.hypot(step.x() - x, step.z() - z) <= 0.85 && y >= step.y() - 0.75 && y <= step.y() + 1.1;
+    }
+
+    /**
+     * Steering point for a straight staircase. Aiming several steps ahead keeps the native leash
+     * sensor (which ignores targets within 1 block) active while the colonist climbs.
+     */
+    public static Point steering(List<Point> route, int idx, double x, double y, double z) {
+        Point current = route.get(idx);
+        int lastStair = route.size() - 2;
+        if (idx == 0 && Math.hypot(current.x() - x, current.z() - z) > 1.6) {
+            return current;
+        }
+        int end = idx;
+        while (end + 1 <= lastStair) {
+            Point a = route.get(end);
+            Point b = route.get(end + 1);
+            if (Math.abs(b.x() - a.x()) + Math.abs(b.z() - a.z()) > 1.01) break;
+            if (end > idx) {
+                Point prev = route.get(end - 1);
+                if (Math.abs((a.x() - prev.x()) - (b.x() - a.x())) > 0.01
+                        || Math.abs((a.z() - prev.z()) - (b.z() - a.z())) > 0.01) break;
+            }
+            end++;
+        }
+        Point target = route.get(end);
+        // The top stair may itself be close: extend along the staircase onto the upper landing.
+        if (end == lastStair && end > 0) {
+            Point prev = route.get(end - 1);
+            double dx = target.x() - prev.x(), dz = target.z() - prev.z();
+            if (Math.abs(dx) + Math.abs(dz) <= 1.01 && Math.hypot(target.x() - x, target.z() - z) <= 1.6) {
+                return new Point(target.x() + dx, target.y() + 1.0, target.z() + dz);
+            }
+        }
+        return target;
+    }
+
     /**
      * Route from the colonist's position to an upstairs bed: stair base, each step, stair top, then the bed.
      * Empty when the bed is not above the colonist or the house has no stairs.

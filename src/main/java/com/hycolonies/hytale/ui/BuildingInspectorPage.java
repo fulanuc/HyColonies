@@ -305,14 +305,15 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
             if (b.getType().isTavern()) {
                 long day = plugin.getCoordinator().getRegistry().getCurrentDay();
                 for (var v : com.hycolonies.core.tavern.TavernVisitors.visitorsOf(site, b.getId())) {
-                    commands.append("#RosterRows", ROW_TEMPLATE_PATH);
+                    commands.append("#RosterRows", "Pages/HyColoniesVisitorRow.ui");
                     String sel = "#RosterRows[" + (rowIndex++) + "]";
                     String blocked = com.hycolonies.core.tavern.TavernVisitors.blockedReason(site, v.getId(), day);
-                    commands.set(sel + " #RowTitle.Text", "Visitante: " + v.getName());
+                    commands.set(sel + " #RowTitle.Text", v.getName() + " • Visitante");
                     commands.set(sel + " #RowDetails.Text", ColonistRecord.roleDisplayName(v.getRole())
                             + " | Nv " + v.getLevel() + " | Custo: " + v.cost() + " pães/comidas cozidas | Sai em "
-                            + Math.max(0, v.getLeaveDay() - day) + " dia(s)"
-                            + (blocked != null ? " | " + blocked : ""));
+                            + Math.max(0, v.getLeaveDay() - day) + " dia(s)");
+                    commands.set(sel + " #RowBlocked.Text", blocked == null ? ""
+                            : com.hycolonies.core.tavern.TavernVisitors.shortBlockedReason(site, v.getId(), day));
                     commands.set(sel + " #BtnInspect.Text", "Recrutar");
                     events.addEventBinding(CustomUIEventBindingType.Activating, sel + " #BtnInspect",
                             EventData.of("Action", "recruit").append("ColonistId", v.getId()));

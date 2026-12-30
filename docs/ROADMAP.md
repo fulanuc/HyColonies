@@ -10,7 +10,7 @@ As versões seguem **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-BR
 - Uma **correção ou polimento** aumenta o **PATCH**.
 - Cada fase do roadmap corresponde a uma minor fixa, de **0.2** a **0.9**. A primeira funcionalidade da fase abre essa minor. Os builds intermediários dentro da mesma fase, incluindo as demais funcionalidades dela, são numerados no PATCH, para preservar a numeração das fases.
 - A minor fecha quando todos os itens da fase estiverem atendidos. A primeira funcionalidade da fase seguinte abre a próxima minor.
-- Versão atual: **0.1.17-alpha**, compilada e ainda não instalada. A próxima funcionalidade abre a **0.2.0**. O histórico da série 0.1.x não muda.
+- Versão atual: **0.1.18-alpha**. A próxima funcionalidade abre a **0.2.0**. O histórico da série 0.1.x não muda.
 - Ao fechar cada minor, atualizar este documento, o CHANGELOG.md, o README.md e o status no mapa de funcionalidades. Cada versão publicada recebe uma tag git.
 
 ## Critérios para a 1.0
@@ -50,7 +50,7 @@ Verificação: `python3 tools/check_roadmap.py [caminho/para/MINECOLONIES_FEATUR
 
 ## Já feitas na 0.1.x
 
-Estes itens já estão implementados, incluindo a Taverna e os Visitantes da 0.1.17-alpha (ainda não instalada).
+Estes itens já estão implementados, incluindo a Taverna e os Visitantes da 0.1.17-alpha (instalada no Odyssey).
 
 <!-- roadmap:0.1.x -->
 22 funcionalidades.

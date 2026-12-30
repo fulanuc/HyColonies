@@ -314,6 +314,7 @@ public class ColonyEntityManager {
                 var seat = com.hycolonies.core.tavern.TavernVisitors.seatOf(site, v);
                 if (!active || action == NpcProximityHysteresis.Action.DESPAWN || seat == null) {
                     if (uuid != null) {
+                        TavernSeating.remove(es, uuid);
                         if (ref != null) {
                             removalQueue.enqueue(uuid);
                         } else if (!tavern.retiredNpcUuids().contains(uuid)) {
@@ -337,7 +338,7 @@ public class ColonyEntityManager {
                         tavern.retiredNpcUuids().add(uuid);
                     }
                     SpawnedNpc spawned = spawnSingleNpc(store, NativeColonistWalker.COLONIST_ROLE,
-                            seat.x() + 0.5, seat.y(), seat.z() + 0.5);
+                            seat.sitX(), seat.sitY(), seat.sitZ());
                     if (spawned == null) {
                         if (uuid != null) {
                             v.setNpcUuid(null);
@@ -349,11 +350,10 @@ public class ColonyEntityManager {
                     uuid = spawned.uuid();
                     v.setNpcUuid(uuid);
                     changed = true;
-                    visitorAnimations.remove(uuid);
                 }
                 ColonistRecord look = new ColonistRecord(v.getId(), v.getName(), v.getRole(), 1, 1, v.getArrivedDay(), false);
                 ColonistAppearance.apply(store, ref, look);
-                String label = v.getName() + " • Visitante • Nv " + v.getLevel();
+                String label = visitorLabel(v.getName(), v.getLevel());
                 var plate = store.getComponent(ref, com.hypixel.hytale.server.core.entity.nameplate.Nameplate.getComponentType());
                 if (plate == null) {
                     store.putComponent(ref, com.hypixel.hytale.server.core.entity.nameplate.Nameplate.getComponentType(),
@@ -364,47 +364,27 @@ public class ColonyEntityManager {
                 try {
                     var npc = store.getComponent(ref, com.hypixel.hytale.server.npc.components.NPCComponent.getComponentType());
                     if (npc != null) {
-                        npc.setLeashPoint(new Vector3d(seat.x() + 0.5, seat.y(), seat.z() + 0.5));
+                        npc.setLeashPoint(new Vector3d(seat.sitX(), seat.sitY(), seat.sitZ()));
                     }
                     var states = store.getComponent(ref, com.hypixel.hytale.server.npc.role.support.StateSupport.getComponentType());
                     if (states != null && !"Sit".equals(states.getStateName())) {
                         states.setState(ref, "Sit", null, store);
                     }
                 } catch (RuntimeException ignored) {
-                    // The mount or the sitting animation below still applies.
+                    // The sitting animation below still applies.
                 }
-                boolean mounted = BedMount.mountSeat(world, store, ref, seat.x(), seat.y(), seat.z());
-                if (!mounted) {
-                    var tc = store.getComponent(ref, com.hypixel.hytale.server.core.modules.entity.component.TransformComponent.getComponentType());
-                    if (tc != null) {
-                        Vector3d pos = tc.getPosition();
-                        double dx = pos.x - (seat.x() + 0.5), dy = pos.y - seat.y(), dz = pos.z - (seat.z() + 0.5);
-                        if (dx * dx + dy * dy + dz * dz > 0.25) {
-                            tc.setPosition(new Vector3d(seat.x() + 0.5, seat.y() + 0.4, seat.z() + 0.5));
-                        }
-                    }
-                    if (visitorAnimations.add(uuid)) {
-                        try {
-                            var msc = store.getComponent(ref, com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent.getComponentType());
-                            if (msc != null && msc.getMovementStates() != null) {
-                                var ms = new com.hypixel.hytale.protocol.MovementStates(msc.getMovementStates());
-                                ms.sitting = true;
-                                ms.idle = true;
-                                msc.setMovementStates(ms);
-                            }
-                            com.hypixel.hytale.server.core.entity.AnimationUtils.playAnimation(
-                                    ref, com.hypixel.hytale.protocol.AnimationSlot.Status, "Sit", store);
-                        } catch (RuntimeException ignored) {
-                            // Sitting is visual only.
-                        }
-                    }
-                }
+                TavernSeating.sit(store, ref, es, uuid, seat);
             }
             return changed;
         }
     }
 
-    private final java.util.Set<String> visitorAnimations = new java.util.HashSet<>();
+    /** Compact overhead label; the inspector shows the visitor's full name. */
+    static String visitorLabel(String name, int level) {
+        String full = name + " • Visitante • Nv " + level;
+        if (full.length() <= 22) return full;
+        return (name == null ? "" : name) + " • Visitante";
+    }
 
     private Optional<ColonistRecord> findFirstUnlinkedColonist(ColonySite site) {
         for (ColonistRecord colonist : site.getColonists()) {

@@ -80,11 +80,17 @@ public final class BedSleepController {
             double tz = bed.z() + 0.5;
             TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
             if (walker != null && walker.isEnabled()) {
-                double[] stairTarget = nextStairWaypoint(site, bed, tc);
-                NativeColonistWalker.WalkStatus st = walker.walkTo(site, c.getNpcUuid(),
-                        stairTarget == null ? tx : stairTarget[0],
-                        stairTarget == null ? bed.y() : stairTarget[1],
-                        stairTarget == null ? tz : stairTarget[2], 1.6);
+                double[] stairTarget = nextStairWaypoint(site, c.getNpcUuid(), bed, tc);
+                NativeColonistWalker.WalkStatus st;
+                if (stairTarget == null) {
+                    st = walker.walkTo(site, c.getNpcUuid(), tx, bed.y(), tz, 1.6);
+                } else if (stairTarget[6] == 2) {
+                    st = walker.walkTo(site, c.getNpcUuid(), stairTarget[0], stairTarget[1], stairTarget[2], 1.0);
+                } else {
+                    st = walker.walkStairs(c.getNpcUuid(),
+                            stairTarget[0], stairTarget[1], stairTarget[2],
+                            stairTarget[3], stairTarget[4], stairTarget[5]);
+                }
                 arrived = st == NativeColonistWalker.WalkStatus.ARRIVED;
                 if (tc != null && arrived && Math.abs(tc.getPosition().y - bed.y()) > 1.25) {
                     arrived = false;
@@ -143,7 +149,7 @@ public final class BedSleepController {
     private final Map<String, Integer> stairProgress = new HashMap<>();
 
     /** Next stair waypoint toward an upstairs bed, or null when the colonist can walk to the bed. */
-    private double[] nextStairWaypoint(ColonySite site, BedSleepPlanner.BedSlot bed, TransformComponent tc) {
+    private double[] nextStairWaypoint(ColonySite site, String uuid, BedSleepPlanner.BedSlot bed, TransformComponent tc) {
         if (tc == null || bed == null) {
             return null;
         }
@@ -152,24 +158,58 @@ public final class BedSleepController {
         if (route.isEmpty()) {
             return null;
         }
-        String key = bed.buildingId() + ":" + bed.x() + ":" + bed.y() + ":" + bed.z();
+        Vector3d pos = tc.getPosition();
+        String key = uuid + ":" + bed.buildingId() + ":" + bed.x() + ":" + bed.y() + ":" + bed.z();
         int idx = stairProgress.getOrDefault(key, 0);
-        while (idx < route.size() - 1) {
-            var p = route.get(idx);
-            double dx = p.x() - tc.getPosition().x;
-            double dz = p.z() - tc.getPosition().z;
-            if (Math.sqrt(dx * dx + dz * dz) <= 1.2 && Math.abs(tc.getPosition().y - p.y()) <= 1.4) {
-                idx++;
-            } else {
-                break;
+        // Dropped back to the ground floor: start again from the bottom.
+        if (idx > 0 && pos.y < route.get(0).y() - 0.75) {
+            idx = 0;
+        }
+        if (idx == 0 && pos.y < house.getAnchorY() + 1.75) {
+            int[] outside = com.hycolonies.core.movement.BuildingEntrances.entranceOutside(house);
+            int[] inside = com.hycolonies.core.movement.BuildingEntrances.entranceInside(house);
+            if (outside != null && inside != null
+                    && com.hycolonies.core.colonist.StairClimbRoute.outsideDoor(house, pos.x, pos.z)) {
+                double nearDoor = Math.hypot(pos.x - (outside[0] + 0.5), pos.z - (outside[2] + 0.5));
+                if (nearDoor <= 1.5) {
+                    // Cross the doorway directly; 6th value marks a direct indoor steering point.
+                    return new double[]{inside[0] + 0.5, inside[1], inside[2] + 0.5,
+                            inside[0] + 0.5, inside[1], inside[2] + 0.5, 1};
+                }
+                return new double[]{outside[0] + 0.5, outside[1], outside[2] + 0.5,
+                        outside[0] + 0.5, outside[1], outside[2] + 0.5, 2};
+            }
+            if (outside != null && inside != null) {
+                double nearOutside = Math.hypot(pos.x - (outside[0] + 0.5), pos.z - (outside[2] + 0.5));
+                double fromInside = Math.hypot(pos.x - (inside[0] + 0.5), pos.z - (inside[2] + 0.5));
+                if (nearOutside < 1.6 && fromInside > 0.9) {
+                    return new double[]{inside[0] + 0.5, inside[1], inside[2] + 0.5,
+                            inside[0] + 0.5, inside[1], inside[2] + 0.5, 1};
+                }
             }
         }
+        while (idx < route.size() - 1) {
+            var p = route.get(idx);
+            boolean passed = com.hycolonies.core.colonist.StairClimbRoute.reached(p, pos.x, pos.y, pos.z);
+            // A slow poll may observe the colonist already on a later step.
+            if (!passed && idx + 1 < route.size() - 1) {
+                for (int j = idx + 1; j < route.size() - 1; j++) {
+                    if (com.hycolonies.core.colonist.StairClimbRoute.reached(route.get(j), pos.x, pos.y, pos.z)) {
+                        passed = true;
+                        break;
+                    }
+                }
+            }
+            if (!passed) break;
+            idx++;
+        }
         stairProgress.put(key, idx);
-        var p = route.get(Math.min(idx, route.size() - 1));
         if (idx >= route.size() - 1) {
             return null;
         }
-        return new double[]{p.x(), p.y(), p.z()};
+        var p = route.get(idx);
+        var steer = com.hycolonies.core.colonist.StairClimbRoute.steering(route, idx, pos.x, pos.y, pos.z);
+        return new double[]{p.x(), p.y(), p.z(), steer.x(), steer.y(), steer.z(), 1};
     }
 
     /** Builder goes to bed about 15 game minutes before night (night starts at 20:00). */
@@ -190,6 +230,10 @@ public final class BedSleepController {
     }
     private void wakeColony(World world, ColonySite site) {
         Set<String> prev = sleepingByColony.remove(site.getId());
+        for (ColonistRecord colonist : site.getColonists()) {
+            String uuid = colonist.getNpcUuid();
+            if (uuid != null) stairProgress.keySet().removeIf(k -> k.startsWith(uuid + ":"));
+        }
         if (prev == null || prev.isEmpty()) {
             return;
         }

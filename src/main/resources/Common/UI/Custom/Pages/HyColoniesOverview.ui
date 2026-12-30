@@ -1,7 +1,7 @@
 $T = "../HyColonies/HyColoniesTheme.ui";
 
 Group {
-  Anchor: (Width: 780, Height: 730);
+  Anchor: (Width: 780, Height: 736);
   Background: $T.@PanelBackground;
   LayoutMode: Top;
   Padding: (Full: 20);
@@ -47,7 +47,7 @@ Group {
       Label #KpiPopulationLabel {
         Text: "População / Vagas";
         Anchor: (Height: 20);
-        Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center);
+        Style: (FontSize: 11, TextColor: #8e9fb3, HorizontalAlignment: Center, Wrap: true);
       }
 
       Label #KpiPopulationValue {
@@ -178,10 +178,31 @@ Group {
   $T.@Separator {}
   Group { Anchor: (Height: 8); }
 
-  Label #SectionHeader {
-    Text: "Assentamentos Registrados";
-    Anchor: (Height: 24);
-    Style: $T.@SectionLabelStyle;
+  Group #ColonyPager {
+    Anchor: (Height: 30);
+    LayoutMode: Left;
+
+    Label #SectionHeader {
+      Text: "Assentamentos Registrados";
+      Anchor: (Width: 430, Height: 30);
+      Style: $T.@SectionLabelStyle;
+    }
+
+    $T.@ButtonSecondary #BtnPrevPage {
+      @Text = "Anterior";
+      Anchor: (Width: 120, Height: 30);
+    }
+
+    Label #PageLabel {
+      Text: "1 / 1";
+      Anchor: (Width: 70, Height: 30);
+      Style: (FontSize: 12, TextColor: #f2f5f9, HorizontalAlignment: Center, VerticalAlignment: Center);
+    }
+
+    $T.@ButtonSecondary #BtnNextPage {
+      @Text = "Próxima";
+      Anchor: (Width: 120, Height: 30);
+    }
   }
 
   Group #ColonyRow0 {

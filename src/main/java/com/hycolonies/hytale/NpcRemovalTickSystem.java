@@ -23,6 +23,7 @@ public final class NpcRemovalTickSystem extends TickingSystem<EntityStore> {
 
     @Override
     public void tick(float dt, int systemIndex, Store<EntityStore> store) {
+        TavernSeating.tick(store);
         if (queue.isEmpty()) {
             return;
         }

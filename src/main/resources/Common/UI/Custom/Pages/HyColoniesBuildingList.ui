@@ -1,7 +1,7 @@
 $T = "../HyColonies/HyColoniesTheme.ui";
 
 Group {
-  Anchor: (Width: 820, Height: 648);
+  Anchor: (Width: 1020, Height: 648);
   Background: $T.@PanelBackground;
   LayoutMode: Top;
   Padding: (Full: 20);
@@ -47,7 +47,7 @@ Group {
 
     $T.@ButtonSecondary #BtnCycleType {
       @Text = "Tipo: Casa";
-      Anchor: (Width: 170, Height: 34);
+      Anchor: (Width: 370, Height: 34);
     }
 
     Group { Anchor: (Width: 8); }
@@ -87,7 +87,7 @@ Group {
 
     $T.@ButtonGold #BtnPlaceHere {
       @Text = "Posicionar Aqui";
-      Anchor: (Width: 180, Height: 34);
+      Anchor: (Width: 240, Height: 34);
     }
 
     Group { Anchor: (Width: 10); }
@@ -115,7 +115,7 @@ Group {
   }
 
   Group #BuildingRows {
-    Anchor: (Width: 780, Height: 390);
+    Anchor: (Width: 980, Height: 390);
     LayoutMode: TopScrolling;
   }
 }

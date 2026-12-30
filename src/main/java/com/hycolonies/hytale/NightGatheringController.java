@@ -237,7 +237,7 @@ public class NightGatheringController {
         site.setNightGatheringActive(false);
     }
 
-    private void applySittingState(Store<EntityStore> store, Ref<EntityStore> ref, String sitAnim) {
+    static void applySittingState(Store<EntityStore> store, Ref<EntityStore> ref, String sitAnim) {
         try {
             MovementStatesComponent msc = store.getComponent(ref, MovementStatesComponent.getComponentType());
             if (msc != null && msc.getMovementStates() != null) {

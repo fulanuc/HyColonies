@@ -19,6 +19,7 @@ import java.util.Map;
  */
 public final class PopulationCap {
     public static final int DEFAULT_CONFIG_CAP = 250;
+    public static final int FOUNDING_PIONEERS = 4;
 
     private static volatile int configuredCap = DEFAULT_CONFIG_CAP;
     private static final Map<BuildingBlueprint.LevelBlueprint, Integer> BED_COUNTS =

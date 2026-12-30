@@ -91,10 +91,16 @@ public final class ColonistSkin {
                 skin.put("shoes", "MinerBoots." + leather);
             }
             case COURIER, MERCHANT -> {
+                // Merchant parts use Colored_Cotton, which has neither BrownDark nor Orange_Tan.
+                String merchant = switch (leather) {
+                    case "BrownDark" -> "Brown";
+                    case "Orange_Tan" -> "Orange";
+                    default -> leather;
+                };
                 skin.put("headAccessory", "Merchant_Beret." + pick(seed, 23, new String[]{"Brown", "Red", "Blue", "Green"}));
                 skin.put("overtop", "Merchant_Tunic." + tunic);
-                skin.put("pants", "Merchant_Pants." + leather);
-                skin.put("shoes", "Merchant_Boots." + leather);
+                skin.put("pants", "Merchant_Pants." + merchant);
+                skin.put("shoes", "Merchant_Boots." + merchant);
             }
             default -> {
                 String[] tops = {"Tunic_Villager", "Tunic_Long", "LeatherVest"};

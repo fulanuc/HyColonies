@@ -157,6 +157,34 @@ class PopulationCapAndWorkerSlotsTest {
 
     @Tag("fast")
     @Test
+    void newPlayerColonyStartsWithFourPioneersAndThenNeedsFreeBeds() {
+        ColonyWorldRegistry r = new ColonyWorldRegistry(18L);
+        ColonySite s = r.registerPlayerColony("new", "Nova", 0, 64, 0, ColonySpecialization.FARMING);
+        assertEquals(4, s.getEconomy().getTotalPopulation());
+        assertEquals(4, s.getColonists().size());
+        assertEquals(0, PopulationCap.beds(s));
+        com.hycolonies.core.building.NativeVillageDevelopment.seedPlayerColonyFoundation(s, 0L);
+        assertTrue(s.getColonists().stream().anyMatch(c -> c.getRole() == com.hycolonies.core.WorkerRole.BUILDER));
+        assertEquals(4, PopulationCap.population(s));
+
+        WorldTimeCoordinator c = coordinator(r);
+        s.findTownHall().orElseThrow().setLevel(1);
+        s.findTownHall().orElseThrow().setState(ColonyBuilding.State.ACTIVE);
+        add(s, "house", BuildingType.HOUSE, 4);
+        grow(c, s, 10);
+        assertEquals(4, s.getEconomy().getTotalPopulation(), "the four pioneers keep their places; no arrival without a free bed");
+
+        add(s, "house2", BuildingType.HOUSE, 1);
+        grow(c, s, 10);
+        assertEquals(5, s.getEconomy().getTotalPopulation(), "one additional bed admits one colonist");
+
+        PopulationCap.configure(2);
+        ColonySite small = r.registerPlayerColony("small", "Small", 300, 64, 0, ColonySpecialization.FARMING);
+        assertEquals(2, small.getEconomy().getTotalPopulation());
+    }
+
+    @Tag("fast")
+    @Test
     void revitalizationMilestonesRespectTheCap() {
         ColonyWorldRegistry r = new ColonyWorldRegistry(3L);
         ColonySite ruin = r.registerAbandonedRuin("ruin", "Ruin", 0, 64, 0, 1.0, ColonySpecialization.FARMING);
@@ -206,6 +234,7 @@ class PopulationCapAndWorkerSlotsTest {
     void warehouseAssociatesTwoCouriersPerLevelWithoutCreatingJobs() {
         ColonyWorldRegistry r = new ColonyWorldRegistry(5L);
         ColonySite s = r.registerPlayerColony("p", "P", 0, 64, 0, ColonySpecialization.FARMING);
+        population(s, 7);
         ColonyBuilding wh = add(s, "wh", BuildingType.WAREHOUSE, 1);
         for (int i = 0; i < 5; i++) {
             ColonyBuilding hut = add(s, "c" + i, BuildingType.COURIER_HUT, 1);

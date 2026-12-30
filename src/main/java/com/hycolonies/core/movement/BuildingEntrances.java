@@ -39,6 +39,19 @@ public final class BuildingEntrances {
         return new int[]{building.getAnchorX() + outside[0], building.getAnchorY() + 1, building.getAnchorZ() + outside[1]};
     }
 
+    /** World position {x, standY, z} one cell inside the door, or null when no door is known. */
+    public static int[] entranceInside(ColonyBuilding building) {
+        if (building == null) return null;
+        BlueprintRegistry reg = BlueprintRegistry.getInstance();
+        BuildingBlueprint bp = reg.getBlueprint(building.getType(), building.getVariantId())
+                .orElse(reg.getDefault(building.getType()));
+        int level = Math.max(1, building.getLevel() > 0 ? building.getLevel() : building.getTargetLevel());
+        int[] local = bp == null ? null : localDoor(bp, level);
+        if (local == null) return null;
+        int[] inside = transform(local[0], local[1], -local[2], -local[3], building.getRotationSteps(), building.isMirrored());
+        return new int[]{building.getAnchorX() + inside[0], building.getAnchorY() + 1, building.getAnchorZ() + inside[1]};
+    }
+
     /**
      * Returns {dx, dz, outDx, outDz} of the door cell in untransformed local coordinates, or null.
      */

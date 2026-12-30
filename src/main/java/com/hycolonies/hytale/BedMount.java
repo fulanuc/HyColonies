@@ -37,11 +37,6 @@ public final class BedMount {
         return mount(world, store, entity, x, y, z, false);
     }
 
-    /** Seats a tavern visitor on a native chair, stool or bench. */
-    public static boolean mountSeat(World world, Store<EntityStore> store, Ref<EntityStore> entity, int x, int y, int z) {
-        return mount(world, store, entity, x, y, z, true);
-    }
-
     private static boolean mount(World world, Store<EntityStore> store, Ref<EntityStore> entity, int x, int y, int z, boolean seat) {
         if (world == null || store == null || entity == null || !entity.isValid()) {
             return false;
