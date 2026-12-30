@@ -27,7 +27,8 @@ public final class FurnitureFootprint {
         }
         return switch (m) {
             case BED_CRUDE, BED, TABLE, CHAIR, STOOL, SHELF, BOOKCASE, BARREL, WARDROBE,
-                 BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH, MAP, RUG, CANDLE, PLANTER -> true;
+                 BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH, MAP, RUG, CANDLE, PLANTER,
+                 COUNTER, TAVERN_BENCH, MUG -> true;
             default -> false;
         };
     }
@@ -61,7 +62,7 @@ public final class FurnitureFootprint {
             // Bed_Village: X 0.35..1.70, Z 0.15..2.35 -> 2 columns by 3 rows toward +Z.
             case BED -> new int[][]{{0, 0}, {0, 1}, {0, 2}, {1, 0}, {1, 1}, {1, 2}};
             case TABLE -> new int[][]{{0, 0}, {1, 0}, {0, 1}, {1, 1}};
-            case WARDROBE, BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH -> new int[][]{{0, 0}, {-1, 0}};
+            case WARDROBE, COUNTER, TAVERN_BENCH, BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH -> new int[][]{{0, 0}, {-1, 0}};
             default -> new int[][]{{0, 0}};
         };
     }

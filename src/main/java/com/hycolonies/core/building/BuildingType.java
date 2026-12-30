@@ -15,7 +15,8 @@ public enum BuildingType {
     FARM("Fazenda", WorkerRole.FARMER, false, false),
     LUMBER_CAMP("Madeireira", WorkerRole.LOGGER, false, false),
     WAREHOUSE("Armazém", null, false, false),
-    COURIER_HUT("Cabana do Entregador", WorkerRole.COURIER, false, false);
+    COURIER_HUT("Cabana do Entregador", WorkerRole.COURIER, false, false),
+    TAVERN("Taverna", null, true, false);
 
     public static final int MIN_LEVEL = 1;
     public static final int MAX_LEVEL = 4;
@@ -48,6 +49,13 @@ public enum BuildingType {
         return residential;
     }
 
+    /**
+     * Taverns house colonists and host recruitable visitors.
+     */
+    public boolean isTavern() {
+        return "TAVERN".equals(name());
+    }
+
     public boolean isUniquePerColony() {
         return uniquePerColony;
     }
@@ -74,6 +82,7 @@ public enum BuildingType {
             case "LUMBER", "MADEIREIRA", "SAWMILL" -> Optional.of(LUMBER_CAMP);
             case "WAREHOUSE", "ARMAZEM", "DEPOSITO", "STORAGE" -> Optional.of(WAREHOUSE);
             case "COURIER", "COURIERS_HUT", "ENTREGADOR", "DELIVERYMAN", "DELIVERY_HUT" -> Optional.of(COURIER_HUT);
+            case "TAVERNA", "ESTALAGEM", "INN" -> Optional.of(TAVERN);
             default -> Optional.empty();
         };
     }

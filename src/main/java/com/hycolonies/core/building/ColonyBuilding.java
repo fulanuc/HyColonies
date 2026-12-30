@@ -135,11 +135,14 @@ public class ColonyBuilding {
     }
 
     public int getHousingCapacity() {
+        if (type != null && type.isTavern()) {
+            return com.hycolonies.core.housing.PopulationCap.bedsOf(this);
+        }
         return type != null && type.isResidential() ? Math.max(0, level) : 0;
     }
 
     public int getWorkerCapacity() {
-        return type != null && type.isWorkBuilding() ? Math.max(0, level) : 0;
+        return JobDefinition.forBuilding(type).map(j -> j.slotsForLevel(level)).orElse(0);
     }
 
     public int getRemainingHousingSlots() {
@@ -230,6 +233,19 @@ public class ColonyBuilding {
             return false;
         }
         return workerColonistIds.add(colonistId);
+    }
+
+    /** Assigns a miner or a quarry worker to the same exclusive position. */
+    public boolean addMineWorker(String colonistId, JobDefinition.MineSpecialty specialty) {
+        ensureInitialized();
+        if (colonistId == null || !mineAcceptsNewWorker(specialty)) {
+            return false;
+        }
+        return workerColonistIds.add(colonistId);
+    }
+
+    private boolean mineAcceptsNewWorker(JobDefinition.MineSpecialty specialty) {
+        return JobDefinition.mineAccepts(level, workerColonistIds, specialty);
     }
 
     public boolean removeWorker(String colonistId) {

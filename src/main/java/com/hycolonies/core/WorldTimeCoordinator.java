@@ -74,6 +74,7 @@ public class WorldTimeCoordinator {
             }
             growthGovernor.enforceBuildingCap(registry, site);
             NativeVillageDevelopment.tickDaily(registry, site, growthGovernor);
+            com.hycolonies.core.tavern.TavernVisitors.tickDay(site, nextDay);
             if (site.getStage().isActiveSettlement()) {
                 Long tended = com.hycolonies.core.farming.FarmerEngine.PHYSICALLY_TENDED_DAY.get(site.getId());
                 if (tended == null || tended < nextDay) {
@@ -175,14 +176,11 @@ public class WorldTimeCoordinator {
         if (allowPopulationGrowth
                 && site.getStage() == ColonyStage.THRIVING_COLONY
                 && eco.getStock(Commodity.FOOD) > 90.0
-                && eco.getTotalPopulation() < 36
                 && registry.getCurrentDay() % 5 == 0) {
-            if (site.getOriginType() == SiteOriginType.NATIVE_VILLAGE && eco.getNativeResidents() < 16) {
-                eco.setNativeResidents(eco.getNativeResidents() + 1);
-            } else {
-                eco.setColonists(eco.getColonists() + 1);
+            boolean nativeResident = site.getOriginType() == SiteOriginType.NATIVE_VILLAGE && eco.getNativeResidents() < 16;
+            if (com.hycolonies.core.housing.PopulationCap.admit(site, 1, nativeResident) > 0) {
+                eco.rebalanceWorkers(spec);
             }
-            eco.rebalanceWorkers(spec);
         }
 
         eco.recomputeDerivedMetrics();

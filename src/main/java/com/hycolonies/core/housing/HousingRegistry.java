@@ -31,6 +31,9 @@ public final class HousingRegistry {
         if (house == null || house.getType() == null || !house.getType().isResidential() || house.getLevel() <= 0) {
             return 0;
         }
+        if (house.getType().isTavern()) {
+            return PopulationCap.bedsOf(house);
+        }
         return Math.max(0, Math.min(4, house.getLevel()));
     }
 

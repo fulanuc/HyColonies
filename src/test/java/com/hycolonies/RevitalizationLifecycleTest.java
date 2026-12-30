@@ -47,7 +47,8 @@ class RevitalizationLifecycleTest {
 
         coordinator.advanceDays(2);
         assertEquals(ColonyStage.THRIVING_COLONY, ruin.getStage());
-        assertTrue(ruin.getEconomy().getTotalPopulation() >= 12);
+        // Only the founding pioneers arrive while the revived ruin has no free beds.
+        assertEquals(4, ruin.getEconomy().getTotalPopulation());
         assertEquals(ColonyStage.DORMANT_RUIN, dormant.getStage(), "Dormant ruin must remain dormant");
     }
 

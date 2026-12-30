@@ -3,11 +3,34 @@
 Todas as mudanças relevantes do HyColonies são registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+A partir de 30/12/2026 vale a nova regra de versionamento: uma funcionalidade nova abre uma versão **MINOR**, e correções ou polimentos aumentam o **PATCH**. Cada minor, de 0.2 a 0.9, fecha uma fase do [roadmap](docs/ROADMAP.md); os builds intermediários da fase são 0.x.y. A próxima funcionalidade depois da 0.1.17-alpha abre a **0.2.0**. A 1.0 só sai quando todas as 107 funcionalidades do mapa estiverem atendidas e todas as funcionalidades autorais do Rômulo estiverem especificadas e implementadas.
+
+A série 0.1.x mantém a numeração histórica. A **0.1.16-alpha** encerrou o trabalho prévio de população (limite por camas e um trabalhador por prédio), e a **0.1.17-alpha** encerrou o trabalho prévio da taverna (tavernas, visitantes e recrutamento), antes do início da 0.2.0.
+
 A pasta do projeto não é um repositório git. Este histórico foi reconstruído a partir dos commits do GitHub `fulanuc/HyColonies` (branch `main`), das datas de modificação dos arquivos e dos registros de build. As datas são as dos commits no GitHub, convertidas para o horário de Brasília.
 
 ## [Não publicado]
 
 Nada por enquanto.
+
+## [0.1.17-alpha] - 2026-12-30
+
+### Adicionado
+- Taverna com as duas plantas do Arteiro, Taverna Estalagem e Taverna Salão (Nv1–4), e ícone próprio.
+- As 4 camas de cada taverna servem de moradia e contam para o limite de população.
+- Visitantes humanos nas tavernas concluídas: 1 a 4 conforme o nível, sentados no salão. Chegam a cada 1 ou 2 dias e vão embora depois de 4 dias se não forem recrutados. Não contam como população e ficam salvos com a colônia.
+- Recrutamento pelo inspetor da taverna por 2, 4, 6 ou 8 pães ou comidas cozidas, conforme o nível do visitante, pagos com o Armazém e o inventário do jogador. Exige cama livre e população abaixo do limite.
+- Desbloqueio de novos prédios pelo nível da Prefeitura: Nv1 casa, construtor, fazenda, armazém e madeireira; Nv2 mina, entregador e taverna; Nv3 artesanato e guarda; Nv4 os demais. Prédios existentes e em construção são mantidos. O menu de construção e a visão aérea desativam os bloqueados e mostram "Requer Prefeitura Nv X".
+- Materiais COUNTER (Furniture_Village_Counter), TAVERN_BENCH (Furniture_Tavern_Bench) e MUG (Deco_Mug), verificados nos assets vanilla 0.8.3.
+
+## [0.1.16-alpha] - 2026-12-30
+
+### Alterado
+- Teto de população centralizado em PopulationCap: o menor valor entre as camas das casas concluídas (mais as camas da taverna, quando existir), o limite da Prefeitura (Nv1 10, Nv2 20, Nv3 35, Nv4 50) e maxPopulationPerColony (padrão 250). O limite fixo de 36 saiu do crescimento, do índice de desenvolvimento e do controle das vilas NPC.
+- Novos colonos só chegam com cama livre e população abaixo do teto, no crescimento diário, nas vilas nativas, na recuperação offline e nas etapas de revitalização. Os fundadores iniciais continuam chegando para construir as primeiras casas.
+- A visão geral, a lista de colonos, o mapa, o menu e os comandos mostram a população como atual/teto.
+- Cada prédio de trabalho concluído tem 1 trabalhador em qualquer nível. A mina terá uma vaga única, para mineiro ou trabalhador de pedreira. A área da Fazenda continua crescendo com o nível. Cada Armazém se associa a até 2 × nível entregadores, sem criar vagas de emprego.
+- Saves antigos: ninguém é expulso. Uma colônia acima do teto só deixa de receber novos colonos, e trabalhadores excedentes continuam no posto até saírem ou serem realocados.
 
 ## [0.1.15-alpha] - 2026-12-29
 

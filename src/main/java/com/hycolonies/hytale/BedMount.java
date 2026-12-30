@@ -34,6 +34,15 @@ public final class BedMount {
     }
 
     public static boolean mount(World world, Store<EntityStore> store, Ref<EntityStore> entity, int x, int y, int z) {
+        return mount(world, store, entity, x, y, z, false);
+    }
+
+    /** Seats a tavern visitor on a native chair, stool or bench. */
+    public static boolean mountSeat(World world, Store<EntityStore> store, Ref<EntityStore> entity, int x, int y, int z) {
+        return mount(world, store, entity, x, y, z, true);
+    }
+
+    private static boolean mount(World world, Store<EntityStore> store, Ref<EntityStore> entity, int x, int y, int z, boolean seat) {
         if (world == null || store == null || entity == null || !entity.isValid()) {
             return false;
         }
@@ -53,9 +62,10 @@ public final class BedMount {
                 return false;
             }
             BlockType blockType = BlockType.getAssetMap().getAsset(section.get(x, y, z));
-            if (blockType == null || blockType.getBeds() == null) {
+            if (blockType == null || (seat ? blockType.getSeats() == null : blockType.getBeds() == null)) {
                 return false;
             }
+            MovementControllerType controller = seat ? MovementControllerType.Seat : MovementControllerType.Bed;
             int rotationIndex = section.getRotationIndex(x, y, z);
             int blockIndex = ChunkUtil.indexBlock(x, y, z);
             Ref<ChunkStore> blockRef = components.getBlockReference(blockIndex);
@@ -68,10 +78,10 @@ public final class BedMount {
                 }
             }
             Vector3i target = new Vector3i(x, y, z);
-            BlockMountPoint[] points = blockType.getBeds().getRotated(rotationIndex);
+            BlockMountPoint[] points = (seat ? blockType.getSeats() : blockType.getBeds()).getRotated(rotationIndex);
             BlockMountComponent mount = chunk.getComponent(blockRef, BlockMountComponent.getComponentType());
             if (mount == null) {
-                mount = new BlockMountComponent(MovementControllerType.Bed, target, blockType, rotationIndex);
+                mount = new BlockMountComponent(controller, target, blockType, rotationIndex);
                 chunk.addComponent(blockRef, BlockMountComponent.getComponentType(), mount);
             }
             if (points == null || points.length == 0) {
@@ -88,7 +98,7 @@ public final class BedMount {
                 transform.setRotation(rotation);
             }
             store.addComponent(entity, MountedComponent.getComponentType(),
-                    MountedComponent.forBlock(blockRef, new Vector3f(), MovementControllerType.Bed));
+                    MountedComponent.forBlock(blockRef, new Vector3f(), controller));
             mount.putSeatedEntity(picked, entity);
             return true;
         } catch (RuntimeException e) {

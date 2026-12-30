@@ -151,6 +151,15 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
                 plugin.saveRegistryQuietly();
                 refresh();
             }
+            case "recruit" -> {
+                if (data.colonistId != null && building.getType().isTavern()) {
+                    var res = com.hycolonies.hytale.TavernRecruitment.recruit(
+                            plugin, playerRef, world, ref, store, site, buildingId, data.colonistId);
+                    feedback = res.message();
+                    playerRef.sendMessage(Message.raw("[HyColonies] " + res.message()));
+                }
+                refresh();
+            }
             case "hire" -> {
                 if (data.colonistId != null) {
                     BuildingManager.ActionResult res = BuildingManager.hireWorker(site, buildingId, data.colonistId);
@@ -293,8 +302,28 @@ public class BuildingInspectorPage extends InteractiveCustomUIPage<BuildingInspe
                 }
             }
         } else if (b.getType().isResidential()) {
+            if (b.getType().isTavern()) {
+                long day = plugin.getCoordinator().getRegistry().getCurrentDay();
+                for (var v : com.hycolonies.core.tavern.TavernVisitors.visitorsOf(site, b.getId())) {
+                    commands.append("#RosterRows", ROW_TEMPLATE_PATH);
+                    String sel = "#RosterRows[" + (rowIndex++) + "]";
+                    String blocked = com.hycolonies.core.tavern.TavernVisitors.blockedReason(site, v.getId(), day);
+                    commands.set(sel + " #RowTitle.Text", "Visitante: " + v.getName());
+                    commands.set(sel + " #RowDetails.Text", ColonistRecord.roleDisplayName(v.getRole())
+                            + " | Nv " + v.getLevel() + " | Custo: " + v.cost() + " pães/comidas cozidas | Sai em "
+                            + Math.max(0, v.getLeaveDay() - day) + " dia(s)"
+                            + (blocked != null ? " | " + blocked : ""));
+                    commands.set(sel + " #BtnInspect.Text", "Recrutar");
+                    events.addEventBinding(CustomUIEventBindingType.Activating, sel + " #BtnInspect",
+                            EventData.of("Action", "recruit").append("ColonistId", v.getId()));
+                }
+            }
             var residents = com.hycolonies.core.housing.HousingRegistry.residentsOf(site, b);
-            commands.set("#RosterHeader.Text", "Moradores (" + residents.size() + "/" + com.hycolonies.core.housing.HousingRegistry.capacity(b) + ")");
+            commands.set("#RosterHeader.Text", "Moradores (" + residents.size() + "/" + com.hycolonies.core.housing.HousingRegistry.capacity(b) + ")"
+                    + (b.getType().isTavern()
+                    ? " | Visitantes (" + com.hycolonies.core.tavern.TavernVisitors.visitorsOf(site, b.getId()).size()
+                    + "/" + com.hycolonies.core.tavern.TavernVisitors.visitorLimit(b) + ")"
+                    : ""));
             for (String cid : residents) {
                 ColonistRecord col = site.findColonist(cid).orElse(null);
                 if (col == null) continue;

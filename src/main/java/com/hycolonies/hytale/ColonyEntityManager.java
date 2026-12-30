@@ -65,8 +65,15 @@ public class ColonyEntityManager {
         if (world == null || site == null || action == null) {
             return false;
         }
+        boolean visitorChanged = false;
+        try {
+            visitorChanged = syncVisitors(world, site, action);
+        } catch (RuntimeException e) {
+            java.util.logging.Logger.getLogger(ColonyEntityManager.class.getName())
+                    .log(java.util.logging.Level.WARNING, "[HyColonies] Falha ao atualizar visitantes da taverna", e);
+        }
         if (action == NpcProximityHysteresis.Action.IDLE) {
-            return false;
+            return visitorChanged;
         }
 
         boolean stageAllowsNpcs = site.getStage().isActiveSettlement()
@@ -74,11 +81,11 @@ public class ColonyEntityManager {
                 || site.getStage() == ColonyStage.REBUILDING_HALL;
 
         if (action == NpcProximityHysteresis.Action.DESPAWN || !stageAllowsNpcs) {
-            return enqueueTrackedSettlers(site);
+            return enqueueTrackedSettlers(site) | visitorChanged;
         }
 
         // SPAWN or RETAIN: reconcile persisted UUIDs, bind colonists, refresh nameplates, then top up if needed.
-        return reconcileAndPopulate(world, site, maxVisibleNpcs);
+        return reconcileAndPopulate(world, site, maxVisibleNpcs) | visitorChanged;
     }
 
     public void spawnCaravanArrival(World world, ColonySite dest, CaravanRecord caravan, List<PlayerRef> nearbyPlayers) {
@@ -279,6 +286,125 @@ public class ColonyEntityManager {
         }
         return changed;
     }
+
+    private boolean syncVisitors(World world, ColonySite site, NpcProximityHysteresis.Action action) {
+        var tavern = site.getTavernState(false);
+        if (tavern == null) {
+            return false;
+        }
+        synchronized (site) {
+            EntityStore es = world.getEntityStore();
+            Store<EntityStore> store = es.getStore();
+            boolean changed = false;
+            Iterator<String> retired = tavern.retiredNpcUuids().iterator();
+            while (retired.hasNext()) {
+                String uuid = retired.next();
+                if (resolveLiveRef(es, uuid) != null) {
+                    removalQueue.enqueue(uuid);
+                    retired.remove();
+                    changed = true;
+                }
+            }
+            boolean active = site.getStage().isActiveSettlement()
+                    || site.getStage() == ColonyStage.PIONEERS_ARRIVED
+                    || site.getStage() == ColonyStage.REBUILDING_HALL;
+            for (var v : com.hycolonies.core.tavern.TavernVisitors.visitors(site)) {
+                String uuid = v.getNpcUuid();
+                Ref<EntityStore> ref = uuid == null ? null : resolveLiveRef(es, uuid);
+                var seat = com.hycolonies.core.tavern.TavernVisitors.seatOf(site, v);
+                if (!active || action == NpcProximityHysteresis.Action.DESPAWN || seat == null) {
+                    if (uuid != null) {
+                        if (ref != null) {
+                            removalQueue.enqueue(uuid);
+                        } else if (!tavern.retiredNpcUuids().contains(uuid)) {
+                            tavern.retiredNpcUuids().add(uuid);
+                        }
+                        v.setNpcUuid(null);
+                        changed = true;
+                    }
+                    continue;
+                }
+                if (action == NpcProximityHysteresis.Action.IDLE) {
+                    continue;
+                }
+                if (ref == null) {
+                    var chunk = world.getChunkStore().getChunkSectionReferenceAtBlock(seat.x(), seat.y(), seat.z());
+                    if (chunk == null || !chunk.isValid()) {
+                        continue;
+                    }
+                    // If an old entity still exists in an unloaded part of the world, remove it when it reappears.
+                    if (uuid != null && !tavern.retiredNpcUuids().contains(uuid)) {
+                        tavern.retiredNpcUuids().add(uuid);
+                    }
+                    SpawnedNpc spawned = spawnSingleNpc(store, NativeColonistWalker.COLONIST_ROLE,
+                            seat.x() + 0.5, seat.y(), seat.z() + 0.5);
+                    if (spawned == null) {
+                        if (uuid != null) {
+                            v.setNpcUuid(null);
+                            changed = true;
+                        }
+                        continue;
+                    }
+                    ref = spawned.ref();
+                    uuid = spawned.uuid();
+                    v.setNpcUuid(uuid);
+                    changed = true;
+                    visitorAnimations.remove(uuid);
+                }
+                ColonistRecord look = new ColonistRecord(v.getId(), v.getName(), v.getRole(), 1, 1, v.getArrivedDay(), false);
+                ColonistAppearance.apply(store, ref, look);
+                String label = v.getName() + " • Visitante • Nv " + v.getLevel();
+                var plate = store.getComponent(ref, com.hypixel.hytale.server.core.entity.nameplate.Nameplate.getComponentType());
+                if (plate == null) {
+                    store.putComponent(ref, com.hypixel.hytale.server.core.entity.nameplate.Nameplate.getComponentType(),
+                            new com.hypixel.hytale.server.core.entity.nameplate.Nameplate(label));
+                } else if (!label.equals(plate.getText())) {
+                    plate.setText(label);
+                }
+                try {
+                    var npc = store.getComponent(ref, com.hypixel.hytale.server.npc.components.NPCComponent.getComponentType());
+                    if (npc != null) {
+                        npc.setLeashPoint(new Vector3d(seat.x() + 0.5, seat.y(), seat.z() + 0.5));
+                    }
+                    var states = store.getComponent(ref, com.hypixel.hytale.server.npc.role.support.StateSupport.getComponentType());
+                    if (states != null && !"Sit".equals(states.getStateName())) {
+                        states.setState(ref, "Sit", null, store);
+                    }
+                } catch (RuntimeException ignored) {
+                    // The mount or the sitting animation below still applies.
+                }
+                boolean mounted = BedMount.mountSeat(world, store, ref, seat.x(), seat.y(), seat.z());
+                if (!mounted) {
+                    var tc = store.getComponent(ref, com.hypixel.hytale.server.core.modules.entity.component.TransformComponent.getComponentType());
+                    if (tc != null) {
+                        Vector3d pos = tc.getPosition();
+                        double dx = pos.x - (seat.x() + 0.5), dy = pos.y - seat.y(), dz = pos.z - (seat.z() + 0.5);
+                        if (dx * dx + dy * dy + dz * dz > 0.25) {
+                            tc.setPosition(new Vector3d(seat.x() + 0.5, seat.y() + 0.4, seat.z() + 0.5));
+                        }
+                    }
+                    if (visitorAnimations.add(uuid)) {
+                        try {
+                            var msc = store.getComponent(ref, com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent.getComponentType());
+                            if (msc != null && msc.getMovementStates() != null) {
+                                var ms = new com.hypixel.hytale.protocol.MovementStates(msc.getMovementStates());
+                                ms.sitting = true;
+                                ms.idle = true;
+                                msc.setMovementStates(ms);
+                            }
+                            com.hypixel.hytale.server.core.entity.AnimationUtils.playAnimation(
+                                    ref, com.hypixel.hytale.protocol.AnimationSlot.Status, "Sit", store);
+                        } catch (RuntimeException ignored) {
+                            // Sitting is visual only.
+                        }
+                    }
+                }
+            }
+            return changed;
+        }
+    }
+
+    private final java.util.Set<String> visitorAnimations = new java.util.HashSet<>();
 
     private Optional<ColonistRecord> findFirstUnlinkedColonist(ColonySite site) {
         for (ColonistRecord colonist : site.getColonists()) {

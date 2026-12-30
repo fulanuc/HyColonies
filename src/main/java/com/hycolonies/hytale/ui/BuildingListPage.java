@@ -131,7 +131,8 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
                             rotationSteps, mirrored, valid, site.getBuildings()
                     );
                 }
-                lastStatus = valid ? "Preview Nv4 válido" : "Sobrepoe área reservada!";
+                String lockedPreview = com.hycolonies.core.building.BuildingUnlocks.lockReason(site, bp.getBuildingType());
+                lastStatus = lockedPreview != null ? lockedPreview : (valid ? "Preview Nv4 válido" : "Sobrepoe área reservada!");
                 refresh();
             }
             case "clear_preview" -> {
@@ -143,6 +144,12 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
             }
             case "place_here" -> {
                 BuildingBlueprint chosen = selectedBlueprint();
+                String locked = com.hycolonies.core.building.BuildingUnlocks.lockReason(site, chosen.getBuildingType());
+                if (locked != null) {
+                    lastStatus = locked;
+                    refresh();
+                    return;
+                }
                 plugin.getBirdEyePlacement().beginBuilding(
                         playerRef, ref, store, world, colonyId,
                         chosen.getBuildingType(), chosen.getVariantId(), rotationSteps, mirrored);
@@ -226,11 +233,15 @@ public class BuildingListPage extends InteractiveCustomUIPage<BuildingListPage.B
                 site.getBuildings().size(),
                 site.getBuildOrderQueue().getActiveOrders().size()
         ));
-        commands.set("#BtnCycleType.Text", "Tipo: " + selectedType().getDisplayName());
+        String locked = com.hycolonies.core.building.BuildingUnlocks.lockReason(site, selectedType());
+        commands.set("#BtnCycleType.Text", "Tipo: " + selectedType().getDisplayName()
+                + (locked == null ? "" : " — " + locked));
+        commands.set("#BtnPlaceHere.Disabled", locked != null);
+        commands.set("#BtnPlaceHere.Text", locked == null ? "Posicionar Aqui" : locked);
         commands.set("#BtnCycleVariant.Text", "Planta: " + bp.getDisplayName());
         commands.set("#BtnRotate.Text", "Girar " + (rotationSteps * 90));
         commands.set("#BtnMirror.Text", "Espelho: " + (mirrored ? "S" : "N"));
-        commands.set("#PlaceStatus.Text", lastStatus);
+        commands.set("#PlaceStatus.Text", locked == null ? lastStatus : locked);
 
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnBack", EventData.of("Action", "back"));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnTick1", EventData.of("Action", "tick1"));

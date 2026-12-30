@@ -166,12 +166,16 @@ class Phase1LogisticsAndRequestsTest {
         wh.setLevel(1);
         wh.setState(ColonyBuilding.State.ACTIVE);
 
+        // Courier huts unlock at Town Hall 2; remove the prerequisite fixture afterwards to keep this logistics scenario.
+        site.addBuilding(new ColonyBuilding("unlock-th", BuildingType.TOWN_HALL, "classic", 2, 2,
+                -200, 64, -200, 0, false, 9, 9, 10, ColonyBuilding.State.ACTIVE));
         ColonyBuilding hut = BuildingManager.placeBuilding(site, BuildingType.COURIER_HUT, "post", 20, 64, 0, 0, false, 0L).building();
+        site.removeBuilding("unlock-th");
         hut.setLevel(1);
         hut.setState(ColonyBuilding.State.ACTIVE);
         assertEquals(1, CourierEngine.totalCourierCapacity(site));
         hut.setLevel(3);
-        assertEquals(3, CourierEngine.totalCourierCapacity(site));
+        assertEquals(1, CourierEngine.totalCourierCapacity(site));
 
         ColonistRecord courier = site.getColonists().get(0);
         ColonistRecord requester = site.getColonists().get(1);
@@ -235,7 +239,11 @@ class Phase1LogisticsAndRequestsTest {
         ColonyBuilding wh = BuildingManager.placeBuilding(site, BuildingType.WAREHOUSE, "depot", 0, 64, 0, 0, false, 0L).building();
         wh.setLevel(2);
         wh.setState(ColonyBuilding.State.ACTIVE);
+        // Courier huts unlock at Town Hall 2; remove the prerequisite fixture afterwards to keep this logistics scenario.
+        site.addBuilding(new ColonyBuilding("unlock-th", BuildingType.TOWN_HALL, "classic", 2, 2,
+                -200, 64, -200, 0, false, 9, 9, 10, ColonyBuilding.State.ACTIVE));
         ColonyBuilding hut = BuildingManager.placeBuilding(site, BuildingType.COURIER_HUT, "stables", 15, 64, 0, 0, false, 0L).building();
+        site.removeBuilding("unlock-th");
         hut.setLevel(1);
         hut.setState(ColonyBuilding.State.ACTIVE);
         ColonyBuilding farm = BuildingManager.placeBuilding(site, BuildingType.FARM, "homestead", 35, 64, 0, 0, false, 0L).building();
@@ -281,7 +289,9 @@ class Phase1LogisticsAndRequestsTest {
         ColonyBuilding wh = BuildingManager.placeBuilding(site, BuildingType.WAREHOUSE, "depot", 25, 64, 0, 0, false, 0L).building();
         wh.setLevel(2);
         wh.setState(ColonyBuilding.State.ACTIVE);
+        th.setLevel(2);
         ColonyBuilding hut = BuildingManager.placeBuilding(site, BuildingType.COURIER_HUT, "post", 45, 64, 0, 0, false, 0L).building();
+        th.setLevel(1);
         hut.setLevel(2);
         hut.setState(ColonyBuilding.State.ACTIVE);
 

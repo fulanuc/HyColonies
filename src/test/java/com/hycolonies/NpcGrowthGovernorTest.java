@@ -69,6 +69,19 @@ class NpcGrowthGovernorTest {
     void fiveCasualPlayerColoniesKeepMostNpcCitiesFromPullingAheadOver200Days() {
         for (long seed : SEEDS) {
             ColonyWorldRegistry registry = world(seed, 5, 20, 8);
+            // Casual players found their colony with a Town Hall and build homes for their residents.
+            for (ColonySite s : registry.getSites()) {
+                if (PlayerProgressBenchmark.isPlayerColony(s)) {
+                    s.addBuilding(new com.hycolonies.core.building.ColonyBuilding(s.getId() + "-th",
+                            com.hycolonies.core.building.BuildingType.TOWN_HALL, "classic", 1, 1,
+                            s.getX(), 64, s.getZ(), 0, false, 13, 13, 10,
+                            com.hycolonies.core.building.ColonyBuilding.State.ACTIVE));
+                    s.addBuilding(new com.hycolonies.core.building.ColonyBuilding(s.getId() + "-house",
+                            com.hycolonies.core.building.BuildingType.HOUSE, "cottage", 1, 1,
+                            s.getX() + 20, 64, s.getZ(), 0, false, 9, 9, 9,
+                            com.hycolonies.core.building.ColonyBuilding.State.ACTIVE));
+                }
+            }
             WorldTimeCoordinator coordinator = coordinator(registry);
             coordinator.advanceDays(100);
 

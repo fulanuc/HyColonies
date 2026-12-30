@@ -115,7 +115,14 @@ public final class FarmerEngine {
                 byRole.add(c);
             }
         }
-        return !assigned.isEmpty() ? assigned : byRole;
+        if (!assigned.isEmpty()) {
+            return assigned;
+        }
+        int capacity = 0;
+        for (ColonyBuilding farm : workingFarms(site)) {
+            capacity += farm.getWorkerCapacity();
+        }
+        return new ArrayList<>(byRole.subList(0, Math.min(capacity, byRole.size())));
     }
 
     /** Soil positions (world) of all FARMLAND cells of the farm's current level blueprint. */

@@ -89,7 +89,11 @@ public enum BlueprintMaterial {
     RUNIC_TEAL_BRICK, RUNIC_TEAL_HALF, STAIRS_RUNIC_TEAL,
     LANTERN_CEILING, IRON_BARS,
     FLOWER_RED, FLOWER_BLUE, FLOWER_YELLOW,
-    GRAVEL, GRAVEL_MOSSY;
+    GRAVEL, GRAVEL_MOSSY,
+    // Tavern furniture (0.1.17)
+    COUNTER, TAVERN_BENCH,
+    /** Small mug; can stand on top of a table or counter. */
+    MUG;
 
     public BuildStage defaultBuildStage(int dy) {
         if (this == AIR) {

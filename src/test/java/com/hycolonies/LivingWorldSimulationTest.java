@@ -78,8 +78,13 @@ class LivingWorldSimulationTest {
         assertTrue(delivered >= 6, "Expected delivered caravans");
         assertTrue(totalProfit > 0.0, "Expected positive trade profit");
         assertFalse(registry.getRecentThreats().isEmpty(), "Expected dynamic regional threats");
-        assertTrue(oakvale.getEconomy().getTotalPopulation() >= 14);
+        assertTrue(oakvale.getEconomy().getTotalPopulation() > 0 && oakvale.getEconomy().getTotalPopulation() <= 14);
         assertTrue(ironcrag.getEconomy().getTreasuryHyCoins() > 0.0);
+        // No housing was built in this world, so no colony receives newcomers.
+        for (ColonySite s : new ColonySite[]{emberforge, goldport}) {
+            assertTrue(s.getEconomy().getTotalPopulation() <= 14);
+            assertEquals(0, com.hycolonies.core.housing.PopulationCap.availableArrivals(s));
+        }
         assertTrue(emberforge.getEconomy().getProsperityIndex() > 20.0);
         assertTrue(goldport.getEconomy().getProsperityIndex() > 20.0);
         assertTrue(registry.getDiplomacy().getRelationTier("oakvale", "goldport") == RelationTier.FRIENDLY

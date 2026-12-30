@@ -23,6 +23,12 @@ Compilado diretamente contra `com.hypixel.hytale:Server:0.8.3` (`https://maven.h
 - **Painel de UI Nativo (`HyColoniesOverviewPage` + `Common/UI/Custom/Pages/HyColoniesOverview.ui`):** `InteractiveCustomUIPage` aberto via `PageManager` com resumo global, lista de colônias e botões **+1 Dia**, **+5 Dias**, **Fundar Aqui**, **Atualizar** e **Ir** (teleporte direto).
 - **Descoberta e Proximidade Automática (`WorldProximityCoordinator`):** monitora a posição dos jogadores online para descobrir novas ruínas/vilas durante a exploração (espaçamento mínimo de `240` blocos), reconciliar visitas, construir estágios desbloqueados e gerenciar NPCs.
 
+## Versionamento
+
+A partir da 0.2.0, o HyColonies segue o versionamento SemVer definido em 30/12/2026. Cada fase do roadmap corresponde a uma versão minor, da 0.2 (Economia Real) à 0.9 (Identidade). Funcionalidades novas abrem uma minor; correções e polimentos aumentam o PATCH. A versão atual, 0.1.17-alpha, ainda não foi instalada; a próxima funcionalidade abre a 0.2.0.
+
+O plano por versão, as 107 funcionalidades e os critérios para lançar a 1.0 estão em [docs/ROADMAP.md](docs/ROADMAP.md). O histórico de mudanças fica no [CHANGELOG.md](CHANGELOG.md).
+
 ## Como Compilar
 
 Requer **JDK 25** (OpenJDK 25 / Temurin 25):

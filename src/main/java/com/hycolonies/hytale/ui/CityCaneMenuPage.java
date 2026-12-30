@@ -174,7 +174,7 @@ public class CityCaneMenuPage extends InteractiveCustomUIPage<CityCaneMenuPage.C
             commands.set("#CaneFlagMask.Background", ColonyUiData.emblemMaskFromPages(f.getPattern()));
             commands.set("#CaneColonyName.Text", site.getName() + " - Prefeitura Nv " + site.getTownHallLevel());
             String rank = site.getPermissions().rankLabel(site.getPermissions().rankIdOf(playerRef.getUuid()));
-            commands.set("#CaneColonyInfo.Text", "Colonos: " + site.getColonists().size() + " | Prédios: "
+            commands.set("#CaneColonyInfo.Text", "Colonos: " + site.getColonists().size() + "/" + com.hycolonies.core.housing.PopulationCap.of(site) + " | Prédios: "
                     + site.getBuildings().size() + " | Pedidos: " + RequestManager.getOpenRequests(site).size()
                     + (PermissionService.isEnforced(site) ? " | Seu cargo: " + rank : ""));
         } else {

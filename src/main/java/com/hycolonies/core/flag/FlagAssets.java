@@ -101,6 +101,7 @@ public final class FlagAssets {
             case LUMBER_CAMP -> "HyColonies_Map_lumberjack.png";
             case WAREHOUSE -> "HyColonies_Map_warehouse.png";
             case COURIER_HUT -> "HyColonies_Map_courier_hut.png";
+            case TAVERN -> "HyColonies_Map_tavern.png";
         };
     }
 

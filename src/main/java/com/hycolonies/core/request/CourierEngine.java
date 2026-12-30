@@ -4,6 +4,7 @@ import com.hycolonies.core.ColonySite;
 import com.hycolonies.core.WorkerRole;
 import com.hycolonies.core.building.BuildingType;
 import com.hycolonies.core.building.ColonyBuilding;
+import com.hycolonies.core.building.JobDefinition;
 import com.hycolonies.core.colonist.ColonistProgression;
 import com.hycolonies.core.colonist.ColonistRecord;
 import com.hycolonies.core.movement.BuildingEntrances;
@@ -48,13 +49,34 @@ public final class CourierEngine {
     }
 
     /**
-     * Number of couriers supported by a single Courier's Hut at {@code level} (1..4).
+     * Couriers supported by a single Courier's Hut: one at every completed level.
      */
     public static int maxCouriersForLevel(int level) {
-        if (level <= 0) {
-            return 0;
+        return JobDefinition.forBuilding(BuildingType.COURIER_HUT).orElseThrow().slotsForLevel(level);
+    }
+
+    /**
+     * Associates active couriers with completed warehouses, in order, up to {@code 2 * level}
+     * couriers per warehouse. Association is not a job: it never changes a courier's workplace.
+     * Key: courier id. Couriers beyond the combined warehouse capacity are not associated.
+     */
+    public static java.util.Map<String, ColonyBuilding> warehouseAssociations(ColonySite site) {
+        java.util.Map<String, ColonyBuilding> out = new java.util.LinkedHashMap<>();
+        if (site == null) {
+            return out;
         }
-        return Math.min(BuildingType.MAX_LEVEL, level);
+        List<ColonistRecord> couriers = findActiveCouriers(site);
+        int next = 0;
+        for (ColonyBuilding b : site.getBuildings()) {
+            if (b == null || b.getType() != BuildingType.WAREHOUSE || b.getLevel() <= 0) {
+                continue;
+            }
+            int limit = JobDefinition.warehouseCourierAssociations(b.getLevel());
+            for (int i = 0; i < limit && next < couriers.size(); i++) {
+                out.put(couriers.get(next++).getId(), b);
+            }
+        }
+        return out;
     }
 
     /**
@@ -126,7 +148,7 @@ public final class CourierEngine {
             return new TickSummary(0, 0, 0, Set.of());
         }
 
-        Optional<ColonyBuilding> warehouseOpt = findPrimaryWarehouse(site);
+        java.util.Map<String, ColonyBuilding> associations = warehouseAssociations(site);
         int pickups = 0;
         int deliveries = 0;
         Set<String> busy = new HashSet<>();
@@ -135,6 +157,10 @@ public final class CourierEngine {
             if (!motor.isCourierNpcLoaded(site, courier)) {
                 continue;
             }
+            // A courier already carrying out a task finishes it at the primary warehouse if needed.
+            Optional<ColonyBuilding> warehouseOpt = Optional.ofNullable(associations.get(courier.getId()))
+                    .or(() -> findPrimaryWarehouse(site));
+            boolean associated = associations.containsKey(courier.getId());
             CourierTaskState task = site.getOrCreateCourierTask(courier.getId());
 
             // Validate existing task
@@ -158,7 +184,7 @@ public final class CourierEngine {
             // Claim next Warehouse request if idle
             if (activeReq == null) {
                 List<ColonyRequest> queue = RequestManager.getWarehouseDeliveryQueue(site);
-                if (queue.isEmpty() || warehouseOpt.isEmpty()) {
+                if (queue.isEmpty() || warehouseOpt.isEmpty() || !associated) {
                     continue;
                 }
                 activeReq = queue.get(0);
@@ -250,8 +276,12 @@ public final class CourierEngine {
         }
         int base = Math.max(1, baseDeliveriesPerDay);
         int completed = 0;
+        java.util.Map<String, ColonyBuilding> associations = warehouseAssociations(site);
 
         for (ColonistRecord courier : couriers) {
+            if (!associations.containsKey(courier.getId())) {
+                continue;
+            }
             int hutLevel = Math.max(1, courier.getWorkBuildingLevel());
             int budget = base + hutLevel;
             for (int trip = 0; trip < budget; trip++) {

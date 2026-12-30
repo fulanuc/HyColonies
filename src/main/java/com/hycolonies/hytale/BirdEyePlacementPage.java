@@ -172,6 +172,19 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
             return;
         }
         BirdEyePlacementSession session = active.get();
+        String locked = null;
+        if (session.isBuildingPlacement()) {
+            try {
+                var type = com.hycolonies.core.building.BuildingType.valueOf(session.getBuildingType());
+                var site = plugin.getCoordinator().getRegistry().findSite(session.getBuildingColonyId()).orElse(null);
+                locked = com.hycolonies.core.building.BuildingUnlocks.lockReason(site, type);
+            } catch (RuntimeException ignored) {
+                locked = "Tipo de prédio inválido.";
+            }
+        }
+        commands.set("#BtnConfirm.Disabled", locked != null);
+        commands.set("#BtnConfirm.Text", locked == null ? "Confirmar" : "Bloqueado");
+        commands.set("#BtnDiagramType.Text", locked == null ? "Diagrama" : locked);
         if (session.isBuildingPlacement()) {
             commands.set("#Title.Text", "Posicionar Prédio");
             commands.set("#ColonyNameLabel.Text", diagramLabel(session));
@@ -193,7 +206,7 @@ public class BirdEyePlacementPage extends InteractiveCustomUIPage<BirdEyePlaceme
         );
         commands.set(
                 "#StatusLabel.Text",
-                session.isValid() ? "Local válido" : session.getValidationMessage()
+                locked != null ? locked : (session.isValid() ? "Local válido" : session.getValidationMessage())
         );
         commands.set("#BtnStep.Text", "Passo: " + session.getStepSize());
     }

@@ -159,6 +159,10 @@ public final class BuildingManager {
         if (type.isUniquePerColony() && site.findTownHall().isPresent()) {
             return ActionResult.fail("Esta colônia já possui uma " + type.getDisplayName() + ".");
         }
+        String locked = BuildingUnlocks.lockReason(site, type);
+        if (locked != null) {
+            return ActionResult.fail(type.getDisplayName() + ": " + locked);
+        }
         BlueprintRegistry bpReg = BlueprintRegistry.getInstance();
         BuildingBlueprint bp = bpReg.getBlueprint(type, variantId).orElse(bpReg.getDefault(type));
         FootprintBox candidateBox = bp.footprintBounds(anchorX, anchorY, anchorZ, rotationSteps);

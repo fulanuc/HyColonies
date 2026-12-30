@@ -223,7 +223,7 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
         if (activeColony.isPresent()) {
             ColonySite a = activeColony.get();
             com.hycolonies.core.ui.ColonyUiData.OverviewKpis k = com.hycolonies.core.ui.ColonyUiData.kpis(a);
-            commands.set("#KpiPopulationLabel.Text", a.getName() + ": população / vagas");
+            commands.set("#KpiPopulationLabel.Text", a.getName() + ": população / teto");
             commands.set("#KpiPopulationValue.Text", k.populationText());
             commands.set("#KpiBuildingsValue.Text", k.buildingsActive() + " / " + k.buildingsInProgress());
             commands.set("#KpiMoodValue.Text", k.avgMoodPct() + "%");
@@ -243,13 +243,15 @@ public class HyColoniesOverviewPage extends InteractiveCustomUIPage<HyColoniesOv
             String btnId = "#BtnTp" + i;
             if (i < cards.size()) {
                 HyColoniesOverviewSnapshot.ColonyCardView c = cards.get(i);
-                int openReqs = plugin.getCoordinator().getRegistry().findSite(c.id())
-                        .map(s -> RequestManager.getOpenRequests(s).size()).orElse(0);
+                var rowSite = plugin.getCoordinator().getRegistry().findSite(c.id());
+                int openReqs = rowSite.map(s -> RequestManager.getOpenRequests(s).size()).orElse(0);
+                String popText = rowSite.map(com.hycolonies.core.housing.PopulationCap::format)
+                        .orElseGet(() -> String.valueOf(c.nativeResidents() + c.colonists()));
                 commands.set(rowTextId, String.format(
                         Locale.US,
-                        "%s [%s] | %s | Pop: %dN/%dC | Pedidos: %d | %.0f HyCoins",
+                        "%s [%s] | %s | Pop: %s (%dN/%dC) | Pedidos: %d | %.0f HyCoins",
                         c.name(), c.specialization(), c.stage(),
-                        c.nativeResidents(), c.colonists(), openReqs, c.treasuryHyCoins()
+                        popText, c.nativeResidents(), c.colonists(), openReqs, c.treasuryHyCoins()
                 ));
                 commands.set(btnBldId + ".Visible", true);
                 commands.set(btnColId + ".Visible", true);

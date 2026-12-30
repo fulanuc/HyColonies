@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.hycolonies'
-version = '0.1.15-alpha'
+version = '0.1.17-alpha'
 
 java {
     toolchain {

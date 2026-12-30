@@ -123,8 +123,8 @@ public class HyColoniesCommandHandler {
         )).append('\n');
         sb.append(String.format(
                 Locale.US,
-                " Population: %d Native / %d Colonists (Total %d) | Treasury: %.2f HyCoins | Prosperity: %.1f | Defense: %.1f",
-                eco.getNativeResidents(), eco.getColonists(), eco.getTotalPopulation(),
+                " Population: %d Native / %d Colonists (Total %d/%d) | Treasury: %.2f HyCoins | Prosperity: %.1f | Defense: %.1f",
+                eco.getNativeResidents(), eco.getColonists(), eco.getTotalPopulation(), com.hycolonies.core.housing.PopulationCap.of(site),
                 eco.getTreasuryHyCoins(), eco.getProsperityIndex(), eco.getDefenseRating()
         )).append('\n');
         sb.append(" Stocks & Prices:");
@@ -226,8 +226,8 @@ public class HyColoniesCommandHandler {
                         : roster.stream().mapToInt(ColonistRecord::getOverallLevel).average().orElse(0.0);
                 sb.append('\n').append(String.format(
                         Locale.US,
-                        " - %s (%s): %d colonists | Avg Role Lv: %.1f | Use /hycolonies citizens %s",
-                        site.getId(), site.getName(), roster.size(), avgLvl, site.getId()
+                        " - %s (%s): %d/%d colonists | Avg Role Lv: %.1f | Use /hycolonies citizens %s",
+                        site.getId(), site.getName(), roster.size(), com.hycolonies.core.housing.PopulationCap.of(site), avgLvl, site.getId()
                 ));
             }
             return sb.toString();
@@ -245,8 +245,8 @@ public class HyColoniesCommandHandler {
         StringBuilder sb = new StringBuilder();
         sb.append(String.format(
                 Locale.US,
-                "[HyColonies] Colonists of %s (%s) — %d total (Day %d):",
-                site.getName(), site.getId(), roster.size(), reg.getCurrentDay()
+                "[HyColonies] Colonists of %s (%s) — %d/%d total (Day %d):",
+                site.getName(), site.getId(), roster.size(), com.hycolonies.core.housing.PopulationCap.of(site), reg.getCurrentDay()
         ));
         for (ColonistRecord c : roster) {
             sb.append('\n').append(String.format(
@@ -400,7 +400,7 @@ public class HyColoniesCommandHandler {
         Optional<BuildingType> optType = BuildingType.parse(typeRaw);
         if (optType.isEmpty()) {
             return "[HyColonies] Tipo de prédio inválido: " + typeRaw
-                    + ". Opções: TOWN_HALL, HOUSE, BUILDER_HUT, FARM, LUMBER_CAMP, WAREHOUSE.";
+                    + ". Opções: TOWN_HALL, HOUSE, BUILDER_HUT, FARM, LUMBER_CAMP, WAREHOUSE, COURIER_HUT, TAVERN.";
         }
         BuildingManager.ActionResult res = BuildingManager.placeBuilding(
                 opt.get(), optType.get(), variantId, x, y, z, rotationSteps, mirrored,

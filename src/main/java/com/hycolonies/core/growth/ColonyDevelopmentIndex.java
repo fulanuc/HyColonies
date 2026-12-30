@@ -22,7 +22,6 @@ public final class ColonyDevelopmentIndex {
     public static final double SKILL_WEIGHT = 15.0;
     public static final double WEALTH_WEIGHT = 10.0;
 
-    private static final double POPULATION_REFERENCE = 36.0;
     private static final double WEALTH_REFERENCE = 3000.0;
 
     private ColonyDevelopmentIndex() {
@@ -34,7 +33,7 @@ public final class ColonyDevelopmentIndex {
         }
         double stage = stageProgress(site.getStage());
         double buildings = buildingProgress(site);
-        double population = Math.min(1.0, site.getEconomy().getTotalPopulation() / POPULATION_REFERENCE);
+        double population = Math.min(1.0, com.hycolonies.core.housing.PopulationCap.ratio(site, site.getEconomy().getTotalPopulation()));
         double skills = skillProgress(site);
         double wealth = wealthProgress(site.getEconomy());
         double total = STAGE_WEIGHT * stage

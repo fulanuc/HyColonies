@@ -120,7 +120,15 @@ class RoofFacingAndToolIdsTest {
                 }
             }
         }
-        assertEquals(16, blueprints, "all shipped blueprints load");
+        try (InputStream in = getClass().getResourceAsStream("/Server/HyColonies/Blueprints/index.json")) {
+            assertNotNull(in);
+            var index = com.google.gson.JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            int indexed = index.getAsJsonArray("files").size();
+            assertTrue(indexed > 0);
+            assertEquals(indexed, blueprints, "all indexed blueprints load");
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
         assertTrue(facedRoofBlocks > 0, "shipped blueprints carry :FACE roof pieces");
         assertTrue(seen.containsAll(Set.of(BlockFacing.NORTH, BlockFacing.EAST, BlockFacing.SOUTH, BlockFacing.WEST)), "all four slope directions are used");
     }

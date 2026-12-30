@@ -28,6 +28,8 @@ public class HyColoniesConfig {
     public long realSecondsPerGameDay = 600L;
     public int autoSaveIntervalDays = 1;
     public boolean autoBootstrapSampleSites = false;
+    // Maximum population per colony; the effective cap is also limited by beds and the Town Hall.
+    public int maxPopulationPerColony = 250;
 
     // Physical & visual layer settings
     public double proximityRadius = 120.0;
@@ -144,6 +146,9 @@ public class HyColoniesConfig {
         }
         if (birdEyeCeilingClearance < 1) {
             birdEyeCeilingClearance = 1;
+        }
+        if (maxPopulationPerColony < 0) {
+            maxPopulationPerColony = 0;
         }
         if (offlineCatchUpMaxDays < 0) {
             offlineCatchUpMaxDays = 0;

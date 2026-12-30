@@ -137,8 +137,8 @@ public class ColonistListPage extends InteractiveCustomUIPage<ColonistListPage.L
         commands.set("#ListTitle.Text", "Colonos — " + site.getName());
         commands.set("#ListSummary.Text", String.format(
                 Locale.US,
-                "Dia %d | Estagio: %s | Colonos: %d | Teto de Skill: Nv %d",
-                day, site.getStage().name(), roster.size(), cap
+                "Dia %d | Estágio: %s | Colonos: %s | Teto de Skill: Nv %d",
+                day, site.getStage().name(), roster.size() + "/" + com.hycolonies.core.housing.PopulationCap.of(site), cap
         ));
 
         if (roster.isEmpty()) {

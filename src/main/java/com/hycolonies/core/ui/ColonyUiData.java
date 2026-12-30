@@ -67,6 +67,7 @@ public final class ColonyUiData {
             case LUMBER_CAMP -> "Icons/Building_Lumberjack.png";
             case WAREHOUSE -> "Icons/Building_Warehouse.png";
             case COURIER_HUT -> "Icons/Building_CourierHut.png";
+            case TAVERN -> "Icons/Building_Tavern.png";
         };
     }
 
@@ -83,6 +84,7 @@ public final class ColonyUiData {
             case LUMBER_CAMP -> "Markers/marker_lumberjack_32.png";
             case WAREHOUSE -> "Markers/marker_warehouse_32.png";
             case COURIER_HUT -> "Markers/marker_courier_hut_32.png";
+            case TAVERN -> "Markers/marker_tavern_32.png";
         };
     }
 
@@ -331,17 +333,13 @@ public final class ColonyUiData {
         }
         site.ensureBuildingsInitialized();
         site.ensureColonistsInitialized();
-        int slots = 0;
-        int active = 0;
+                int active = 0;
         int progress = 0;
         for (ColonyBuilding b : site.getBuildings()) {
             if (b == null) {
                 continue;
             }
-            if (b.getType() != null && b.getType().isResidential() && b.getLevel() > 0) {
-                slots += b.getHousingCapacity();
-            }
-            boolean busy = b.getState() == ColonyBuilding.State.CONSTRUCTING
+                        boolean busy = b.getState() == ColonyBuilding.State.CONSTRUCTING
                     || b.getState() == ColonyBuilding.State.UPGRADING
                     || b.getState() == ColonyBuilding.State.PLANNED
                     || site.getBuildOrderQueue().getActiveOrderForBuilding(b.getId()).isPresent();
@@ -365,7 +363,7 @@ public final class ColonyUiData {
                 alerts++;
             }
         }
-        return new OverviewKpis(pop, slots, active, progress, pop == 0 ? 0 : Math.round(moodSum / (float) pop), alerts);
+        return new OverviewKpis(pop, com.hycolonies.core.housing.PopulationCap.of(site), active, progress, pop == 0 ? 0 : Math.round(moodSum / (float) pop), alerts);
     }
 
     // ------------------------------------------------------------------ warehouse

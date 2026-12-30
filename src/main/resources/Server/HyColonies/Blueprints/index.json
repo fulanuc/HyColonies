@@ -15,6 +15,8 @@
     "warehouse_depot.json",
     "warehouse_vault.json",
     "courier_hut_post.json",
-    "courier_hut_stables.json"
+    "courier_hut_stables.json",
+    "tavern_inn.json",
+    "tavern_hall.json"
   ]
 }

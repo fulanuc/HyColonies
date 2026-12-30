@@ -810,6 +810,10 @@ public final class BirdEyePlacementController {
         } catch (RuntimeException e) {
             return "Tipo de prédio inválido.";
         }
+        String locked = com.hycolonies.core.building.BuildingUnlocks.lockReason(site.get(), type);
+        if (locked != null) {
+            return locked;
+        }
         var bp = com.hycolonies.core.building.BlueprintRegistry.getInstance()
                 .getBlueprint(type, session.getBuildingVariant())
                 .orElse(com.hycolonies.core.building.BlueprintRegistry.getInstance().getDefault(type));

@@ -30,6 +30,16 @@ public class ColonistRecord {
     private String npcUuid;
     /** Stable skin seed derived from the colonist id. Saved so the look survives reloads. */
     private Long skinSeed;
+    /** Original visitor identity, so a recruited guest keeps the same human skin. */
+    private String appearanceId;
+
+    public String getAppearanceId() {
+        return appearanceId == null || appearanceId.isBlank() ? id : appearanceId;
+    }
+
+    public void setAppearanceId(String appearanceId) {
+        this.appearanceId = appearanceId;
+    }
     private long bornDay;
     private boolean nativeResident;
     private ColonistInventory inventory = new ColonistInventory();

@@ -68,6 +68,7 @@ public class HyColoniesPlugin extends JavaPlugin {
             bootstrapStarterRegion();
         }
         config.applyBuilderPace();
+        com.hycolonies.core.housing.PopulationCap.configure(config.maxPopulationPerColony);
         com.hycolonies.core.permission.PermissionService.setEnabled(config.permissionsEnabled);
         com.hycolonies.core.eventlog.ColonyEventLog.setMaxEntries(config.eventLogMaxEntries);
         com.hycolonies.core.eventlog.ColonyEventObserver.get().reset();

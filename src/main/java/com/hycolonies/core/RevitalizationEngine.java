@@ -105,31 +105,36 @@ public class RevitalizationEngine {
         ColonyEconomyState eco = site.getEconomy();
         switch (newStage) {
             case PIONEERS_ARRIVED -> {
-                eco.setColonists(Math.max(eco.getColonists(), 4));
+                if (com.hycolonies.core.housing.PopulationCap.population(site) == 0) {
+                    // Founding pioneers of an empty ruin: they are needed to build the first houses.
+                    eco.setColonists(Math.min(4, com.hycolonies.core.housing.PopulationCap.configuredCap()));
+                } else {
+                    milestone(site, 4, false);
+                }
                 eco.addStock(Commodity.FOOD, 25.0, true);
                 eco.addStock(Commodity.TIMBER, 20.0, true);
                 eco.addTreasury(45.0, true);
             }
             case REBUILDING_HALL -> {
-                eco.setColonists(Math.max(eco.getColonists(), 6));
+                milestone(site, 6, false);
                 eco.addStock(Commodity.STONE, 25.0, true);
                 eco.addTreasury(35.0, true);
             }
             case BUILDING_WORKSHOPS -> {
-                eco.setColonists(Math.max(eco.getColonists(), 8));
-                eco.setNativeResidents(Math.max(eco.getNativeResidents(), 2));
+                milestone(site, 8, false);
+                milestone(site, 2, true);
                 eco.addStock(Commodity.ORE, 15.0, true);
                 eco.addStock(Commodity.CRAFTED_GOODS, 10.0, true);
             }
             case ESTABLISHING_WAREHOUSE -> {
-                eco.setColonists(Math.max(eco.getColonists(), 10));
-                eco.setNativeResidents(Math.max(eco.getNativeResidents(), 3));
+                milestone(site, 10, false);
+                milestone(site, 3, true);
                 eco.addStock(Commodity.FOOD, 30.0, true);
                 eco.addTreasury(60.0, true);
             }
             case THRIVING_COLONY -> {
-                eco.setColonists(Math.max(eco.getColonists(), 12));
-                eco.setNativeResidents(Math.max(eco.getNativeResidents(), 4));
+                milestone(site, 12, false);
+                milestone(site, 4, true);
                 eco.addTreasury(100.0, true);
             }
             default -> {
@@ -138,5 +143,13 @@ public class RevitalizationEngine {
         }
         eco.rebalanceWorkers(site.getSpecialization());
         eco.recomputeDerivedMetrics();
+    }
+
+    private static void milestone(ColonySite site, int minimum, boolean nativeResidents) {
+        ColonyEconomyState eco = site.getEconomy();
+        int current = nativeResidents ? eco.getNativeResidents() : eco.getColonists();
+        if (current < minimum) {
+            com.hycolonies.core.housing.PopulationCap.admit(site, minimum - current, nativeResidents);
+        }
     }
 }

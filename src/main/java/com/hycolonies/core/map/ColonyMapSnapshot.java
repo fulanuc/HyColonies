@@ -160,6 +160,7 @@ public final class ColonyMapSnapshot {
             case LUMBER_CAMP -> 'M';
             case WAREHOUSE -> 'A';
             case COURIER_HUT -> 'E';
+            case TAVERN -> 'V';
         };
     }
 
@@ -192,6 +193,7 @@ public final class ColonyMapSnapshot {
             case LUMBER_CAMP -> "#3f7d3a";
             case WAREHOUSE -> "#5b7fa6";
             case COURIER_HUT -> "#9a6fc0";
+            case TAVERN -> "#c98b3c";
         };
     }
 }

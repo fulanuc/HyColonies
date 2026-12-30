@@ -225,7 +225,8 @@ public class NpcGrowthGovernor {
             default -> 0;
         };
         int pop = site.getEconomy().getTotalPopulation();
-        double popDelta = ColonyDevelopmentIndex.POPULATION_WEIGHT * Math.max(0, minPop - pop) / 36.0;
+        int arrivals = Math.min(Math.max(0, minPop - pop), com.hycolonies.core.housing.PopulationCap.availableArrivals(site));
+        double popDelta = ColonyDevelopmentIndex.POPULATION_WEIGHT * com.hycolonies.core.housing.PopulationCap.ratio(site, arrivals);
         return current + Math.max(0.0, stageDelta) + Math.max(0.0, buildingDelta) + popDelta;
     }
 
@@ -259,6 +260,9 @@ public class NpcGrowthGovernor {
     }
 
     public boolean allowPopulationGrowth(ColonyWorldRegistry registry, ColonySite site, long day) {
+        if (!com.hycolonies.core.housing.PopulationCap.canArrive(site)) {
+            return false;
+        }
         if (!governed(site)) {
             return true;
         }

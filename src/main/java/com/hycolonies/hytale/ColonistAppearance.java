@@ -34,7 +34,7 @@ public final class ColonistAppearance {
         }
         try {
             colonist.ensureSkinSeed();
-            Map<String, String> ids = ColonistSkin.choose(colonist.getId(), colonist.getRole());
+            Map<String, String> ids = ColonistSkin.choose(colonist.getAppearanceId(), colonist.getRole());
             PlayerSkin skin = toSkin(ids);
             CosmeticsModule cosmetics = CosmeticsModule.get();
             if (cosmetics == null) {

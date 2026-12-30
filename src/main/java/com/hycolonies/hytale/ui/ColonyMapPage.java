@@ -94,7 +94,7 @@ public class ColonyMapPage extends InteractiveCustomUIPage<ColonyMapPage.PlanEve
         ColonyFlag flag = snap.getFlag();
         commands.set("#PlanTitle.Text", "Planta da Cidade - " + site.getName());
         commands.set("#PlanSummary.Text", "Prédios: " + snap.getBuildings().size() + " | Colonos: "
-                + snap.getColonists().size() + " | Centro: " + site.getX() + ", " + site.getZ() + " | Norte = topo");
+                + snap.getColonists().size() + "/" + com.hycolonies.core.housing.PopulationCap.of(site) + " | Centro: " + site.getX() + ", " + site.getZ() + " | Norte = topo");
         commands.set("#PlanStatus.Text", status);
         // Lean fallback: colony-colour swatch plus the untinted pattern mask. No PNG per combination.
         commands.set("#FlagSwatch.Background", flag.getPrimary().hex());

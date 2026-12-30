@@ -130,7 +130,14 @@ public class WarehousePage extends InteractiveCustomUIPage<WarehousePage.Warehou
         commands.set("#WhCapacityPct.Text", v.capacityPct() + "%");
         commands.set("#WhStockHeader.Text", "Estoque da colônia (" + v.stock().size() + ")");
         commands.set("#WhRequestsHeader.Text", "Pedidos pendentes (" + v.requests().size() + ")");
-        commands.set("#WhCouriersHeader.Text", "Entregadores (" + v.couriers().size() + ")");
+        int associations = 0;
+            for (var wb : site.getBuildings()) {
+                if (wb != null && wb.getType() == com.hycolonies.core.building.BuildingType.WAREHOUSE) {
+                    associations += com.hycolonies.core.building.JobDefinition.warehouseCourierAssociations(wb.getLevel());
+                }
+            }
+            commands.set("#WhCouriersHeader.Text", "Entregadores associados ("
+                    + com.hycolonies.core.request.CourierEngine.warehouseAssociations(site).size() + "/" + associations + ")");
 
         if (v.stock().isEmpty()) {
             commands.append("#WhStockRows", STOCK_ROW_PATH);

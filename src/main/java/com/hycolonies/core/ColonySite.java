@@ -48,6 +48,14 @@ public class ColonySite {
     private int totalRaidsLost;
     private List<String> spawnedNpcUuids = new ArrayList<>();
     private List<ColonistRecord> colonists = new ArrayList<>();
+    private com.hycolonies.core.tavern.TavernVisitors.State tavernVisitors;
+
+    public com.hycolonies.core.tavern.TavernVisitors.State getTavernState(boolean create) {
+        if (tavernVisitors == null && create) {
+            tavernVisitors = new com.hycolonies.core.tavern.TavernVisitors.State();
+        }
+        return tavernVisitors;
+    }
     private int nextColonistSequence = 1;
     private double tradeProsperity;
     private int npcHousingLevelCap = -1;

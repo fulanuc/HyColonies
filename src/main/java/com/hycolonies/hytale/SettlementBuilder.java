@@ -76,7 +76,7 @@ public class SettlementBuilder {
         PLASTER,
         DOOR,
         BED_CRUDE, BED, TABLE, CHAIR, STOOL, SHELF, BOOKCASE, BARREL, WARDROBE,
-        BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH, MAP, RUG, CANDLE, PLANTER,
+        BUILDER_BENCH, WORKBENCH, SAW_BENCH, FARM_BENCH, MAP, RUG, CANDLE, PLANTER, COUNTER, TAVERN_BENCH, MUG,
         STAIRS_STONE, STAIRS_WOOD, SLAB_STONE, SIGN,
         PLASTER_TIMBER, WOOD_BEAM, WOOD_BRANCH, WOOD_HALF, ROOF_HOLLOW,
         STONE_WALL_THIN, STONE_BRICK_MOSSY, STONE_COBBLE_MOSSY,
@@ -1282,6 +1282,9 @@ public class SettlementBuilder {
             case FLOWER_YELLOW -> BlockMaterial.FLOWER_YELLOW;
             case GRAVEL -> BlockMaterial.GRAVEL;
             case GRAVEL_MOSSY -> BlockMaterial.GRAVEL_MOSSY;
+            case COUNTER -> BlockMaterial.COUNTER;
+            case TAVERN_BENCH -> BlockMaterial.TAVERN_BENCH;
+            case MUG -> BlockMaterial.MUG;
         };
     }
 

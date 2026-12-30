@@ -166,6 +166,10 @@ public final class NativeBlockPalette {
         put("SIGN", "Furniture_Village_Sign", "Furniture_Tavern_Sign", "Furniture_Tavern_Sign");
         put(BANNER, "Furniture_Human_Ruins_Banner", "Wood_Oak_Trunk", "Furniture_Outlander_Banner", "Wood_Oak_Trunk");
 
+        put("COUNTER", "Furniture_Village_Counter", "Furniture_Village_Counter");
+        put("TAVERN_BENCH", "Furniture_Tavern_Bench", "Furniture_Village_Stool");
+        put("MUG", "Deco_Mug", "Deco_Mug");
+
         // Ids used by earlier HyColonies builds (never existed in vanilla, or were the wrong block).
         // Kept so requests/stock saved with the old ids still map back to their material.
         LEGACY_IDS.put("stone_cobble", "STONE_FLOOR");
